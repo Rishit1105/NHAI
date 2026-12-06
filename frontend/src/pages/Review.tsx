@@ -81,7 +81,7 @@ export default function Review() {
         <div>
           <h1 className="text-[22px] font-semibold tracking-[-0.015em] text-ink">DPR review</h1>
           <p className="mt-0.5 text-[13px] text-ink-3">
-            {review ? <>NH-753B package: <span className="num text-ink-2">{review.summary.documents}</span> documents, <span className="num text-ink-2">{review.summary.pages}</span> pages, read and checked in <span className="num text-ink-2">{review.summary.seconds.toFixed(1)} s</span>. Five steps, one question each.</> : 'Loading the review…'}
+            {review ? <>{review.synthetic ? 'Synthetic DPR package' : 'NH-753B package'}: <span className="num text-ink-2">{review.summary.documents}</span> documents, <span className="num text-ink-2">{review.summary.pages}</span> pages, read and checked in <span className="num text-ink-2">{review.summary.seconds.toFixed(1)} s</span>. Five steps, one question each.</> : 'Loading the review…'}
           </p>
         </div>
       </div>
@@ -220,7 +220,7 @@ ${r.description}`}>
 
 function TopFindings({ obs }: { obs: Observation[] }) {
   const nav = useNavigate()
-  const { selectObs, setFocus } = useStore()
+  const { selectObs, setFocus, corridorId } = useStore()
   const top = [...obs].sort((a, b) => RANK[a.severity_final] - RANK[b.severity_final] || b.confidence - a.confidence).slice(0, 6)
   const counts = SEVERITIES.map(s => [s, obs.filter(o => o.severity_final === s).length] as const)
   return (
@@ -230,7 +230,7 @@ function TopFindings({ obs }: { obs: Observation[] }) {
       </div>
       {top.map((o, i) => (
         <motion.button key={o.id} initial={{ opacity: 0, x: 8 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.35, delay: 0.1 + i * 0.05, ease: EASE }}
-          onClick={() => { selectObs(o.id); if (o.ch_from !== null) setFocus('nh753b', o.ch_from); nav(`/observations?obs=${o.id}`) }}
+          onClick={() => { selectObs(o.id); if (o.ch_from !== null) setFocus(corridorId, o.ch_from); nav(`/observations?obs=${o.id}`) }}
           className="group flex w-full items-start gap-3 border-b border-[#eceeea] px-5 py-3 text-left last:border-0 hover:bg-reg-wash">
           <span className="mt-[3px]"><SevGlyph s={o.severity_final} size={11} /></span>
           <span className="min-w-0 flex-1">
@@ -271,15 +271,17 @@ function Facts() {
   const [dm, setDm] = useState<any>(null)
   useEffect(() => { api.extracted('schedule_b').then(setSb).catch(() => {}); api.extracted('dpr_main').then(setDm).catch(() => {}) }, [])
   if (!sb || !dm) return <div className="m-5 h-40 animate-pulse rounded-lg bg-sheet-2" />
-  const facts: [string, React.ReactNode, any][] = [
-    ['Project extent', <span className="ch">{fmtCh(sb.extent.from)} – {fmtCh(sb.extent.to)}</span>, sb.extent.ev],
-    ['Design speed', `${sb.design_speed.value} km/h`, sb.design_speed.ev],
-    ['Paved carriageway', `${sb.paved_width_open.value} m open · ${sb.paved_width_builtup.value} m built-up`, sb.paved_width_open.ev],
-    ['Design traffic, Schedule B minimum', `${sb.min_msa.value} msa`, sb.min_msa.ev],
-    ['Design traffic computed in DPR', `${dm.msa_computed.value} msa`, dm.msa_computed.ev],
-    ['Road length (DPR Table 6-2)', `${dm.key_features.road_length.value} km`, dm.key_features.road_length.ev],
-    ['Total project cost', `₹${(dm.cost_totals.TPC?.amount / 1e7).toFixed(2)} Cr`, dm.cost_totals.TPC?.ev],
-  ]
+  const v = (f: any, unit: string) => (f && f.value != null ? `${f.value} ${unit}` : null)
+  const tpc = dm.cost_totals?.TPC
+  const facts = ([
+    ['Project extent', sb.extent ? <span className="ch">{fmtCh(sb.extent.from)} – {fmtCh(sb.extent.to)}</span> : null, sb.extent?.ev],
+    ['Design speed', v(sb.design_speed, 'km/h'), sb.design_speed?.ev],
+    ['Paved carriageway', sb.paved_width_open?.value != null ? `${sb.paved_width_open.value} m open · ${sb.paved_width_builtup?.value ?? '–'} m built-up` : null, sb.paved_width_open?.ev],
+    ['Design traffic, Schedule B minimum', v(sb.min_msa, 'msa'), sb.min_msa?.ev],
+    ['Design traffic computed in DPR', v(dm.msa_computed, 'msa'), dm.msa_computed?.ev],
+    ['Road length (DPR Table 6-2)', v(dm.key_features?.road_length, 'km'), dm.key_features?.road_length?.ev],
+    ['Total project cost', tpc?.amount ? `₹${(tpc.amount / 1e7).toFixed(2)} Cr` : null, tpc?.ev],
+  ] as [string, React.ReactNode, any][]).filter(f => f[1] != null)
   return (
     <div>
       <p className="px-5 pt-3 text-[12px] text-ink-3">Click a value to open the page or cell it was read from.</p>

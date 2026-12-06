@@ -86,7 +86,7 @@ export default function Cost() {
               {(w?.foreign_refs ?? []).map((f: any) => (
                 <div key={f.cell} className="mt-1.5 rounded-md border border-rule bg-sheet-2 p-2 text-[12px]">
                   <Src ev={{ doc: 'cost_estimate', doc_title: 'Cost Estimate', file: w.file, sheet: f.sheet, cell: f.cell } as any}><span className="text-ink">“{f.text}”</span></Src>
-                  <div className="mt-1 text-[11px] text-ink-3">“{f.places}” does not appear anywhere in Schedule A’s place names for NH-753B (gazetteer check).</div>
+                  <div className="mt-1 text-[11px] text-ink-3">“{f.places}” does not appear anywhere in Schedule A’s place names for this corridor (gazetteer check).</div>
                 </div>
               ))}
             </div>

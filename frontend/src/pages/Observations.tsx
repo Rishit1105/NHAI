@@ -13,7 +13,7 @@ const STATUS: [string, string][] = [['all', 'Any status'], ['pending_review', 'A
 
 export default function Observations() {
   const [sp, setSp] = useSearchParams()
-  const { review, applyReview, selectObs, setFocus, setCorridor } = useStore()
+  const { review, applyReview, selectObs, setFocus, setCorridor, corridorId } = useStore()
   const nav = useNavigate()
   const [q, setQ] = useState('')
   const sev = sp.get('sev') ?? 'all', area = sp.get('area') ?? 'all', status = sp.get('status') ?? 'all'
@@ -95,7 +95,7 @@ export default function Observations() {
 
       {/* the finding on its source document */}
       <section className="flex min-h-0 flex-col bg-sheet">
-        {sel ? <Workspace o={sel} onSaved={applyReview} onTwin={() => { setCorridor('nh753b'); selectObs(sel.id); if (sel.ch_from !== null) setFocus('nh753b', sel.ch_from); nav('/') }} />
+        {sel ? <Workspace o={sel} onSaved={applyReview} onTwin={() => { setCorridor(corridorId); selectObs(sel.id); if (sel.ch_from !== null) setFocus(corridorId, sel.ch_from); nav('/') }} />
           : <div className="grid h-full place-items-center text-[12.5px] text-ink-3">Select an observation.</div>}
       </section>
     </div>
@@ -201,7 +201,7 @@ function Workspace({ o, onSaved, onTwin }: { o: Observation; onSaved: (r: any) =
         <AnimatePresence>
           {flash && o.review && o.status !== 'pending_review' && (
             <motion.div key="stamp" className="pointer-events-none absolute right-10 top-24 z-50" exit={{ opacity: 0, transition: { duration: 0.5 } }}>
-              <Stamp review={o.review} serial={`NH753B/${o.id.slice(4)}`} animate />
+              <Stamp review={o.review} serial={`${useStore.getState().corridorId.toUpperCase()}/${o.id.slice(4)}`} animate />
             </motion.div>
           )}
         </AnimatePresence>
@@ -278,7 +278,7 @@ function Record({ o, audit }: { o: Observation; audit: any[] }) {
   return (
     <>
       {o.review && o.status !== 'pending_review' && (
-        <div className="flex justify-center pb-4 pt-1"><Stamp review={o.review} serial={`NH753B/${o.id.slice(4)}`} animate={false} /></div>
+        <div className="flex justify-center pb-4 pt-1"><Stamp review={o.review} serial={`${useStore.getState().corridorId.toUpperCase()}/${o.id.slice(4)}`} animate={false} /></div>
       )}
       <ol className="space-y-2 text-[12px]">
         {audit.map(a => { const d = JSON.parse(a.detail || '{}'); return (

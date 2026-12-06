@@ -38,6 +38,8 @@ function useActive() {
   return (it: { to: string; match?: string[] }) => it.to === '/' ? pathname === '/' : (it.match ?? [it.to]).some(p => pathname.startsWith(p))
 }
 
+const DPR_PAGES = ['/review', '/observations', '/documents', '/schedules', '/technical', '/completeness', '/cost', '/accuracy']
+
 export function Shell() {
   usePortfolioPoll()
   const { corridors, corridorId, setCorridor, live, loadReview, review } = useStore()
@@ -121,8 +123,13 @@ export function Shell() {
         </nav>
       </header>
       <main className="min-h-0 flex-1 overflow-y-auto">
-        <motion.div key={loc.pathname.split('/')[1]} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }} className="h-full">
-          <Outlet />
+        <motion.div key={loc.pathname.split('/')[1]} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }} className="flex h-full flex-col">
+          {review?.synthetic && DPR_PAGES.some(p => loc.pathname.startsWith(p)) && (
+            <div className="shrink-0 border-b border-[#ecd9b0] bg-[#fdf6e7] px-4 py-1.5 text-center text-[12px] text-[#7a5a12]">
+              <b>Synthetic DPR.</b> PRAMAAN generated this package from the corridor's real alignment, with seeded defects, to demonstrate the appraisal. It is not an NHAI document. NH-753B is the real sample.
+            </div>
+          )}
+          <div className="min-h-0 flex-1"><Outlet key={DPR_PAGES.some(p => loc.pathname.startsWith(p)) ? corridorId : 'twin'} /></div>
         </motion.div>
       </main>
       <EvidenceDrawer />

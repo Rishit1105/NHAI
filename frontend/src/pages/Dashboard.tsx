@@ -28,7 +28,7 @@ export default function Dashboard() {
           <h1 className="text-balance text-[22px] font-semibold leading-tight tracking-[-0.015em] text-ink">{c?.name ?? 'NH-753B Sagbara – Dediapada – Netrang'}</h1>
           <p className="mt-1 text-[13.5px] leading-relaxed text-ink-3">
             PRAMAAN reads a highway DPR, checks it against IRC, MoRTH and the contract schedules, and then follows the corridor as it is built.
-            {!is753 && ' This corridor uses a real OpenStreetMap alignment with an illustrative layout.'}
+            {!is753 && ' This corridor follows its real OpenStreetMap alignment; its DPR is a synthetic package generated for demonstration.'}
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-2">
@@ -94,7 +94,7 @@ export default function Dashboard() {
                 </AnimatePresence>
                 {st && st.events.length === 0 && <li className="px-4 py-4 text-[12px] text-ink-3">Crews mobilising, layers completing and weather holds appear here as the clock runs.</li>}
               </ul>
-              {is753 && review && <div className="border-t border-rule px-4 py-2.5 text-[12px] text-ink-3">Pins on the twin are DPR findings at their chainage. <span className="num font-semibold text-reg">{pending}</span> await test-check.</div>}
+              {review && <div className="border-t border-rule px-4 py-2.5 text-[12px] text-ink-3">Pins on the twin are DPR findings at their chainage. <span className="num font-semibold text-reg">{pending}</span> await test-check.</div>}
             </>}
           </section>
         </aside>

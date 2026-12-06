@@ -35,20 +35,22 @@ export default function Documents() {
   }
 
   const docs = (review?.package.documents ?? []) as any[]
-  const facts: [string, React.ReactNode, any][] = sb && dm ? [
-    ['Project extent (Schedule B)', <span className="ch">{fmtCh(sb.extent.from)} – {fmtCh(sb.extent.to)}</span>, sb.extent.ev],
-    ['Design speed', `${sb.design_speed.value} km/h`, sb.design_speed.ev],
-    ['Paved carriageway (open / built-up)', `${sb.paved_width_open.value} m / ${sb.paved_width_builtup.value} m`, sb.paved_width_open.ev],
-    ['Median', `${sb.median_width.value} m (NJCB)`, sb.median_width.ev],
-    ['Design traffic (Schedule B min.)', `${sb.min_msa.value} msa`, sb.min_msa.ev],
-    ['Design traffic computed (DPR)', `${dm.msa_computed.value} msa`, dm.msa_computed.ev],
-    ['Realignment', `${sb.realignments[0].length_km} km · ${fmtCh(sb.realignments[0].from)} – ${fmtCh(sb.realignments[0].to)}`, sb.realignments[0].ev],
-    ['Bypass', `${sb.bypasses[0].name} · ${sb.bypasses[0].length_km} km`, sb.bypasses[0].ev],
-    ['Road length (DPR Table 6-2)', `${dm.key_features.road_length.value} km`, dm.key_features.road_length.ev],
-    ['Total project cost (DPR)', `₹${(dm.cost_totals.TPC?.amount / 1e7).toFixed(2)} Cr`, dm.cost_totals.TPC?.ev],
-  ] : []
+  // a synthetic package may lack a realignment, a bypass or a value: drop the row instead of failing the page
+  const tryGet = (f: () => any) => { try { const v = f(); return v === undefined || (typeof v === 'string' && v.includes('undefined')) ? null : v } catch { return null } }
+  const facts = (sb && dm ? ([
+    ['Project extent (Schedule B)', () => <span className="ch">{fmtCh(sb.extent.from)} – {fmtCh(sb.extent.to)}</span>, () => sb.extent.ev],
+    ['Design speed', () => `${sb.design_speed.value} km/h`, () => sb.design_speed.ev],
+    ['Paved carriageway (open / built-up)', () => `${sb.paved_width_open.value} m / ${sb.paved_width_builtup.value} m`, () => sb.paved_width_open.ev],
+    ['Median', () => `${sb.median_width.value} m (NJCB)`, () => sb.median_width.ev],
+    ['Design traffic (Schedule B min.)', () => `${sb.min_msa.value} msa`, () => sb.min_msa.ev],
+    ['Design traffic computed (DPR)', () => `${dm.msa_computed.value} msa`, () => dm.msa_computed.ev],
+    ['Realignment', () => `${sb.realignments[0].length_km} km · ${fmtCh(sb.realignments[0].from)} – ${fmtCh(sb.realignments[0].to)}`, () => sb.realignments[0].ev],
+    ['Bypass', () => `${sb.bypasses[0].name} · ${sb.bypasses[0].length_km} km`, () => sb.bypasses[0].ev],
+    ['Road length (DPR Table 6-2)', () => `${dm.key_features.road_length.value} km`, () => dm.key_features.road_length.ev],
+    ['Total project cost (DPR)', () => `₹${(dm.cost_totals.TPC?.amount / 1e7).toFixed(2)} Cr`, () => dm.cost_totals.TPC?.ev],
+  ] as [string, () => React.ReactNode, () => any][]).map(([l, v, e]) => [l, tryGet(v), tryGet(e)] as [string, React.ReactNode, any]).filter(f => f[1] != null) : [])
   const entities: [string, number][] = sb ? [
-    ['TCS segments', sb.tcs.length], ['VUP / LVUP / PUP', sb.vup.length + sb.lvup.length + sb.pup.length], ['Flyovers', sb.flyovers.length],
+    ['TCS segments', (sb.tcs ?? []).length], ['VUP / LVUP / PUP', (sb.vup ?? []).length + (sb.lvup ?? []).length + (sb.pup ?? []).length], ['Flyovers', (sb.flyovers ?? []).length],
     ['Bridges (new + recon.)', sb.new_major_bridges.length + sb.new_minor_bridges.length + sb.recon_bridges.length],
     ['Culverts (new + recon.)', sb.new_pipe_culverts.length + sb.new_box_culverts.length + sb.recon_culverts.length],
     ['Service / slip / connecting roads', sb.service_roads.length + sb.slip_roads.length + sb.connecting_roads.length], ['Pavement reconstruction stretches', sb.reconstruction.length],

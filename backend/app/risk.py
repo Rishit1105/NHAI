@@ -85,7 +85,7 @@ def _show(x, unit: str) -> str | None:
     return str(x)
 
 
-def explain(review: dict, obs_id: str) -> dict:
+def explain(review: dict, obs_id: str, cid: str = "nh753b") -> dict:
     o = next((x for x in review["observations"] if x["id"] == obs_id), None)
     if o is None:
         raise KeyError(obs_id)
@@ -110,7 +110,7 @@ def explain(review: dict, obs_id: str) -> dict:
     fix = None
     try:
         from . import fixes
-        f = fixes.propose(review, obs_id)
+        f = fixes.propose(review, obs_id, cid)
         rec = next((x for x in f["options"] if x["recommended"]), None)
         fix = {"title": f["title"], "summary": f["summary"], "option": rec["label"] if rec else None, "cost_cr": rec["cost_cr"] if rec else None,
                "effects": [e for e in (rec["effects"] if rec else []) if e["before"] != e["after"]][:3], "story": bool(f.get("story"))}

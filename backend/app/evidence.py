@@ -16,7 +16,10 @@ from .config import SAMPLES, UPLOADS
 @lru_cache(maxsize=1)
 def _index() -> dict:
     idx = {}
-    for root in (SAMPLES, UPLOADS):
+    from .config import DATA
+    for root in (SAMPLES, UPLOADS, DATA / "synthetic_dpr"):
+        if not root.exists():
+            continue
         for p in root.rglob("*"):
             if p.is_file() and p.suffix.lower() in (".pdf", ".xlsx"):
                 idx.setdefault(p.name, p)

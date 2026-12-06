@@ -19,6 +19,8 @@ export interface ReviewData {
   summary: { checks: number; passed: number; by_severity: Record<Severity, number>; by_area: Record<string, number>; documents: number; pages: number; seconds: number; entities: number }
   rules: RuleStat[]
   observations: Observation[]
+  cid?: string
+  synthetic?: boolean
 }
 
 export interface Corridor {
@@ -125,13 +127,24 @@ export interface Risk {
   marks: { role: 'found' | 'reference'; label: string; value: string | null }[]
 }
 
+/** which corridor's DPR the review pages show (follows the corridor picker) */
+let dprCid = (() => { try { return localStorage.getItem('pramaan.corridor') || 'nh753b' } catch { return 'nh753b' } })()
+export const setDprCid = (cid: string) => { dprCid = cid; try { localStorage.setItem('pramaan.corridor', cid) } catch { /* private mode */ } }
+export const getDprCid = () => dprCid
+
+export interface DprRow {
+  cid: string; name: string; synthetic: boolean; package: string; documents: number; pages: number; checks: number; passed: number
+  findings: number; by_severity: Partial<Record<Severity, number>>; test_checked: number
+}
+
 export const api = {
+  dprs: () => j<DprRow[]>('/api/dprs'),
   risk: (obs: string) => j<Risk>(`/api/risk/${obs}`),
   reportSummary: () => j<ReportSummary>('/api/report/summary'),
   fix: (obs: string) => j<Fix>(`/api/fix/${obs}`),
-  fixCoverage: () => j<Record<string, boolean>>('/api/fix'),
-  review: () => j<ReviewData>('/api/review'),
-  extracted: <T = any>(role: string) => j<T>(`/api/extracted?role=${role}`),
+  fixCoverage: () => j<Record<string, boolean>>(`/api/fix?cid=${dprCid}`),
+  review: (cid = dprCid) => j<ReviewData>(`/api/review?cid=${cid}`),
+  extracted: <T = any>(role: string) => j<T>(`/api/extracted?role=${role}&cid=${dprCid}`),
   setReview: (id: string, body: { status: string; comment?: string; severity?: string | null; officer?: string }) =>
     j<Review>(`/api/review/${id}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }),
   audit: (obs?: string) => j<any[]>(`/api/audit${obs ? `?obs_id=${obs}` : ''}`),

@@ -41,7 +41,7 @@ def extract_schedule_b(doc: PdfDoc) -> dict:
     out: dict = {"doc": doc.role}
 
     # Project extent from the annexure title
-    m = doc.search_text(r"Design\s+Chainage\s+(\d{3}\+\d{3})\s*\n?\s*to\s+(\d{3}\+\d{3})")
+    m = doc.search_text(r"Design\s+Chainage\s+(\d{1,3}\+\d{3})\s*\n?\s*to\s+(\d{1,3}\+\d{3})")
     if m:
         p, mm = m[0]
         out["extent"] = {"from": parse_ch(mm.group(1)), "to": parse_ch(mm.group(2)),

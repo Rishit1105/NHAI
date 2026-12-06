@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { useEffect } from 'react'
-import { api, wsUrl, type Corridor, type Geometry, type ReviewData, type Review, type TwinModel, type TwinState } from './api'
+import { api, getDprCid, setDprCid, wsUrl, type Corridor, type Geometry, type ReviewData, type Review, type TwinModel, type TwinState } from './api'
 
 interface S {
   corridorId: string
@@ -22,7 +22,7 @@ interface S {
 }
 
 export const useStore = create<S>((set, get) => ({
-  corridorId: 'nh753b',
+  corridorId: getDprCid(),
   corridors: [],
   review: null,
   reviewError: null,
@@ -31,11 +31,20 @@ export const useStore = create<S>((set, get) => ({
   live: {},
   geo: {},
   model: {},
-  setCorridor: id => set({ corridorId: id }),
+  setCorridor: id => set(s => {
+    if (s.corridorId === id) return {}
+    setDprCid(id)
+    return { corridorId: id, review: null, reviewError: null, selectedObs: null }
+  }),
   setFocus: (id, ch) => set(s => ({ focus: { ...s.focus, [id]: ch } })),
   selectObs: id => set({ selectedObs: id }),
   loadReview: async () => {
-    try { set({ review: await api.review(), reviewError: null }) } catch (e) { set({ reviewError: String(e) }) }
+    const cid = get().corridorId
+    setDprCid(cid)
+    try {
+      const review = await api.review(cid)
+      if (get().corridorId === cid) set({ review, reviewError: null })
+    } catch (e) { set({ reviewError: String(e) }) }
   },
   applyReview: r => set(s => {
     if (!s.review) return {}

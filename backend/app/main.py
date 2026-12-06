@@ -24,7 +24,7 @@ from .pipeline import discover, run_review
 from . import portfolio_report
 from .rules.codes import CODES
 from .rules.engine import RULES
-from .twin.model import build_model, geometry, list_corridors, _review_cache
+from .twin.model import build_model, geometry, has_dpr, list_corridors, _review_cache
 from .twin.sim import HUB
 
 app = FastAPI(title="PRAMAAN — Evidence-linked DPR Appraisal & Highway Digital Twin", version="1.0")
@@ -44,12 +44,29 @@ def _startup():
     except Exception as e:  # the sample DPR is not redistributed; the twins, Advisor and Sahayak still run without it
         print(f"[pramaan] DPR review unavailable ({type(e).__name__}: {e}). Place the sample DPR under dpr-samples/extracted/ to enable it.")
     for c in list_corridors():
+        if c["id"] != "nh753b":
+            try:
+                _review_cache(c["id"])
+            except Exception as e:
+                print(f"[pramaan] synthetic DPR for {c['id']} unavailable ({type(e).__name__}: {e})")
+    for c in list_corridors():
         HUB.get(c["id"])
     HUB.start()
 
 
-def current_review() -> dict:
-    return _review_cache()
+def current_review(cid: str = "nh753b") -> dict:
+    return _review_cache(cid)
+
+
+def find_obs(obs_id: str) -> str:
+    """which corridor's DPR an observation belongs to"""
+    for c in list_corridors():
+        try:
+            if any(o["id"] == obs_id for o in _review_cache(c["id"])["observations"]):
+                return c["id"]
+        except Exception:
+            continue
+    raise KeyError(obs_id)
 
 
 # ------------------------------------------------------------------------------------ review
@@ -59,20 +76,47 @@ def health():
 
 
 @app.get("/api/review")
-def get_review():
-    r = current_review()
+def get_review(cid: str = "nh753b"):
+    try:
+        r = current_review(cid)
+    except KeyError:
+        raise HTTPException(404, "no DPR for this corridor")
     reviews = db.get_reviews()
     obs = []
     for o in r["observations"]:
         rv = reviews.get(o["id"])
         obs.append({**o, "review": rv, "status": rv["status"] if rv else o["status"],
                     "severity_final": (rv or {}).get("severity") or o["severity"]})
-    return {"package": r["package"], "summary": r["summary"], "rules": r["rules"], "observations": obs}
+    return {"package": r["package"], "summary": r["summary"], "rules": r["rules"], "observations": obs, "cid": cid,
+            "synthetic": cid != "nh753b"}
+
+
+@app.get("/api/dprs")
+def dprs():
+    """every corridor's DPR appraisal at a glance"""
+    reviews = db.get_reviews()
+    out = []
+    for c in list_corridors():
+        try:
+            r = current_review(c["id"])
+        except Exception:
+            continue
+        sev = {}
+        done = 0
+        for o in r["observations"]:
+            rv = reviews.get(o["id"])
+            s = (rv or {}).get("severity") or o["severity"]
+            sev[s] = sev.get(s, 0) + 1
+            done += 1 if rv and rv["status"] != "pending_review" else 0
+        out.append({"cid": c["id"], "name": c["name"], "synthetic": c["id"] != "nh753b", "package": r["package"]["name"],
+                    "documents": r["summary"]["documents"], "pages": r["summary"]["pages"], "checks": r["summary"]["checks"],
+                    "passed": r["summary"]["passed"], "findings": len(r["observations"]), "by_severity": sev, "test_checked": done})
+    return out
 
 
 @app.get("/api/extracted")
-def get_extracted(role: str | None = None):
-    ex = current_review()["extracted"]
+def get_extracted(role: str | None = None, cid: str = "nh753b"):
+    ex = current_review(cid)["extracted"]
     return ex.get(role) if role else {k: _summarise(v) for k, v in ex.items()}
 
 
@@ -117,8 +161,8 @@ def get_codes():
 
 
 @app.get("/api/rules")
-def get_rules():
-    return current_review()["rules"]
+def get_rules(cid: str = "nh753b"):
+    return current_review(cid)["rules"]
 
 
 # ------------------------------------------------------------------------------------ evidence
@@ -142,8 +186,8 @@ def evidence_sheet(file: str, sheet: str, cell: str = "A1", full: bool = False):
 
 
 @app.get("/api/documents")
-def documents():
-    return current_review()["package"]["documents"]
+def documents(cid: str = "nh753b"):
+    return current_review(cid)["package"]["documents"]
 
 
 # ------------------------------------------------------------------------------------ pipeline jobs
@@ -287,8 +331,8 @@ def corridors():
 def twin_model(cid: str):
     m = build_model(cid)
     obs = []
-    if cid == "nh753b":
-        for o in get_review()["observations"]:
+    if has_dpr(cid):
+        for o in get_review(cid)["observations"]:
             if o["ch_from"] is not None:
                 obs.append({k: o[k] for k in ("id", "severity_final", "title", "ch_from", "ch_to", "area", "rule_id", "status")})
     return {**m, "observations": obs}
@@ -371,20 +415,22 @@ from . import fixes  # noqa: E402
 def risk_one(obs_id: str):
     from . import risk
     try:
-        return risk.explain(get_review(), obs_id)
+        cid = find_obs(obs_id)
+        return risk.explain(get_review(cid), obs_id, cid)
     except KeyError:
         raise HTTPException(404, "observation not found")
 
 
 @app.get("/api/fix")
-def fix_coverage():
-    return fixes.coverage(current_review())
+def fix_coverage(cid: str = "nh753b"):
+    return fixes.coverage(current_review(cid))
 
 
 @app.get("/api/fix/{obs_id}")
 def fix_one(obs_id: str):
     try:
-        return fixes.propose(get_review(), obs_id)
+        cid = find_obs(obs_id)
+        return {**fixes.propose(get_review(cid), obs_id, cid), "cid": cid}
     except KeyError:
         raise HTTPException(404, "observation not found")
 

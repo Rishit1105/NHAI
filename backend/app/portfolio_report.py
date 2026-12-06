@@ -11,6 +11,7 @@ import time
 from collections import Counter
 
 from .ingest.chainage import fmt_ch
+from .rules.engine import RULES
 from .twin.model import list_corridors
 from .twin.sim import HUB, LAYER_KEYS
 
@@ -129,8 +130,60 @@ def dpr_section(review: dict | None) -> dict | None:
             "total": len(obs), "rules": rules, "located": located}
 
 
+def dpr_overview() -> list[dict]:
+    """every corridor's DPR appraisal with officer decisions applied: counts, pass rate and the verdict"""
+    from .main import get_review
+    out = []
+    for c in list_corridors():
+        try:
+            r = get_review(c["id"])
+        except Exception:
+            continue
+        obs = r["observations"]
+        sev = {sv: sum(1 for o in obs if o["severity_final"] == sv) for sv in SEVERITIES}
+        s = r["summary"]
+        crit, major = sev.get("Critical", 0), sev.get("Major", 0)
+        verdict = ("Return for revision", "red") if crit else (("Approve with conditions", "amber") if major else ("Recommend approval", "green"))
+        worst = sorted(obs, key=lambda o: SEVERITIES.index(o["severity_final"]) if o["severity_final"] in SEVERITIES else 9)[:3]
+        out.append({"cid": c["id"], "ref": c.get("ref", c["id"].upper()), "name": clean(c["name"]), "synthetic": c["id"] != "nh753b",
+                    "documents": s["documents"], "pages": s["pages"], "checks": s["checks"], "passed": s["passed"],
+                    "pass_rate": s["passed"] / (s["checks"] or 1), "total": len(obs), "sev": sev, "verdict": verdict,
+                    "decided": sum(1 for o in obs if o.get("status") not in (None, "pending_review")),
+                    "worst": [{"id": o["id"], "severity": o["severity_final"], "title": o["title"], "rule": o["rule_id"]} for o in worst]})
+    return out
+
+
+def chart_dprs(rows: list[dict]) -> str:
+    """findings per corridor DPR, stacked by severity (one axis: count)"""
+    W, rowh, left, right = 760, 26, 150, 60
+    H = 34 + rowh * len(rows)
+    mx = max([r["total"] for r in rows] + [1])
+    sc = (W - left - right) / mx
+    g = [f'<svg viewBox="0 0 {W} {H}" class="chart" role="img" aria-label="DPR findings per corridor by severity">']
+    for i, r in enumerate(sorted(rows, key=lambda r: -r["total"])):
+        y = 16 + i * rowh
+        g.append(_t(left - 8, y + 13, r["ref"] + (" *" if r["synthetic"] else ""), 11, INK, "end", 600))
+        x = left
+        for sv in SEVERITIES:
+            w = r["sev"].get(sv, 0) * sc
+            if w > 0:
+                g.append(f'<rect x="{x:.1f}" y="{y + 3}" width="{max(0, w - 2):.1f}" height="{rowh - 9}" rx="3" fill="{SEV_HEX[sv]}"><title>{E(r["ref"])}: {r["sev"][sv]} {sv}</title></rect>')
+                x += w
+        g.append(_t(x + 6, y + 13, f'{r["total"]}', 11, INK2))
+    lx = left
+    for sv in SEVERITIES:
+        g.append(f'<rect x="{lx}" y="{H - 12}" width="10" height="10" rx="2" fill="{SEV_HEX[sv]}"/>' + _t(lx + 14, H - 3, sv, 10, INK2))
+        lx += 90
+    g.append("</svg>")
+    return "".join(g)
+
+
 def build(review: dict | None) -> dict:
     cors = [corridor(c) for c in list_corridors()]
+    dprs = dpr_overview()
+    by_cid = {x["cid"]: x for x in dprs}
+    for c in cors:
+        c["dpr_sum"] = by_cid.get(c["id"])
     L = sum(c["length_km"] for c in cors) or 1
     phys = sum(c["physical"] * c["length_km"] for c in cors) / L
     plan = sum(c["planned"] * c["length_km"] for c in cors) / L
@@ -156,6 +209,12 @@ def build(review: dict | None) -> dict:
         k, v = cats.most_common(1)[0]
         findings.append(f"{sum(cats.values())} issues are open. {k} causes the most ({v}); together with "
                         f"{' and '.join(x for x, _ in cats.most_common(3)[1:])} it accounts for {sum(n for _, n in cats.most_common(3)) / sum(cats.values()) * 100:.0f}% of them.")
+    if dprs:
+        vr = Counter(x["verdict"][1] for x in dprs)
+        worst_d = max(dprs, key=lambda x: (x["sev"].get("Critical", 0), x["sev"].get("Major", 0)))
+        findings.append(f"All {len(dprs)} corridor DPRs were appraised ({sum(x['checks'] for x in dprs):,} checks): {vr.get('red', 0)} should go back for revision, "
+                        f"{vr.get('amber', 0)} can be approved with conditions and {vr.get('green', 0)} can be recommended. The weakest is {worst_d['ref']} "
+                        f"({worst_d['sev'].get('Critical', 0)} critical, {worst_d['sev'].get('Major', 0)} major). Nine of the DPRs are synthetic packages generated for demonstration.")
     if dpr:
         findings.append(f"The NH-753B DPR: {dpr['verdict'][0].lower()}. {dpr['summary']['checks']} checks found {dpr['total']} issues "
                         f"({dpr['summary']['by_severity'].get('Critical', 0)} critical, {dpr['summary']['by_severity'].get('Major', 0)} major).")
@@ -174,7 +233,7 @@ def build(review: dict | None) -> dict:
         actions.append(f"{cats['Quality']} quality holds are open: close the NCRs and re-test before the next layer goes down.")
     return {"generated": time.strftime("%d %b %Y, %H:%M"), "corridors": cors, "length_km": round(L, 1), "physical": phys, "planned": plan,
             "issues_open": sum(cats.values()), "cats": dict(cats), "cat_list": cat_list, "rag": dict(by_rag), "findings": findings, "actions": actions,
-            "dpr": dpr, "stopped": sum(c["stopped"] for c in cors)}
+            "dpr": dpr, "dprs": dprs, "stopped": sum(c["stopped"] for c in cors)}
 
 
 def summary_json(review: dict | None) -> dict:
@@ -531,7 +590,7 @@ def render_html(b: dict, review: dict | None) -> str:
     out.append("<h3>Key findings</h3><ul class='find'>" + "".join(f"<li>{E(f)}</li>" for f in b["findings"]) + "</ul>")
     if b["actions"]:
         out.append("<h3>Recommended actions</h3><ol class='act'>" + "".join(f"<li><span>{E(a)}</span></li>" for a in b["actions"]) + "</ol>")
-    out.append("<h3>Contents</h3><ol class='toc'><li>Executive summary</li><li>Portfolio dashboard</li><li>DPR appraisal: NH-753B</li><li>Corridor profiles</li><li>Observation register</li><li>Method, sources and limits</li></ol></section>")
+    out.append("<h3>Contents</h3><ol class='toc'><li>Executive summary</li><li>Portfolio dashboard</li><li>DPR appraisal of every corridor, with the NH-753B deep dive</li><li>Corridor profiles</li><li>Observation register</li><li>Method, sources and limits</li></ol></section>")
     # 2 portfolio dashboard
     out.append(f"""<section><h2>2 · Portfolio dashboard</h2><p class="lede">All {len(cors)} corridors side by side. Construction data is a simulated AI-MC style feed; corridors other than NH-753B use OpenStreetMap alignments with a parametric layout.</p>
 <div class="fig"><div class="t">Built against plan</div><div class="s">Physical progress by corridor, with the planned position as a tick</div>{chart_progress(cors)}</div>
@@ -545,11 +604,25 @@ def render_html(b: dict, review: dict | None) -> str:
                    f"<td class='n' style='color:{'#b3261e' if c['variance_pp'] < -4 else INK2}'>{c['variance_pp']:+.1f}</td><td class='n'>{c['issues_open']}</td>"
                    f"<td class='n'>{dfmt(d(c['forecast']))}</td><td class='n'>{c['delay_days']:+d} d</td><td>{_chip(c['rag'])}</td></tr>")
     out.append("</tbody></table><p class='notice'>Status rule: at risk when 10 or more points behind plan or forecast to slip over 90 days; watch when 4 or more points behind or slipping over 30 days.</p></section>")
-    # 3 DPR appraisal
+    # 3 DPR appraisal: every corridor, then the NH-753B deep dive
+    dprs = b.get("dprs") or []
+    if dprs:
+        out.append(f"""<section><h2>3 · DPR appraisal of every corridor</h2><p class="lede">Each corridor's Detailed Project Report run through the same {len(RULES)} rule families. NH-753B is the real hackathon sample; the corridors marked * are synthetic DPR packages generated by PRAMAAN from the real alignment, with seeded defects, for demonstration.</p>
+<div class="fig"><div class="t">Findings per DPR</div><div class="s">Machine findings by severity, awaiting test-check</div>{chart_dprs(dprs)}</div>
+<table><thead><tr><th>Corridor</th><th class="n">Docs</th><th class="n">Checks</th><th class="n">Pass</th><th class="n">Critical</th><th class="n">Major</th><th class="n">Minor</th><th class="n">Advisory</th><th>Verdict</th><th>Most serious finding</th></tr></thead><tbody>""")
+        for x in sorted(dprs, key=lambda x: (-x["sev"].get("Critical", 0), -x["sev"].get("Major", 0))):
+            lab, rg = x["verdict"]
+            _, col, tint = RAG[rg]
+            w = x["worst"][0]["title"] if x["worst"] else "–"
+            out.append(f"<tr><td><b>{E(x['ref'])}</b>{' *' if x['synthetic'] else ''}<br><span class='muted'>{E(x['name'][:44])}</span></td><td class='n'>{x['documents']}</td>"
+                       f"<td class='n'>{x['checks']:,}</td><td class='n'>{x['pass_rate'] * 100:.1f}%</td>"
+                       + "".join(f"<td class='n' style='color:{SEV_HEX[sv] if x['sev'].get(sv) else INK2}'>{x['sev'].get(sv, 0)}</td>" for sv in SEVERITIES)
+                       + f"<td><span class='chip' style='background:{tint};color:{col}'>{E(lab)}</span></td><td>{E(w[:70])}</td></tr>")
+        out.append("</tbody></table><p class='notice'>Verdict rule: any critical finding returns the DPR for revision; major findings only, approve with conditions; otherwise recommend approval.</p></section>")
     if dpr:
         s = dpr["summary"]
         c753 = next((c for c in cors if c["dpr"]), None)
-        out.append(f"""<section class="cor"><h2>3 · DPR appraisal: NH-753B</h2><p class="lede">{E(dpr['package'])}. {s['documents']} documents and {s['pages']:,} pages read; {s['checks']:,} checks against IRC, MoRTH and the concession schedules; {s['passed']:,} passed.</p>
+        out.append(f"""<section class="cor"><h2>3a · Deep dive: the NH-753B DPR (real sample)</h2><p class="lede">{E(dpr['package'])}. {s['documents']} documents and {s['pages']:,} pages read; {s['checks']:,} checks against IRC, MoRTH and the concession schedules; {s['passed']:,} passed.</p>
 <div class="kpis"><div class="kpi"><div class="l">Checks run</div><div class="v">{s['checks']:,}</div><div class="u">{s['passed'] / (s['checks'] or 1) * 100:.1f}% passed</div></div>
 """ + "".join(f'<div class="kpi"><div class="l">{sv}</div><div class="v" style="color:{SEV_HEX[sv]}">{s["by_severity"].get(sv, 0)}</div><div class="u">findings</div></div>' for sv in SEVERITIES) + f"""</div>
 <div class="grid2"><div class="fig"><div class="t">Findings by area and severity</div><div class="s">Count of machine findings awaiting test-check</div>{chart_matrix(dpr)}</div>
@@ -575,7 +648,7 @@ def render_html(b: dict, review: dict | None) -> str:
 <div class="kpi"><div class="l">Forecast finish</div><div class="v" style="font-size:16px;margin-top:6px">{dfmt(d(c['forecast']))}</div><div class="u">{c['delay_days']:+d} days vs contract</div></div>
 <div class="kpi"><div class="l">Open issues</div><div class="v">{c['issues_open']}</div><div class="u">{c['stopped']} parts stopped</div></div>
 <div class="kpi"><div class="l">Length</div><div class="v">{c['length_km']:.1f}</div><div class="u">km · {c['n_structures']} structures</div></div></div>
-<div class="concl">{E(c['conclusion'])}</div>
+<div class="concl">{E(c['conclusion'])}{(' DPR' + (' (synthetic)' if c['dpr_sum']['synthetic'] else '') + ': ' + E(c['dpr_sum']['verdict'][0].lower()) + f", {c['dpr_sum']['sev'].get('Critical', 0)} critical and {c['dpr_sum']['sev'].get('Major', 0)} major findings.") if c.get('dpr_sum') else ''}</div>
 <div class="grid2"><div class="fig"><div class="t">S-curve</div><div class="s">Planned and actual progress over the programme</div>{chart_scurve(c)}</div>
 <div class="fig"><div class="t">Layer build-up</div><div class="s">Share of each layer laid · road {c['road'] * 100:.0f}% · structures {c['structures'] * 100:.0f}%</div><div class="bars" style="margin-top:10px">"""
                    + "".join(f'<div class="row"><span>{LAYER_LABEL[k]}</span><div class="trk"><div class="fil" style="width:{c["layers"][k] * 100:.1f}%"></div></div><span class="n">{c["layers"][k] * 100:.0f}%</span></div>' for k in LAYER_KEYS)
@@ -815,6 +888,34 @@ def render_xlsx(b: dict, review: dict | None) -> bytes:
         wd.conditional_formatting.add(f"F{n0 + 1}:F{last}", DataBarRule(start_type="num", start_value=0, end_type="max", color="B3261E"))
     widths(wd, [12, 10, 26, 18, 9, 12, 14, 70])
     landscape(wd)
+
+    # DPRs across corridors
+    dprs = b.get("dprs") or []
+    if dprs:
+        wv = wb.create_sheet("DPRs all corridors")
+        title(wv, "DPR appraisal of every corridor", "NH-753B is the real hackathon sample; the others are synthetic DPR packages generated by PRAMAAN for demonstration")
+        wv.append([])
+        wv.append(["Corridor", "Name", "DPR", "Documents", "Pages", "Checks", "Pass rate"] + SEVERITIES + ["Total", "Test-checked", "Verdict", "Most serious finding"])
+        n0 = wv.max_row
+        for x in sorted(dprs, key=lambda x: (-x["sev"].get("Critical", 0), -x["sev"].get("Major", 0))):
+            wv.append([x["ref"], x["name"], "Synthetic" if x["synthetic"] else "Real sample", x["documents"], x["pages"], x["checks"], x["pass_rate"]]
+                      + [x["sev"].get(sv, 0) for sv in SEVERITIES] + [x["total"], x["decided"], x["verdict"][0], x["worst"][0]["title"] if x["worst"] else ""])
+            wv.cell(wv.max_row, 7).number_format = "0.0%"
+        last = wv.max_row
+        table(wv, f"A{n0}:O{last}", "DPRs")
+        ch_ = BarChart()
+        ch_.type = "bar"
+        ch_.grouping = "stacked"
+        ch_.overlap = 100
+        ch_.title = "Findings per DPR by severity"
+        ch_.add_data(Reference(wv, min_col=8, max_col=11, min_row=n0, max_row=last), titles_from_data=True)
+        ch_.set_categories(Reference(wv, min_col=1, min_row=n0 + 1, max_row=last))
+        for s_, sv in zip(ch_.series, SEVERITIES):
+            s_.graphicalProperties.solidFill = SEV_HEX[sv][1:]
+        ch_.height, ch_.width = 9, 18
+        wv.add_chart(ch_, f"B{last + 3}")
+        widths(wv, [10, 40, 12, 10, 8, 9, 10, 9, 9, 9, 9, 8, 12, 24, 60])
+        landscape(wv)
 
     # DPR
     if dpr and review:

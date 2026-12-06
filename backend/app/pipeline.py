@@ -80,7 +80,7 @@ def build_gazetteer(sch_a: dict, docs: dict) -> set[str]:
     return g
 
 
-def run_review(folder: Path | None = None, progress=None, files: list[dict] | None = None) -> dict:
+def run_review(folder: Path | None = None, progress=None, files: list[dict] | None = None, cid: str = "nh753b", name: str | None = None) -> dict:
     t0 = time.time()
     folder = folder or SAMPLES
     files = files or discover(folder)
@@ -120,11 +120,15 @@ def run_review(folder: Path | None = None, progress=None, files: list[dict] | No
     emit("validate", 0.0, f"Running {len(RULES)} rule families")
     res = run_rules(data, progress=lambda k, n, r: emit("validate", k / n, f"{r.id} · {r.title}"))
     emit("observe", 1.0, f"{len(res['observations'])} observations generated")
+    if cid != "nh753b":  # keep ids unique across corridors (officer decisions are stored by id)
+        import hashlib
+        for o in res["observations"]:
+            o["id"] = "OBS-" + hashlib.sha1(f"{cid}|{o['id']}".encode()).hexdigest()[:8].upper()
 
     total_pages = sum(f.get("pages") or 0 for f in files)
     return {
-        "package": {"name": "NH-753B GJ/MH Border – Sagbara – Dediapada – Netrang (4-laning, HAM)", "folder": str(folder),
-                    "documents": inventory, "pages": total_pages},
+        "package": {"name": name or "NH-753B GJ/MH Border – Sagbara – Dediapada – Netrang (4-laning, HAM)", "folder": str(folder),
+                    "documents": inventory, "pages": total_pages, "cid": cid, "synthetic": cid != "nh753b"},
         "extracted": _public(data),
         "observations": res["observations"], "rules": res["rules"], "summary": {
             **res["summary"], "documents": len(files), "pages": total_pages, "seconds": round(time.time() - t0, 2),

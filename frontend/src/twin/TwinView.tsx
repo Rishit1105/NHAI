@@ -519,7 +519,7 @@ export function TwinView({ cid, className = '', part = null, story = null }: { c
         <div className="flex items-end justify-between gap-3">
         {story ? <span /> : <LayerLegend />}
         <div className="pointer-events-auto flex flex-col items-end gap-1">
-          <span className="sim-tag">Progress: simulated AI-MC feed{m && m.id !== 'nh753b' ? ' · layout parametric' : ''}</span>
+          <span className="sim-tag">Progress: simulated AI-MC feed{m && m.id !== 'nh753b' ? (m.layout_source?.includes('synthetic') ? ' · layout from synthetic DPR' : ' · layout parametric') : ''}</span>
           <span className="rounded bg-sheet/80 px-1.5 text-[10px] text-ink-3">Imagery © Esri World Imagery · Elevation: AWS Terrain Tiles · Alignment: {m?.id === 'nh753b' ? 'DPR design KMZ + VCR' : 'OpenStreetMap / OSRM'}</span>
         </div>
         </div>

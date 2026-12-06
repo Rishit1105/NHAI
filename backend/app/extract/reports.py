@@ -48,7 +48,7 @@ def extract_dpr_main(doc: PdfDoc) -> dict:
     out["key_features"] = feats
 
     # Lane configuration table 6-3 (end chainage & PCU)
-    r = doc.search_text(r"Table 6-3 Lane Configuration[\s\S]{0,400}?(\d{3}\+\d{3})\s*\n\s*(\d{3}\+\d{3})\s*\n\s*([\d,]+)")
+    r = doc.search_text(r"Table 6-3 Lane Configuration[\s\S]{0,400}?(\d{1,3}\+\d{3})\s*\n\s*(\d{1,3}\+\d{3})\s*\n\s*([\d,]+)")
     if r:
         p, m = r[0]
         out["lane_config"] = {"from": parse_ch(m.group(1)), "to": parse_ch(m.group(2)), "pcu": float(m.group(3).replace(",", "")),

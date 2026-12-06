@@ -872,10 +872,15 @@ def r_class(ctx, r):
       "Paved width = 2 × (2 lanes × 3.5 m + paved shoulder + edge strip).")
 def r_width(ctx, r):
     b = ctx.get("schedule_b", default={})
+    # lanes per side inferred from the open-country width, so 4-, 6- and 8-lane sections all build up
+    lanes = None
     if "paved_width_open" in b:
-        check(ctx, r, abs(b["paved_width_open"]["value"] - 2 * (7.0 + 1.5 + 0.5)) < 0.01)
+        w = b["paved_width_open"]["value"]
+        lanes = round((w / 2 - 2.0) / 3.5)
+        check(ctx, r, lanes >= 2 and abs(w - 2 * (lanes * 3.5 + 1.5 + 0.5)) < 0.01)
     if "paved_width_builtup" in b:
-        check(ctx, r, abs(b["paved_width_builtup"]["value"] - 2 * (7.0 + 2.5 + 0.5)) < 0.01)
+        n = lanes or 2
+        check(ctx, r, abs(b["paved_width_builtup"]["value"] - 2 * (n * 3.5 + 2.5 + 0.5)) < 0.01)
 
 
 # =============================================================================================

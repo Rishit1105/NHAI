@@ -23,7 +23,7 @@ export default function Corridors() {
   return (
     <div className="mx-auto max-w-[1380px] px-6 py-5">
       <PageHeader title="Corridors">
-        Ten highways run in the twin. NH-753B is generated from its DPR. The other nine use real alignments, taken from OpenStreetMap through OSRM and validated by NH-reference share, with real terrain, plus a parametric layout of sections and structures for demonstration. Every feature works on all ten.
+        Ten highways run in the twin. NH-753B is built from its real DPR. The other nine use real alignments, taken from OpenStreetMap through OSRM and validated by NH-reference share, with real terrain; their sections and structures come from synthetic DPR packages that PRAMAAN generates for demonstration. Every feature works on all ten.
       </PageHeader>
       <section className="panel overflow-hidden">
         <table className="tbl">
@@ -42,7 +42,7 @@ export default function Corridors() {
                   <div className={`mt-0.5 text-[11px] ${c.physical < c.planned ? 'text-major-ink' : 'text-ok'}`}>{((c.physical - c.planned) * 100).toFixed(1)} pts vs plan {c.weather === 'Rain' && <CloudRain size={11} className="inline text-adv" />}</div>
                 </td>
                 <td className="r num">{int(c.workers)}<div className="text-[11px] text-ink-3">{c.machines} plant</div></td>
-                <td className="max-w-[220px] text-[11.5px]">{c.id === 'nh753b' ? <span className="font-semibold text-reg">DPR-derived</span> : <span>OSM alignment · parametric layout</span>}<div className="text-ink-3">ref share {pct(c.ref_share, 0)}</div></td>
+                <td className="max-w-[220px] text-[11.5px]">{c.id === 'nh753b' ? <span className="font-semibold text-reg">Real DPR</span> : <span>OSM alignment · synthetic DPR layout</span>}<div className="text-ink-3">ref share {pct(c.ref_share, 0)}</div></td>
               </tr>
             ))}
           </tbody>
