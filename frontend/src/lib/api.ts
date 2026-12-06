@@ -23,6 +23,31 @@ export interface ReviewData {
   synthetic?: boolean
 }
 
+export interface OverrunInput {
+  name: string; agency: string; state: string; cost_cr: number; duration_months: number
+  length_km?: number | null; lanes?: number | null
+  greenfield?: boolean | null; bypass?: boolean | null; bridge?: boolean | null; elevated?: boolean | null; tunnel?: boolean | null
+  hill_road?: boolean | null; rehab?: boolean | null; balance_work?: boolean | null; package?: boolean | null
+  paved_shoulder?: boolean | null; bharatmala?: boolean | null; connectivity?: boolean | null
+}
+export interface OverrunDriver { feature: string; label: string; text: string; months?: number; p_late_pts?: number; pts?: number }
+export interface OverrunOut {
+  planned_months: number
+  finish_months: { p10: number; median: number; p90: number }
+  delay_months: { p10: number; median: number; p90: number }
+  p_delay_over_12m: number; p_on_time: number; p_cost_overrun: number; expected_cost_overrun_pct: number
+  drivers: OverrunDriver[]; cost_drivers: OverrunDriver[]; curve: { month: number; p_done: number }[]
+  risk: 'High' | 'Medium' | 'Low'; features: Record<string, unknown>
+}
+export interface OverrunInfo {
+  trained: string; source: string; reports: string[]; n_projects: number; n_project_months: number; n_completions: number
+  n_censored: number; n_late_resolved: number; by_agency: Record<string, number>; labels: Record<string, string>
+  categories: { agency: string[]; state: string[] }
+  metrics: Record<string, number>; calibration: { predicted: number; observed: number; n: number }[]
+  importance: { feature: string; label: string; months: number }[]
+  cost_overrun_when_it_happens: { median_pct: number; p90_pct: number }
+}
+
 export interface Corridor {
   id: string; name: string; ref: string; state: string; lanes: string; mode: string; stage: string; source: string
   ch_start: number; ch_end: number; length_m: number; physical: number; planned: number; workers: number; machines: number
@@ -162,6 +187,9 @@ export const api = {
   reset: () => j<{ ok: boolean }>('/api/twin/reset', { method: 'POST' }),
   speed: (v: number) => j<{ speed: number }>(`/api/twin/speed?days_per_sec=${v}`, { method: 'POST' }),
   runSample: () => j<{ job: string }>('/api/jobs/run-sample', { method: 'POST' }),
+  overrunInfo: () => j<OverrunInfo>('/api/overrun/info'),
+  overrunPrefill: (cid: string) => j<{ cid: string; inputs: OverrunInput; sources: Record<string, string>; synthetic: boolean }>(`/api/overrun/prefill?cid=${cid}`),
+  overrun: (x: OverrunInput) => j<OverrunOut>('/api/overrun/predict', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(x) }),
   sheet: (file: string, sheet: string, cell: string, full = false) =>
     j<{ sheet: string; origin: [number, number]; cols: string[]; rows: any[][]; highlight: string[] }>(
       `/api/evidence/sheet?file=${encodeURIComponent(file)}&sheet=${encodeURIComponent(sheet)}&cell=${encodeURIComponent(cell)}${full ? '&full=true' : ''}`),

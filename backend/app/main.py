@@ -489,3 +489,90 @@ def tiles(layer: str, z: int, x: int, y: int):
         else:
             raise last
     return Response(f.read_bytes(), media_type=f"image/{'png' if ext == 'png' else 'jpeg'}", headers={"Cache-Control": "max-age=604800"})
+
+
+# ------------------------------------------------------------------------------------ overrun predictor
+from .ml import overrun  # noqa: E402
+
+
+class OverrunIn(BaseModel):
+    name: str = ""
+    agency: str = "NHAI"
+    state: str
+    cost_cr: float
+    duration_months: float
+    length_km: float | None = None
+    lanes: float | None = None
+    greenfield: bool | None = None
+    bypass: bool | None = None
+    bridge: bool | None = None
+    elevated: bool | None = None
+    tunnel: bool | None = None
+    hill_road: bool | None = None
+    rehab: bool | None = None
+    balance_work: bool | None = None
+    package: bool | None = None
+    paved_shoulder: bool | None = None
+    bharatmala: bool | None = None
+    connectivity: bool | None = None
+
+
+@app.get("/api/overrun/info")
+def overrun_info():
+    if not overrun.available():
+        raise HTTPException(503, "overrun model not trained: run python -m app.ml.overrun train")
+    return overrun.info()
+
+
+@app.post("/api/overrun/predict")
+def overrun_predict(body: OverrunIn):
+    if not overrun.available():
+        raise HTTPException(503, "overrun model not trained")
+    if body.cost_cr <= 0 or not 3 <= body.duration_months <= 120:
+        raise HTTPException(422, "cost must be positive and the construction period 3 to 120 months")
+    return overrun.predict(body.model_dump())
+
+
+@app.get("/api/overrun/prefill")
+def overrun_prefill(cid: str = "nh753b"):
+    """the predictor's inputs as this corridor's DPR states them, each with where it came from"""
+    c = next((x for x in list_corridors() if x["id"] == cid), None)
+    if not c:
+        raise HTTPException(404, "unknown corridor")
+    src: dict[str, str] = {}
+    out: dict = {"name": c["name"], "agency": "NHAI", "state": (c.get("state") or "").split("/")[0].strip(),
+                 "duration_months": 30.0}
+    src["state"] = "Corridor record"
+    src["duration_months"] = "Typical NHAI HAM/EPC construction period (edit to the contract's)"
+    lanes = None
+    import re as _re
+    m = _re.search(r"(\d)\s*L", c.get("lanes") or "")
+    if m:
+        lanes = float(max(int(x) for x in _re.findall(r"(\d)\s*L", c["lanes"])))
+        src["lanes"] = f"Corridor record ({c['lanes']})"
+    out["lanes"] = lanes
+    try:
+        ex = current_review(cid)["extracted"]
+        dm, sb = ex.get("dpr_main", {}), ex.get("schedule_b", {})
+        tpc = (dm.get("cost_totals") or {}).get("TPC") or {}
+        if tpc.get("amount"):
+            out["cost_cr"] = round(tpc["amount"] / 1e7, 1)
+            src["cost_cr"] = "DPR cost abstract, total project cost"
+        rl = (dm.get("key_features") or {}).get("road_length") or {}
+        if rl.get("value"):
+            out["length_km"] = rl["value"]
+            src["length_km"] = "DPR Table 6-2, road length"
+        out["bypass"] = bool(sb.get("bypasses"))
+        out["bridge"] = bool(sb.get("new_major_bridges"))
+        out["elevated"] = bool(sb.get("flyovers"))
+        for k in ("bypass", "bridge", "elevated"):
+            src[k] = "Schedule B structure and bypass lists"
+    except Exception:
+        pass
+    green = c["id"].startswith("ne") or "xpressway" in c["name"]
+    out["greenfield"] = green
+    out["rehab"] = not green
+    src["greenfield"] = src["rehab"] = "Corridor type (expressway or widening)"
+    out.setdefault("cost_cr", round(c.get("length_m", 30000) / 1000 * 25, 1))
+    src.setdefault("cost_cr", "Estimate: ₹25 Cr/km (no cost in the DPR)")
+    return {"cid": cid, "inputs": out, "sources": src, "synthetic": cid != "nh753b"}

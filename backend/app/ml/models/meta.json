@@ -1,0 +1,414 @@
+{
+ "trained": "2026-12-06",
+ "seconds": 86.9,
+ "source": "MoSPI IPMD Flash Reports (central-sector projects ≥ ₹150 Cr), road agencies only",
+ "reports": [
+  "2024-06",
+  "2024-08",
+  "2024-11",
+  "2025-06",
+  "2026-07"
+ ],
+ "n_projects": 1246,
+ "n_project_months": 22149,
+ "n_completions": 477,
+ "n_censored": 769,
+ "n_late_resolved": 944,
+ "by_agency": {
+  "NHAI": 560,
+  "MoRTH": 429,
+  "NHIDCL": 244,
+  "BRO": 13
+ },
+ "features": [
+  "agency",
+  "state",
+  "north_east",
+  "hill_state",
+  "log_cost",
+  "duration",
+  "length_km",
+  "log_cost_per_km",
+  "lanes",
+  "greenfield",
+  "bypass",
+  "bridge",
+  "elevated",
+  "tunnel",
+  "hill_road",
+  "rehab",
+  "balance_work",
+  "package",
+  "paved_shoulder",
+  "bharatmala",
+  "connectivity"
+ ],
+ "labels": {
+  "agency": "Executing agency",
+  "state": "State",
+  "north_east": "North-East region",
+  "hill_state": "Hill state",
+  "log_cost": "Sanctioned cost",
+  "duration": "Planned construction period",
+  "length_km": "Length",
+  "log_cost_per_km": "Cost per km",
+  "lanes": "Number of lanes",
+  "greenfield": "Greenfield / expressway alignment",
+  "bypass": "Bypass or ring road",
+  "bridge": "Major bridge / ROB",
+  "elevated": "Flyover / elevated / interchange",
+  "tunnel": "Tunnel",
+  "hill_road": "Ghat or hill section",
+  "rehab": "Upgrading an existing road",
+  "balance_work": "Balance work after a terminated contract",
+  "package": "One package of a larger corridor",
+  "paved_shoulder": "Two-lane with paved shoulder",
+  "bharatmala": "Bharatmala Pariyojana",
+  "connectivity": "Port / border connectivity"
+ },
+ "categories": {
+  "agency": [
+   "BRO",
+   "MoRTH",
+   "NHAI",
+   "NHIDCL"
+  ],
+  "state": [
+   "ANDAMAN AND NICOBAR ISLANDS",
+   "ANDHRA PRADESH",
+   "ARUNACHAL PRADESH",
+   "ASSAM",
+   "BIHAR",
+   "CHHATTISGARH",
+   "DELHI",
+   "GOA",
+   "GUJARAT",
+   "HARYANA",
+   "HIMACHAL PRADESH",
+   "JAMMU AND KASHMIR",
+   "JHARKHAND",
+   "KARNATAKA",
+   "KERALA",
+   "LADAKH",
+   "MADHYA PRADESH",
+   "MAHARASHTRA",
+   "MANIPUR",
+   "MEGHALAYA",
+   "MIZORAM",
+   "MULTI STATE",
+   "NAGALAND",
+   "ODISHA",
+   "PUNJAB",
+   "RAJASTHAN",
+   "SIKKIM",
+   "TAMIL NADU",
+   "TELANGANA",
+   "TRIPURA",
+   "UNKNOWN",
+   "UTTAR PRADESH",
+   "UTTARAKHAND",
+   "WEST BENGAL"
+  ]
+ },
+ "reference": {
+  "agency": "NHAI",
+  "state": "MAHARASHTRA",
+  "north_east": 0.0,
+  "hill_state": 0.0,
+  "log_cost": 6.326449344651861,
+  "duration": 35.0,
+  "length_km": 37.7,
+  "log_cost_per_km": 2.9945246481161045,
+  "lanes": 4.0,
+  "greenfield": 0.0,
+  "bypass": 0.0,
+  "bridge": 0.0,
+  "elevated": 0.0,
+  "tunnel": 0.0,
+  "hill_road": 0.0,
+  "rehab": 0.0,
+  "balance_work": 0.0,
+  "package": 0.0,
+  "paved_shoulder": 0.0,
+  "bharatmala": 0.0,
+  "connectivity": 0.0
+ },
+ "hyperparams": {
+  "time": {
+   "max_depth": 3,
+   "learning_rate": 0.05958357136621766,
+   "n_estimators": 305,
+   "subsample": 0.9624537355582242,
+   "colsample_bytree": 0.8486805443681489,
+   "min_child_weight": 5.509559264214679,
+   "reg_lambda": 0.3417861264804993
+  },
+  "cost": {
+   "max_depth": 4,
+   "learning_rate": 0.03275007403549699,
+   "n_estimators": 599,
+   "subsample": 0.6977257771385932,
+   "colsample_bytree": 0.6786098563897636,
+   "min_child_weight": 2.3941574815101854,
+   "reg_lambda": 17.408840010773016
+  }
+ },
+ "metrics": {
+  "late12_auc": 0.858,
+  "late12_auc_clock_only": 0.86,
+  "late12_brier": 0.075,
+  "late12_ap": 0.983,
+  "late12_rate": 0.9,
+  "hazard_auc": 0.732,
+  "hazard_auc_clock_only": 0.723,
+  "hazard_auc_same_clock": 0.666,
+  "hazard_auc_same_clock_clock_only": 0.614,
+  "cost_auc": 0.757,
+  "cost_ap": 0.39,
+  "cost_rate": 0.193
+ },
+ "calibration": [
+  {
+   "predicted": 0.736,
+   "observed": 0.698,
+   "n": 189
+  },
+  {
+   "predicted": 0.885,
+   "observed": 0.825,
+   "n": 189
+  },
+  {
+   "predicted": 0.99,
+   "observed": 0.993,
+   "n": 566
+  },
+  {
+   "predicted": 1.0,
+   "observed": 1.0,
+   "n": 456
+  },
+  {
+   "predicted": 1.0,
+   "observed": 1.0,
+   "n": 456
+  }
+ ],
+ "observed_delay_completed": {
+  "n": 477,
+  "median": 29.0
+ },
+ "cost_overrun_when_it_happens": {
+  "median_pct": 22.8,
+  "p90_pct": 64.9
+ },
+ "by_state": [
+  {
+   "state": "MAHARASHTRA",
+   "n": 149,
+   "cost5": 0.054
+  },
+  {
+   "state": "UTTAR PRADESH",
+   "n": 114,
+   "cost5": 0.167
+  },
+  {
+   "state": "ANDHRA PRADESH",
+   "n": 88,
+   "cost5": 0.216
+  },
+  {
+   "state": "KARNATAKA",
+   "n": 74,
+   "cost5": 0.203
+  },
+  {
+   "state": "ASSAM",
+   "n": 64,
+   "cost5": 0.031
+  },
+  {
+   "state": "BIHAR",
+   "n": 62,
+   "cost5": 0.274
+  },
+  {
+   "state": "TAMIL NADU",
+   "n": 49,
+   "cost5": 0.429
+  },
+  {
+   "state": "MADHYA PRADESH",
+   "n": 44,
+   "cost5": 0.227
+  },
+  {
+   "state": "TELANGANA",
+   "n": 42,
+   "cost5": 0.143
+  },
+  {
+   "state": "JAMMU AND KASHMIR",
+   "n": 42,
+   "cost5": 0.119
+  },
+  {
+   "state": "RAJASTHAN",
+   "n": 39,
+   "cost5": 0.051
+  },
+  {
+   "state": "MANIPUR",
+   "n": 39,
+   "cost5": 0.0
+  },
+  {
+   "state": "ODISHA",
+   "n": 38,
+   "cost5": 0.105
+  },
+  {
+   "state": "PUNJAB",
+   "n": 36,
+   "cost5": 0.306
+  },
+  {
+   "state": "GUJARAT",
+   "n": 35,
+   "cost5": 0.429
+  },
+  {
+   "state": "NAGALAND",
+   "n": 31,
+   "cost5": 0.161
+  },
+  {
+   "state": "UTTARAKHAND",
+   "n": 29,
+   "cost5": 0.034
+  },
+  {
+   "state": "HARYANA",
+   "n": 28,
+   "cost5": 0.464
+  },
+  {
+   "state": "KERALA",
+   "n": 27,
+   "cost5": 0.407
+  },
+  {
+   "state": "MIZORAM",
+   "n": 27,
+   "cost5": 0.37
+  },
+  {
+   "state": "ARUNACHAL PRADESH",
+   "n": 24,
+   "cost5": 0.0
+  },
+  {
+   "state": "HIMACHAL PRADESH",
+   "n": 23,
+   "cost5": 0.435
+  },
+  {
+   "state": "JHARKHAND",
+   "n": 23,
+   "cost5": 0.391
+  },
+  {
+   "state": "SIKKIM",
+   "n": 19,
+   "cost5": 0.316
+  },
+  {
+   "state": "CHHATTISGARH",
+   "n": 19,
+   "cost5": 0.263
+  },
+  {
+   "state": "WEST BENGAL",
+   "n": 18,
+   "cost5": 0.444
+  },
+  {
+   "state": "MEGHALAYA",
+   "n": 16,
+   "cost5": 0.0
+  },
+  {
+   "state": "TRIPURA",
+   "n": 15,
+   "cost5": 0.2
+  },
+  {
+   "state": "ANDAMAN AND NICOBAR ISLANDS",
+   "n": 10,
+   "cost5": 0.0
+  }
+ ],
+ "importance": [
+  {
+   "feature": "state",
+   "label": "State",
+   "months": 8.8
+  },
+  {
+   "feature": "length_km",
+   "label": "Length",
+   "months": 7.0
+  },
+  {
+   "feature": "log_cost",
+   "label": "Sanctioned cost",
+   "months": 6.59
+  },
+  {
+   "feature": "lanes",
+   "label": "Number of lanes",
+   "months": 5.52
+  },
+  {
+   "feature": "elevated",
+   "label": "Flyover / elevated / interchange",
+   "months": 5.0
+  },
+  {
+   "feature": "agency",
+   "label": "Executing agency",
+   "months": 3.89
+  },
+  {
+   "feature": "rehab",
+   "label": "Upgrading an existing road",
+   "months": 3.32
+  },
+  {
+   "feature": "paved_shoulder",
+   "label": "Two-lane with paved shoulder",
+   "months": 1.44
+  },
+  {
+   "feature": "greenfield",
+   "label": "Greenfield / expressway alignment",
+   "months": 1.25
+  },
+  {
+   "feature": "package",
+   "label": "One package of a larger corridor",
+   "months": 1.25
+  },
+  {
+   "feature": "bypass",
+   "label": "Bypass or ring road",
+   "months": 1.0
+  },
+  {
+   "feature": "connectivity",
+   "label": "Port / border connectivity",
+   "months": 1.0
+  }
+ ]
+}

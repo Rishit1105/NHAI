@@ -11,6 +11,7 @@ const NAV: { to: string; label: string; match?: string[] }[] = [
   { to: '/review', label: 'DPR review', match: ['/review', '/documents', '/technical', '/schedules', '/completeness', '/cost'] },
   { to: '/observations', label: 'Observations' },
   { to: '/progress', label: 'Live site', match: ['/progress', '/part'] },
+  { to: '/forecast', label: 'Overrun forecast' },
   { to: '/advisor', label: 'Advisor', match: ['/advisor', '/story'] },
   { to: '/corridors', label: 'Corridors' },
   { to: '/reports', label: 'Reports' },
