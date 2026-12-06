@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'motion/react'
-import { ArrowRight, Eye, EyeOff, FileSpreadsheet, FileText, Play, Scale, ZoomIn, ZoomOut } from 'lucide-react'
+import { ArrowRight, ChevronLeft, ChevronRight, Crosshair, Eye, EyeOff, FileSpreadsheet, FileText, Play, Scale, ZoomIn, ZoomOut } from 'lucide-react'
 import { api, pageUrl, type Evidence, type Review, type Risk, type Tone } from '@/lib/api'
 import { SEV_HEX, SEV_TINT } from './Severity'
 
@@ -11,11 +11,12 @@ const REF_HEX = '#2c5c9a'
 const NOTE_BELOW = 0.62
 const TONE_TEXT: Record<Tone, string> = { good: 'text-ok', bad: 'text-crit', neutral: 'text-ink-2', info: 'text-reg' }
 
+
 /**
- * The exact page with the extracted value marked, or the workbook window around the cell.
- * Given an observation id, it also explains the risk on the page itself: the value is boxed in the severity colour,
- * the rest of the page dims, and a note next to the value says what the DPR has, what is required, why that is risky
- * and what to change.
+ * The whole source document with the extracted value marked: every page of the PDF (fit to the width, with the
+ * marked page first), or the whole worksheet scrolled to the cell. Given an observation id, it also explains the risk
+ * on the page itself: the value is boxed in the severity colour, the rest of the page dims, and a note next to the
+ * value says what the DPR has, what is required, why that is risky and what to change.
  */
 export function EvidenceViewer({ items, obsId }: { items: Evidence[]; obsId?: string }) {
   const [i, setI] = useState(0)
@@ -53,69 +54,188 @@ export function EvidenceViewer({ items, obsId }: { items: Evidence[]; obsId?: st
           </button>
         )}
       </div>
-      <div className="shrink-0 border-b border-rule px-3 py-2 text-[12px]">
-        <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-          <span className="font-semibold text-ink">{e.doc_title}</span>
-          <span className="text-ink-3">›</span>
-          <span className="text-ink-2">{e.sheet ? `Sheet ${e.sheet.trim()} · cell ${e.cell}` : `Page ${e.page}`}</span>
-          {e.table && <><span className="text-ink-3">›</span><span className="text-ink-2">{e.table}</span></>}
-        </div>
-        {e.row_text && <div className="mt-1 rounded bg-[#fff6d9] px-2 py-1 font-mono text-[11px] leading-relaxed text-ink-2">{e.row_text}</div>}
-      </div>
-      <div className="min-h-0 flex-1 overflow-auto bg-[#e9ece8]">
-        {e.sheet ? <SheetWindow e={e} lens={lens} /> : <PageImage e={e} lens={lens} />}
-      </div>
+      {e.sheet ? <SheetWindow e={e} lens={lens} key={`${e.file}|${e.sheet}|${e.cell}`} /> : <PageImage e={e} lens={lens} key={`${e.file}|${e.page}`} />}
     </div>
   )
 }
 
 type Lens = { risk: Risk | null; role: 'found' | 'reference'; show: boolean } | null
 
+/** the document's name and where in it the value sits */
+function Where({ e, children }: { e: Evidence; children?: ReactNode }) {
+  return (
+    <div className="flex shrink-0 flex-wrap items-center gap-x-2 gap-y-1 border-b border-rule bg-sheet px-3 py-1.5 text-[12px]">
+      <span className="truncate font-semibold text-ink" title={e.doc_title}>{e.doc_title}</span>
+      {e.table && <><span className="text-ink-4">›</span><span className="truncate text-ink-2">{e.table}</span></>}
+      {e.row_text && <span className="max-w-[46ch] truncate rounded bg-[#fff6d9] px-1.5 py-px font-mono text-[11px] text-ink-2" title={e.row_text}>{e.row_text}</span>}
+      <div className="ml-auto flex items-center gap-1">{children}</div>
+    </div>
+  )
+}
+
 function PageImage({ e, lens }: { e: Evidence; lens: Lens }) {
+  const home = e.page ?? 1
+  const [pg, setPg] = useState(home)
+  const [typed, setTyped] = useState(String(home))
   const [zoom, setZoom] = useState(1)
+  const [fit, setFit] = useState(760)
   const [loaded, setLoaded] = useState(false)
   const [meta, setMeta] = useState<any>(null)
-  const src = pageUrl(e, { zoom: 2, plain: !!lens })
+  const [pages, setPages] = useState<number | null>(null)
   const [url, setUrl] = useState<string | null>(null)
+  const scRef = useRef<HTMLDivElement>(null)
   const boxRef = useRef<HTMLDivElement>(null)
+  const marked = pg === home
+  useEffect(() => setTyped(String(pg)), [pg])
+
+  // fit the page to the width of the pane
+  useLayoutEffect(() => {
+    const el = scRef.current
+    if (!el) return
+    const ro = new ResizeObserver(() => setFit(Math.max(320, Math.min(1180, el.clientWidth - 48))))
+    ro.observe(el); return () => ro.disconnect()
+  }, [])
+
+  const src = marked ? pageUrl(e, { zoom: 2.2, plain: !!lens }) : pageUrl({ ...e, page: pg, boxes: [], search: undefined }, { zoom: 2.2 })
   useEffect(() => {
     let dead = false, obj: string | null = null
-    setLoaded(false); setUrl(null)
+    setLoaded(false)
     fetch(src).then(async r => {
       const m = JSON.parse(r.headers.get('X-Meta') || 'null'); const b = await r.blob()
       if (dead) return
-      obj = URL.createObjectURL(b); setMeta(m); setUrl(obj)
+      obj = URL.createObjectURL(b); setMeta(m); setPages(m?.pages ?? null); setUrl(obj)
     }).catch(() => {})
     return () => { dead = true; if (obj) URL.revokeObjectURL(obj) }
   }, [src])
-  const W = Math.round(760 * zoom)
-  const H = meta ? Math.round(W * meta.height / meta.width) : 0
+
+  const W = Math.round(fit * zoom)
+  const H = meta ? Math.round(W * meta.height / meta.width) : Math.round(W * 1.414)
   // bring the value and its note into view: the note sits below the value, or above it near the foot of the page
   const scrollToFocus = () => {
-    const box = boxRef.current, sc = box?.closest('.overflow-auto') as HTMLElement | null
-    if (!box || !sc || !meta?.focus) return
+    const box = boxRef.current, sc = scRef.current
+    if (!box || !sc) return
+    if (!marked || !meta?.focus) { sc.scrollTo({ top: 0 }); return }
     const k = W / meta.width, [, y0, , y1] = meta.focus
     const below = !lens || y1 / meta.height < NOTE_BELOW
-    const want = lens ? (below ? y0 * k - 70 : y0 * k - 470) : y0 * k - sc.clientHeight / 3
+    const want = lens ? (below ? y0 * k - 90 : y0 * k - 470) : y0 * k - sc.clientHeight / 3
     const br = box.getBoundingClientRect(), sr = sc.getBoundingClientRect()
     sc.scrollTo({ top: Math.max(0, sc.scrollTop + br.top - sr.top + want), behavior: 'smooth' })
   }
+  // keep the value in view when the pane is resized or zoomed
+  const focusRef = useRef(scrollToFocus)
+  focusRef.current = scrollToFocus
+  useEffect(() => {
+    if (!loaded) return
+    const t = window.setTimeout(() => focusRef.current(), 120)
+    return () => window.clearTimeout(t)
+  }, [W, loaded])
+  const go = (n: number) => setPg(Math.max(1, Math.min(pages ?? n, n)))
+  const nRects = marked ? meta?.rects?.length ?? 0 : 0
+  const col = lens?.role === 'reference' ? REF_HEX : lens?.risk ? SEV_HEX[lens.risk.severity] : '#e0a100'
+
   return (
-    <div className="relative p-4">
-      <div className="sticky top-0 z-20 mb-2 flex justify-end gap-1">
-        <button className="btn btn-sm" onClick={() => setZoom(z => Math.max(0.6, z - 0.2))} aria-label="Zoom out"><ZoomOut size={13} /></button>
-        <button className="btn btn-sm" onClick={() => setZoom(z => Math.min(2.4, z + 0.2))} aria-label="Zoom in"><ZoomIn size={13} /></button>
-      </div>
-      {!loaded && <div className="mx-auto h-[70vh] max-w-[760px] animate-pulse rounded bg-white/70" />}
-      {url && (
-        <div ref={boxRef} className={`relative mx-auto ${loaded ? '' : 'hidden'}`} style={{ width: W, height: H || undefined }}>
-          <img src={url} alt={`${e.doc_title} page ${e.page}${lens ? '' : ' with the extracted value highlighted'}`} onLoad={() => { setLoaded(true); requestAnimationFrame(scrollToFocus) }}
-            className="block rounded-sm bg-white shadow-[0_4px_18px_rgba(24,33,45,0.12)]" style={{ width: W, maxWidth: 'none' }} />
-          {loaded && lens && meta && <PageLens meta={meta} W={W} H={H} lens={lens} key={src} />}
+    <>
+      <Where e={e}>
+        <button className="btn btn-ghost btn-sm !px-1.5" disabled={pg <= 1} onClick={() => go(pg - 1)} aria-label="Previous page"><ChevronLeft size={15} /></button>
+        <span className="flex items-center gap-1 text-[11.5px] text-ink-3">Page
+          <input className="field h-7 w-12 !px-1 text-center text-[12px]" value={typed} onChange={x => setTyped(x.target.value.replace(/\D/g, ''))}
+            onKeyDown={x => { if (x.key === 'Enter') go(Number(typed) || pg) }} onBlur={() => setTyped(String(pg))} aria-label="Page number" />
+          of <span className="num">{pages ?? '…'}</span></span>
+        <button className="btn btn-ghost btn-sm !px-1.5" disabled={pages !== null && pg >= pages} onClick={() => go(pg + 1)} aria-label="Next page"><ChevronRight size={15} /></button>
+        {marked
+          ? nRects > 0 && <span className="ml-1 flex items-center gap-1.5 text-[11.5px] text-ink-2"><span className="h-2 w-2 rounded-full" style={{ background: col }} />Marked on this page</span>
+          : <button className="btn btn-primary btn-sm ml-1" onClick={() => setPg(home)}><Crosshair size={13} />Back to the marked page ({home})</button>}
+        <span className="mx-1 h-5 w-px bg-rule" />
+        <button className="btn btn-ghost btn-sm !px-1.5" onClick={() => setZoom(z => Math.max(0.5, +(z - 0.15).toFixed(2)))} aria-label="Zoom out"><ZoomOut size={14} /></button>
+        <button className="btn btn-ghost btn-sm num min-w-[64px] justify-center text-[11.5px]" onClick={() => setZoom(1)} title="Fit the page to the width">{zoom === 1 ? 'Fit width' : `${Math.round(zoom * 100)}%`}</button>
+        <button className="btn btn-ghost btn-sm !px-1.5" onClick={() => setZoom(z => Math.min(2.5, +(z + 0.15).toFixed(2)))} aria-label="Zoom in"><ZoomIn size={14} /></button>
+      </Where>
+      <div ref={scRef} className="min-h-0 flex-1 overflow-auto bg-[#e3e7e2]">
+        <div className="px-6 py-5">
+          {!loaded && <div className="mx-auto animate-pulse rounded bg-white/70" style={{ width: W, height: Math.min(H, 900) }} />}
+          {url && (
+            <div ref={boxRef} className={`relative mx-auto ${loaded ? '' : 'hidden'}`} style={{ width: W, height: H }}>
+              <img src={url} alt={`${e.doc_title}, page ${pg}`} onLoad={() => { setLoaded(true); requestAnimationFrame(scrollToFocus) }}
+                className="block rounded-sm bg-white shadow-[0_4px_18px_rgba(24,33,45,0.12)]" style={{ width: W, maxWidth: 'none' }} />
+              {loaded && marked && lens && meta && <PageLens meta={meta} W={W} H={H} lens={lens} key={src} />}
+            </div>
+          )}
+          {loaded && pages !== null && (
+            <div className="mx-auto mt-3 flex items-center justify-center gap-2 text-[11.5px] text-ink-3">
+              {pg > 1 && <button className="btn btn-sm" onClick={() => go(pg - 1)}><ChevronLeft size={13} />Page {pg - 1}</button>}
+              <span>Page {pg} of {pages}</span>
+              {pg < pages && <button className="btn btn-sm" onClick={() => go(pg + 1)}>Page {pg + 1}<ChevronRight size={13} /></button>}
+            </div>
+          )}
         </div>
-      )}
-      {meta && <div className="mt-2 text-center text-[11px] text-ink-3">Page {meta.page} of {meta.pages}{meta.rects?.length ? ` · ${meta.rects.length} place${meta.rects.length === 1 ? '' : 's'} marked` : ''}</div>}
-    </div>
+      </div>
+    </>
+  )
+}
+
+function SheetWindow({ e, lens }: { e: Evidence; lens: Lens }) {
+  const [w, setW] = useState<Awaited<ReturnType<typeof api.sheet>> | null>(null)
+  const [err, setErr] = useState<string | null>(null)
+  const scRef = useRef<HTMLDivElement>(null)
+  useEffect(() => { setW(null); api.sheet(e.file, e.sheet!, e.cell || 'A1', true).then(setW).catch(x => setErr(String(x))) }, [e.file, e.sheet, e.cell])
+  const toCell = (smooth = false) => {
+    const sc = scRef.current, c = sc?.querySelector('[data-hl]') as HTMLElement | null
+    if (!sc || !c) return
+    const cr = c.getBoundingClientRect(), sr = sc.getBoundingClientRect()
+    sc.scrollTo({ top: Math.max(0, sc.scrollTop + cr.top - sr.top - sc.clientHeight / 3), left: Math.max(0, sc.scrollLeft + cr.left - sr.left - 140), behavior: smooth ? 'smooth' : 'auto' })
+  }
+  useEffect(() => { if (w) requestAnimationFrame(() => toCell()) }, [w])
+  if (err) return <div className="p-4 text-[12px] text-crit">Could not open the workbook: {err}</div>
+  const hl = new Set(w?.highlight ?? [])
+  const col = lens ? (lens.role === 'reference' ? REF_HEX : lens.risk ? SEV_HEX[lens.risk.severity] : '#e0a100') : '#e0a100'
+  const tint = lens ? (lens.role === 'reference' ? '#e6edf6' : lens.risk ? SEV_TINT[lens.risk.severity] : '#ffe9a8') : '#ffe9a8'
+  return (
+    <>
+      <Where e={e}>
+        <span className="text-[11.5px] text-ink-3">Sheet <b className="font-semibold text-ink-2">{w?.sheet ?? e.sheet}</b>{w && <> · <span className="num">{w.rows.length}</span> rows</>}</span>
+        <button className="btn btn-primary btn-sm ml-1" onClick={() => toCell(true)} disabled={!w}><Crosshair size={13} />Go to {(e.cell || '').split(',')[0]}</button>
+      </Where>
+      <div className="relative min-h-0 flex-1">
+        <div ref={scRef} className="absolute inset-0 overflow-auto bg-white">
+          {!w ? <div className="m-4 h-64 animate-pulse rounded bg-sheet-2" /> : (
+            <table className="border-separate border-spacing-0 font-mono text-[11.5px]">
+              <thead><tr>
+                <th className="sticky left-0 top-0 z-20 border-b border-r border-rule bg-[#eef1ed] px-2 py-1" />
+                {w.cols.map(c => <th key={c} className="sticky top-0 z-10 min-w-[84px] border-b border-r border-rule bg-[#eef1ed] px-2 py-1 text-center font-semibold text-ink-3">{c}</th>)}
+              </tr></thead>
+              <tbody>
+                {w.rows.map((r, ri) => (
+                  <tr key={ri}>
+                    <td className="sticky left-0 z-10 border-b border-r border-rule bg-[#eef1ed] px-2 py-1 text-right text-ink-3">{w.origin[0] + ri}</td>
+                    {r.map((v, ci) => {
+                      const ref = `${w.cols[ci]}${w.origin[0] + ri}`
+                      const on = hl.has(ref)
+                      const bad = typeof v === 'string' && v.startsWith('#')
+                      return (
+                        <td key={ci} data-hl={on ? '' : undefined} className={`relative max-w-[260px] truncate border-b border-r border-[#eceeea] px-2 py-1 ${on ? 'font-semibold text-ink' : bad ? 'text-crit' : lens?.show ? 'text-ink-3' : 'text-ink-2'}`}
+                          style={on ? { background: tint, outline: `2px solid ${col}`, outlineOffset: -2 } : undefined} title={String(v)}>
+                          {String(v)}
+                          {on && lens?.show && <motion.span className="pointer-events-none absolute inset-0" style={{ outline: `2px solid ${col}` }} initial={{ opacity: 0.9, scale: 1 }} animate={{ opacity: 0, scale: 1.35 }} transition={{ duration: 1.3, repeat: 2, ease: 'easeOut' }} />}
+                        </td>
+                      )
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </div>
+        <AnimatePresence>
+          {lens?.show && lens.risk && w && (
+            <motion.div initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 10 }} transition={{ duration: 0.4, delay: 0.2, ease: EASE }}
+              className="absolute right-4 top-4 z-30 w-[360px] max-w-[calc(100%-32px)]">
+              <RiskNote risk={lens.risk} role={lens.role} />
+            </motion.div>
+          )}
+        </AnimatePresence>
+        <div className="pointer-events-none absolute bottom-2 left-3 z-20 rounded bg-sheet/90 px-1.5 py-px text-[10.5px] text-ink-3">Values as last calculated by Excel</div>
+      </div>
+    </>
   )
 }
 
@@ -232,54 +352,6 @@ function RiskNote({ risk, role }: { risk: Risk; role: 'found' | 'reference' }) {
           </div>
         )}
       </div>
-    </div>
-  )
-}
-
-function SheetWindow({ e, lens }: { e: Evidence; lens: Lens }) {
-  const [w, setW] = useState<Awaited<ReturnType<typeof api.sheet>> | null>(null)
-  const [err, setErr] = useState<string | null>(null)
-  useEffect(() => { setW(null); api.sheet(e.file, e.sheet!, e.cell || 'A1').then(setW).catch(x => setErr(String(x))) }, [e.file, e.sheet, e.cell])
-  if (err) return <div className="p-4 text-[12px] text-crit">Could not open the workbook window: {err}</div>
-  if (!w) return <div className="m-4 h-64 animate-pulse rounded bg-white/70" />
-  const hl = new Set(w.highlight)
-  const col = lens ? (lens.role === 'reference' ? REF_HEX : lens.risk ? SEV_HEX[lens.risk.severity] : '#e0a100') : '#e0a100'
-  const tint = lens ? (lens.role === 'reference' ? '#e6edf6' : lens.risk ? SEV_TINT[lens.risk.severity] : '#ffe9a8') : '#ffe9a8'
-  return (
-    <div className="p-4">
-      <div className="overflow-auto rounded-md border border-rule-2 bg-white shadow-[0_4px_18px_rgba(24,33,45,0.1)]">
-        <table className="border-collapse font-mono text-[11.5px]">
-          <thead><tr><th className="sticky left-0 bg-[#eef1ed] px-2 py-1 text-ink-3" />{w.cols.map(c => <th key={c} className="min-w-[84px] border-b border-l border-rule bg-[#eef1ed] px-2 py-1 text-center font-semibold text-ink-3">{c}</th>)}</tr></thead>
-          <tbody>
-            {w.rows.map((r, ri) => (
-              <tr key={ri}>
-                <td className="sticky left-0 border-r border-rule bg-[#eef1ed] px-2 py-1 text-right text-ink-3">{w.origin[0] + ri}</td>
-                {r.map((v, ci) => {
-                  const ref = `${w.cols[ci]}${w.origin[0] + ri}`
-                  const on = hl.has(ref)
-                  const bad = typeof v === 'string' && v.startsWith('#')
-                  return (
-                    <td key={ci} className={`relative max-w-[260px] truncate border-b border-l border-[#eceeea] px-2 py-1 ${on ? 'font-semibold text-ink' : bad ? 'text-crit' : lens?.show ? 'text-ink-3' : 'text-ink-2'}`}
-                      style={on ? { background: tint, outline: `2px solid ${col}`, outlineOffset: -2 } : undefined} title={String(v)}>
-                      {String(v)}
-                      {on && lens?.show && <motion.span className="pointer-events-none absolute inset-0" style={{ outline: `2px solid ${col}` }} initial={{ opacity: 0.9, scale: 1 }} animate={{ opacity: 0, scale: 1.35 }} transition={{ duration: 1.3, repeat: 2, ease: 'easeOut' }} />}
-                    </td>
-                  )
-                })}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <div className="mt-2 text-[11px] text-ink-3">Sheet “{w.sheet}” · window around {w.highlight.join(', ') || 'A1'} (values as last calculated by Excel)</div>
-      <AnimatePresence>
-        {lens?.show && lens.risk && (
-          <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.4, delay: 0.2, ease: EASE }} className="relative mt-4 max-w-[420px]">
-            <span className="absolute -top-[6px] left-6 h-3 w-3 rotate-45 border-l border-t border-rule bg-sheet" />
-            <RiskNote risk={lens.risk} role={lens.role} />
-          </motion.div>
-        )}
-      </AnimatePresence>
     </div>
   )
 }

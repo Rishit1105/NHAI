@@ -134,9 +134,9 @@ def evidence_page(file: str, page: int, boxes: str = "", search: str = "", crop:
 
 
 @app.get("/api/evidence/sheet")
-def evidence_sheet(file: str, sheet: str, cell: str = "A1"):
+def evidence_sheet(file: str, sheet: str, cell: str = "A1", full: bool = False):
     try:
-        return sheet_window(file, sheet, cell)
+        return sheet_window(file, sheet, cell, full=full)
     except FileNotFoundError:
         raise HTTPException(404, "workbook not found")
 

@@ -149,9 +149,9 @@ export const api = {
   reset: () => j<{ ok: boolean }>('/api/twin/reset', { method: 'POST' }),
   speed: (v: number) => j<{ speed: number }>(`/api/twin/speed?days_per_sec=${v}`, { method: 'POST' }),
   runSample: () => j<{ job: string }>('/api/jobs/run-sample', { method: 'POST' }),
-  sheet: (file: string, sheet: string, cell: string) =>
+  sheet: (file: string, sheet: string, cell: string, full = false) =>
     j<{ sheet: string; origin: [number, number]; cols: string[]; rows: any[][]; highlight: string[] }>(
-      `/api/evidence/sheet?file=${encodeURIComponent(file)}&sheet=${encodeURIComponent(sheet)}&cell=${encodeURIComponent(cell)}`),
+      `/api/evidence/sheet?file=${encodeURIComponent(file)}&sheet=${encodeURIComponent(sheet)}&cell=${encodeURIComponent(cell)}${full ? '&full=true' : ''}`),
 }
 
 export function pageUrl(e: Evidence, opts: { crop?: boolean; zoom?: number; plain?: boolean } = {}) {

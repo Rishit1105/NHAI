@@ -68,7 +68,8 @@ def render_page(file: str, page: int, boxes: list[list[float]] | None = None, se
     return data, meta
 
 
-def sheet_window(file: str, sheet: str, cell: str, rows: int = 8, cols: int = 8) -> dict:
+def sheet_window(file: str, sheet: str, cell: str, rows: int = 8, cols: int = 8, full: bool = False) -> dict:
+    """a window around the cell, or with full=True the sheet's used range (capped at 600 rows x 40 columns)"""
     path = find_file(file)
     if not path:
         raise FileNotFoundError(file)
@@ -78,9 +79,25 @@ def sheet_window(file: str, sheet: str, cell: str, rows: int = 8, cols: int = 8)
     m = re.match(r"([A-Z]+)(\d+)", first)
     col = column_index_from_string(m.group(1)) if m else 1
     row = int(m.group(2)) if m else 1
-    r0, c0 = max(1, row - rows // 2), max(1, col - 2)
+    hl = [c.strip() for c in (cell or "").split(",") if re.match(r"[A-Z]+\d+", c.strip())]
+    if full:
+        max_r, max_c = ws.max_row or row + 40, ws.max_column or col + 10
+        r0 = 1 if row < 560 else row - 300
+        c0 = 1 if col < 36 else col - 20
+        rows = min(max(max_r, row + 10), r0 + 599) - r0
+        cols = min(max(max_c, col + 4), c0 + 39) - c0
+    else:
+        r0, c0 = max(1, row - rows // 2), max(1, col - 2)
     data = []
     for r in ws.iter_rows(min_row=r0, max_row=r0 + rows, min_col=c0, max_col=c0 + cols, values_only=True):
         data.append(["" if v is None else (round(v, 2) if isinstance(v, float) else str(v))[:60] if not isinstance(v, (int, float)) else (round(v, 2) if isinstance(v, float) else v) for v in r])
-    hl = [c.strip() for c in (cell or "").split(",") if re.match(r"[A-Z]+\d+", c.strip())]
+    data = [r + [""] * (cols + 1 - len(r)) for r in data]
+    if full:  # trim empty rows and columns beyond the data and the marked cells
+        keep_r = max([i for i, r in enumerate(data) if any(v != "" for v in r)] + [row - r0 + 3])
+        data = data[:keep_r + 1]
+        used_c = [j for j in range(cols + 1) if any(r[j] != "" for r in data)]
+        keep_c = max(used_c + [col - c0 + 2])
+        data = [r[:keep_c + 1] for r in data]
+        cols = keep_c
+    wb.close()
     return {"sheet": ws.title, "origin": [r0, c0], "cols": [get_column_letter(c0 + i) for i in range(cols + 1)], "rows": data, "highlight": hl}
