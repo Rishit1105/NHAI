@@ -117,14 +117,17 @@ export function Sahayak() {
   const sugLang: Exclude<Lang, 'auto'> = lang === 'auto' ? 'en' : lang
   const sug = ctx.pid ? SUGGEST[sugLang].part : ctx.cid ? SUGGEST[sugLang].corridor : SUGGEST[sugLang].general
 
+  // pages with a pinned action bar at the bottom right get the compact button
+  const compact = /^\/observations/.test(loc.pathname)
+
   return (
     <>
       <AnimatePresence>
         {!open && (
           <motion.button key="fab" initial={{ opacity: 0, scale: 0.9, y: 8 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.9, y: 8 }} transition={{ duration: 0.25, ease: EASE }}
-            onClick={() => setOpen(true)} aria-label="Ask PRAMAAN Sahayak"
-            className="fixed bottom-5 right-5 z-40 flex h-11 items-center gap-2 rounded-full bg-reg pl-3.5 pr-4 text-[13.5px] font-semibold text-white shadow-[0_6px_20px_#2c5c9a40] transition-colors hover:bg-reg-2">
-            <MessageCircle size={17} /> Ask Sahayak
+            onClick={() => setOpen(true)} aria-label="Ask PRAMAAN Sahayak" title="Ask Sahayak"
+            className={`fixed z-40 flex h-11 items-center gap-2 rounded-full bg-reg text-[13.5px] font-semibold text-white shadow-[0_6px_20px_#2c5c9a40] transition-colors hover:bg-reg-2 ${compact ? 'bottom-4 right-3 w-11 justify-center' : 'bottom-5 right-5 pl-3.5 pr-4'}`}>
+            <MessageCircle size={17} />{!compact && ' Ask Sahayak'}
           </motion.button>
         )}
       </AnimatePresence>

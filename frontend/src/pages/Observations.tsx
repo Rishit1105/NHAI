@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { Check, X, PencilLine, RotateCcw, MapPin, Search, Bot } from 'lucide-react'
-import { api, type Observation, type Severity } from '@/lib/api'
+import { motion } from 'motion/react'
+import { Check, X, PencilLine, RotateCcw, MapPin, Search, Bot, Play, Scale, Wrench } from 'lucide-react'
+import { api, type Fix, type Observation, type Severity } from '@/lib/api'
 import { useStore } from '@/lib/store'
 import { fmtRange, ago } from '@/lib/fmt'
 import { SEVERITIES, SevBadge, SevGlyph } from '@/components/Severity'
@@ -98,7 +99,7 @@ export default function Observations() {
       </section>
 
       {/* detail & decision */}
-      <section className="min-h-0 overflow-y-auto border-l border-rule bg-sheet-2">
+      <section className="min-h-0 overflow-hidden border-l border-rule bg-sheet-2">
         {sel && <Detail o={sel} onSaved={applyReview} onTwin={() => { setCorridor('nh753b'); selectObs(sel.id); if (sel.ch_from !== null) setFocus('nh753b', sel.ch_from); nav('/') }} />}
       </section>
     </div>
@@ -106,71 +107,110 @@ export default function Observations() {
 }
 
 function Detail({ o, onSaved, onTwin }: { o: Observation; onSaved: (r: any) => void; onTwin: () => void }) {
+  const nav = useNavigate()
   const [comment, setComment] = useState(o.review?.comment ?? '')
   const [sev, setSev] = useState<Severity>(o.severity_final)
   const [busy, setBusy] = useState(false)
   const [audit, setAudit] = useState<any[]>([])
   const [justStamped, setJust] = useState(false)
-  useEffect(() => { setComment(o.review?.comment ?? ''); setSev(o.severity_final); setJust(false); api.audit(o.id).then(setAudit).catch(() => {}) }, [o.id])
+  const [tab, setTab] = useState<'req' | 'audit'>('req')
+  const [more, setMore] = useState(false)
+  const [fix, setFix] = useState<Fix | null>(null)
+  useEffect(() => {
+    setComment(o.review?.comment ?? ''); setSev(o.severity_final); setJust(false); setMore(false); setFix(null)
+    setTab(o.status !== 'pending_review' ? 'audit' : 'req')
+    api.audit(o.id).then(setAudit).catch(() => {})
+    let dead = false
+    api.fix(o.id).then(f => !dead && setFix(f)).catch(() => {})
+    return () => { dead = true }
+  }, [o.id]) // eslint-disable-line react-hooks/exhaustive-deps
   const decide = async (status: string) => {
     setBusy(true)
     try {
       const r = await api.setReview(o.id, { status, comment, severity: status === 'modified' ? sev : null, officer: 'Reviewing Officer' })
-      onSaved(r); setJust(true); setAudit(await api.audit(o.id))
+      onSaved(r); setJust(true); setTab('audit'); setAudit(await api.audit(o.id))
     } finally { setBusy(false) }
   }
   const req = o.requirement
+  const rec = fix?.options.find(x => x.recommended)
   return (
-    <div className="px-4 py-4">
-      <div className="flex items-center gap-2"><SevBadge s={o.severity_final} />{o.severity !== o.severity_final && <span className="text-[11px] text-ink-3">machine: {o.severity}</span>}<span className="ml-auto font-mono text-[11px] text-ink-3">{o.id}</span></div>
-      <h2 className="mt-2 text-[15px] font-semibold leading-snug text-ink">{o.title}</h2>
-      <p className="mt-1.5 text-[12.5px] leading-relaxed text-ink-2">{o.observation}</p>
-
-      <dl className="mt-3 grid grid-cols-[96px_minmax(0,1fr)] gap-x-2 gap-y-1.5 text-[12px]">
-        <dt className="text-ink-3">Area</dt><dd className="text-ink-2">{o.area_label}</dd>
-        <dt className="text-ink-3">Rule</dt><dd className="text-ink-2"><span className="font-mono">{o.rule_id}</span> {o.rule_title}</dd>
-        {o.ch_from !== null && <><dt className="text-ink-3">Chainage</dt><dd className="ch text-ink">{fmtRange(o.ch_from, o.ch_to)} <button onClick={onTwin} className="ml-1 inline-flex items-center gap-0.5 font-sans text-[11.5px] text-reg underline-offset-2 hover:underline"><MapPin size={11} />on twin</button></dd></>}
-        {o.extracted !== undefined && o.extracted !== null && <><dt className="text-ink-3">In DPR</dt><dd className="num font-semibold text-ink">{String(o.extracted)}</dd></>}
-        {o.expected !== undefined && o.expected !== null && <><dt className="text-ink-3">Required</dt><dd className="num font-semibold text-ink">{String(o.expected)}</dd></>}
-        <dt className="text-ink-3">Confidence</dt><dd className="num text-ink-2">{Math.round(o.confidence * 100)}%</dd>
-      </dl>
-
-      <div className="mt-3 rounded-lg border border-rule bg-sheet p-3">
-        <div className="text-[11.5px] font-semibold text-ink-3">Requirement</div>
-        <div className="mt-0.5 text-[12.5px] font-semibold text-ink">{req.code} · {req.clause} — {req.title}</div>
-        <p className="mt-1 text-[12px] leading-relaxed text-ink-2">{req.text}</p>
-      </div>
-      <div className="mt-2 rounded-lg border border-rule bg-sheet p-3">
-        <div className="text-[11.5px] font-semibold text-ink-3">Suggested compliance action</div>
-        <p className="mt-1 text-[12px] leading-relaxed text-ink-2">{o.action}</p>
+    <div className="flex h-full min-h-0 flex-col">
+      {/* what was found */}
+      <div className="shrink-0 px-4 pb-3 pt-3.5">
+        <div className="flex items-center gap-2"><SevBadge s={o.severity_final} />{o.severity !== o.severity_final && <span className="text-[11px] text-ink-3">machine: {o.severity}</span>}<span className="ml-auto font-mono text-[11px] text-ink-3">{o.id}</span></div>
+        <h2 className="mt-1.5 text-[15px] font-semibold leading-snug text-ink">{o.title}</h2>
+        <p className={`mt-1 text-[12.5px] leading-relaxed text-ink-2 ${more ? '' : 'line-clamp-3'}`}>{o.observation}</p>
+        {o.observation.length > 170 && <button className="text-[11.5px] text-reg hover:underline" onClick={() => setMore(v => !v)}>{more ? 'Less' : 'More'}</button>}
+        <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[11.5px] text-ink-3">
+          <span><span className="font-mono text-ink-2">{o.rule_id}</span> {o.area_label}</span>
+          {o.ch_from !== null && <button onClick={onTwin} className="ch inline-flex items-center gap-0.5 text-ink hover:text-reg"><MapPin size={11} />{fmtRange(o.ch_from, o.ch_to)}</button>}
+          {o.extracted !== undefined && o.extracted !== null && <span>DPR <b className="num text-ink">{String(o.extracted)}</b></span>}
+          {o.expected !== undefined && o.expected !== null && <span>needs <b className="num text-ink">{String(o.expected)}</b></span>}
+          <span className="num">{Math.round(o.confidence * 100)}% sure</span>
+        </div>
       </div>
 
-      <div className="mt-4 border-t border-rule pt-3">
-        <div className="text-[12.5px] font-semibold text-ink">Test-check</div>
-        {o.review && o.status !== 'pending_review' && (
-          <div className="flex justify-center py-3"><Stamp review={o.review} serial={`NH753B/${o.id.slice(4)}`} animate={justStamped} /></div>
-        )}
-        <textarea className="field mt-2 h-20 w-full resize-none py-2" placeholder="Officer remark (optional) — recorded in the audit trail" value={comment} onChange={e => setComment(e.target.value)} aria-label="Officer remark" />
+      {/* the suggested fix: on to the advisor and the twin */}
+      <div className="mx-4 shrink-0 rounded-xl border border-rule bg-sheet p-3">
+        {fix ? <>
+          <div className="flex items-start gap-2">
+            <Wrench size={14} className="mt-[2px] shrink-0 text-reg" />
+            <div className="min-w-0">
+              <div className="text-[13px] font-semibold leading-snug text-ink">{fix.title}</div>
+              {rec && <div className="mt-0.5 truncate text-[11.5px] text-ink-3" title={rec.label}>Suggested: {rec.label}{rec.cost_cr > 0 ? ` · ₹${rec.cost_cr.toFixed(2)} Cr` : ''}</div>}
+            </div>
+          </div>
+          <div className="mt-2.5 grid grid-cols-2 gap-2">
+            <button className="btn btn-sm justify-center" onClick={() => nav(`/advisor?obs=${o.id}`)}><Scale size={13} />Compare options</button>
+            <button className="btn btn-primary btn-sm justify-center" disabled={!fix.story} onClick={() => nav(`/story/${o.id}`)}
+              title={fix.story ? 'Watch the change on the twin' : 'This finding is about the documents, not a place on the road'}><Play size={13} />Play on twin</button>
+          </div>
+        </> : <div className="py-1.5 text-[12px] text-ink-3">Working out a fix…</div>}
+      </div>
+
+      {/* requirement and history */}
+      <div className="mt-3 flex min-h-0 flex-1 flex-col border-t border-rule">
+        <div className="flex shrink-0 gap-1 px-2" role="tablist">
+          {([['req', 'Requirement'], ['audit', 'Test-check record']] as const).map(([k, l]) => (
+            <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
+              className={`relative px-2.5 py-2 text-[12px] transition-colors ${tab === k ? 'font-semibold text-ink' : 'text-ink-3 hover:text-ink'}`}>
+              {l}{k === 'audit' && audit.length > 0 && <span className="num ml-1 text-ink-4">{audit.length}</span>}
+              {tab === k && <motion.span layoutId="obs-tab" className="absolute inset-x-2 -bottom-px h-[2px] rounded-full bg-reg" />}
+            </button>
+          ))}
+        </div>
+        <div className="min-h-0 flex-1 overflow-y-auto border-t border-rule px-4 py-3">
+          {tab === 'req' ? <>
+            <div className="text-[12.5px] font-semibold text-ink">{req.code} · {req.clause} — {req.title}</div>
+            <p className="mt-1 text-[12px] leading-relaxed text-ink-2">{req.text}</p>
+            <div className="mt-3 text-[11.5px] font-semibold text-ink-3">Compliance action the rule asks for</div>
+            <p className="mt-0.5 text-[12px] leading-relaxed text-ink-2">{o.action}</p>
+          </> : <>
+            {o.review && o.status !== 'pending_review' && (
+              <div className="flex justify-center pb-3"><Stamp review={o.review} serial={`NH753B/${o.id.slice(4)}`} animate={justStamped} /></div>
+            )}
+            <ol className="space-y-1.5 text-[11.5px]">
+              {audit.map(a => { const d = JSON.parse(a.detail || '{}'); return (
+                <li key={a.id} className="flex gap-2"><span className="mt-[5px] h-1.5 w-1.5 shrink-0 rounded-full bg-stamp" />
+                  <span className="text-ink-2"><span className="font-semibold">{a.officer}</span> marked <span className="font-semibold">{a.action.replace('_', ' ')}</span>{d.severity ? ` (${d.severity})` : ''}{d.comment ? ` — “${d.comment}”` : ''} <span className="text-ink-3">· {ago(a.ts)}</span></span></li>) })}
+              <li className="flex gap-2"><span className="mt-[5px] h-1.5 w-1.5 shrink-0 rounded-full bg-ink-4" /><span className="text-ink-3">Generated by rule {o.rule_id} from {o.evidence.length} evidence item{o.evidence.length === 1 ? '' : 's'}</span></li>
+            </ol>
+          </>}
+        </div>
+      </div>
+
+      {/* the decision, always in reach */}
+      <div className="shrink-0 border-t border-rule bg-sheet py-3 pl-4 pr-[62px]">
+        <textarea className="field h-[52px] w-full resize-none py-1.5 text-[12.5px]" placeholder="Officer remark (optional), kept in the record" value={comment} onChange={e => setComment(e.target.value)} aria-label="Officer remark" />
         <div className="mt-2 flex items-center gap-2">
-          <label className="text-[11.5px] text-ink-3" htmlFor="sev">Severity</label>
-          <select id="sev" className="field h-8 flex-1" value={sev} onChange={e => setSev(e.target.value as Severity)}>{SEVERITIES.map(s => <option key={s}>{s}</option>)}</select>
+          <select id="sev" aria-label="Severity" className="field h-8 w-[100px]" value={sev} onChange={e => setSev(e.target.value as Severity)}>{SEVERITIES.map(s => <option key={s}>{s}</option>)}</select>
+          <div className="grid flex-1 grid-cols-3 gap-1.5">
+            <button className="btn btn-stamp btn-sm justify-center" disabled={busy} onClick={() => decide('accepted')}><Check size={13} />Accept</button>
+            <button className="btn btn-sm justify-center" disabled={busy || sev === o.severity_final && !comment} onClick={() => decide('modified')} title="Accept with a changed severity or remark"><PencilLine size={13} />Modify</button>
+            <button className="btn btn-sm justify-center" disabled={busy} onClick={() => decide('rejected')}><X size={13} />Reject</button>
+          </div>
         </div>
-        <div className="mt-2 grid grid-cols-3 gap-2">
-          <button className="btn btn-stamp justify-center" disabled={busy} onClick={() => decide('accepted')}><Check size={14} />Accept</button>
-          <button className="btn justify-center" disabled={busy || sev === o.severity_final && !comment} onClick={() => decide('modified')} title="Accept with a changed severity or remark"><PencilLine size={14} />Modify</button>
-          <button className="btn justify-center" disabled={busy} onClick={() => decide('rejected')}><X size={14} />Reject</button>
-        </div>
-        {o.status !== 'pending_review' && <button className="btn btn-ghost btn-sm mt-2" disabled={busy} onClick={() => decide('pending_review')}><RotateCcw size={12} />Reopen</button>}
-      </div>
-
-      <div className="mt-4 border-t border-rule pt-3">
-        <div className="text-[12.5px] font-semibold text-ink">Audit trail</div>
-        <ol className="mt-1.5 space-y-1.5 text-[11.5px]">
-          {audit.map(a => { const d = JSON.parse(a.detail || '{}'); return (
-            <li key={a.id} className="flex gap-2"><span className="mt-[5px] h-1.5 w-1.5 shrink-0 rounded-full bg-stamp" />
-              <span className="text-ink-2"><span className="font-semibold">{a.officer}</span> marked <span className="font-semibold">{a.action.replace('_', ' ')}</span>{d.severity ? ` (${d.severity})` : ''}{d.comment ? ` — “${d.comment}”` : ''} <span className="text-ink-3">· {ago(a.ts)}</span></span></li>) })}
-          <li className="flex gap-2"><span className="mt-[5px] h-1.5 w-1.5 shrink-0 rounded-full bg-ink-4" /><span className="text-ink-3">Generated by rule {o.rule_id} from {o.evidence.length} evidence item{o.evidence.length === 1 ? '' : 's'}</span></li>
-        </ol>
+        {o.status !== 'pending_review' && <button className="btn btn-ghost btn-sm mt-1.5" disabled={busy} onClick={() => decide('pending_review')}><RotateCcw size={12} />Reopen</button>}
       </div>
     </div>
   )

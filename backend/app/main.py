@@ -348,6 +348,23 @@ def advisor_ep(body: AdvisorIn):
     return advise(body)
 
 
+# ------------------------------------------------------------------------------------ fix proposals and twin stories
+from . import fixes  # noqa: E402
+
+
+@app.get("/api/fix")
+def fix_coverage():
+    return fixes.coverage(current_review())
+
+
+@app.get("/api/fix/{obs_id}")
+def fix_one(obs_id: str):
+    try:
+        return fixes.propose(get_review(), obs_id)
+    except KeyError:
+        raise HTTPException(404, "observation not found")
+
+
 # ------------------------------------------------------------------------------------ assistant (local LLM, grounded)
 from . import chat as chatbot  # noqa: E402
 

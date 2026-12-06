@@ -81,7 +81,31 @@ async function j<T>(url: string, init?: RequestInit): Promise<T> {
   return r.json() as Promise<T>
 }
 
+/* ── fix proposals and twin stories (/api/fix) ── */
+export type Tone = 'good' | 'bad' | 'neutral' | 'info'
+export interface FixMetric { label: string; value: string; tone: Tone }
+export interface FixEffect { label: string; before: string; after: string; tone: Tone; note: string }
+export interface FixOption { key: string; label: string; verdict: string; cost_cr: number; effects: FixEffect[]; pros: string[]; cons: string[]; recommended: boolean }
+export type StoryView = 'high' | 'oblique' | 'top' | 'side' | 'close' | 'driver'
+export interface StoryCam { ch: number; view: StoryView; dist: number }
+export type Overlay =
+  | { id: string; type: 'path' | 'area'; pts: [number, number][]; color: string; width?: number; label?: string }
+  | { id: string; type: 'band'; a: number; b: number; color: string; offset?: number; width?: number; label?: string }
+  | { id: string; type: 'wall'; a: number; b: number; offset: number; h0: number; h1: number; color: string; label?: string }
+  | { id: string; type: 'grade'; pts: [number, number][]; color: string; label?: string }
+  | { id: string; type: 'stack'; ch: number; offset: number; layers: { name: string; mm: number; color: string }[]; title: string; tone: Tone }
+  | { id: string; type: 'marker'; ch: number; offset: number; text: string; tone: Tone }
+export interface StoryStep { title: string; text: string; cam: StoryCam; show: string[]; metrics: FixMetric[] }
+export interface Story { ch: number; range: [number, number]; overlays: Overlay[]; steps: StoryStep[] }
+export interface Fix {
+  obs: { id: string; rule_id: string; rule_title: string; severity_final: Severity; title: string; observation: string; ch_from: number | null; ch_to: number | null; action: string; status: string; clause: string }
+  cid: string; kind: string; located: boolean; title: string; summary: string; numbers: FixMetric[]; options: FixOption[]
+  recommendation: { key: string; why: string }; basis: string[]; rates_note: string; story: Story | null
+}
+
 export const api = {
+  fix: (obs: string) => j<Fix>(`/api/fix/${obs}`),
+  fixCoverage: () => j<Record<string, boolean>>('/api/fix'),
   review: () => j<ReviewData>('/api/review'),
   extracted: <T = any>(role: string) => j<T>(`/api/extracted?role=${role}`),
   setReview: (id: string, body: { status: string; comment?: string; severity?: string | null; officer?: string }) =>

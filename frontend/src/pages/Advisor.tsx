@@ -6,6 +6,7 @@ import { api, type AdvisorInput, type AdvisorOut, type PavLayer, type TwinState 
 import { useStore, usePortfolioPoll } from '@/lib/store'
 import { buildParts, STATUS_LABEL } from '@/lib/parts'
 import { pct } from '@/lib/fmt'
+import { FixAdvisor } from '@/components/FixAdvisor'
 
 const EASE = [0.16, 1, 0.3, 1] as const
 const PURPOSE: { k: AdvisorInput['purpose']; label: string; sub: string }[] = [
@@ -64,47 +65,61 @@ export default function Advisor() {
   const corridor = corridors.find(c => c.id === cid)
   const roadParts = parts.filter(p => p.type === 'road')
 
+  const mode: 'fix' | 'design' = q.get('mode') === 'fix' || q.has('obs') ? 'fix' : 'design'
+  const obs = q.get('obs')
+
   return (
-    <div className="mx-auto flex h-full max-w-[1440px] flex-col px-5 pb-5 pt-4 lg:px-8">
-      <header className="flex flex-wrap items-end gap-x-6 gap-y-2 pb-3">
-        <div className="min-w-0">
-          {part && <Link to={`/part/${cid}/${part.pid}`} className="mb-1 inline-flex items-center gap-1 text-[12px] text-ink-3 no-underline hover:text-ink"><ArrowLeft size={13} /> Back to {part.code}</Link>}
-          <h1 className="flex items-center gap-2 text-[21px] font-semibold tracking-[-0.01em] text-ink"><Lightbulb size={19} className="text-reg" /> Material and repair advisor</h1>
-          <p className="mt-0.5 max-w-[720px] text-[13px] text-ink-3">Pick what you want to do with a stretch. The advisor designs the pavement to IRC:37, chooses binder, base and fill materials, compares flexible against rigid over 30 years and forecasts roughness, with the reason and clause for each choice.</p>
+    <div className="mx-auto flex h-full max-w-[1440px] flex-col overflow-hidden px-5 pb-4 pt-3.5 lg:px-8">
+      <header className="flex shrink-0 flex-wrap items-center gap-x-5 gap-y-2 pb-3">
+        {part && mode === 'design' && <Link to={`/part/${cid}/${part.pid}`} className="inline-flex items-center gap-1 text-[12px] text-ink-3 no-underline hover:text-ink"><ArrowLeft size={13} />{part.code}</Link>}
+        <h1 className="flex items-center gap-2 text-[19px] font-semibold tracking-[-0.01em] text-ink"><Lightbulb size={18} className="text-reg" />Advisor</h1>
+        <div className="grid grid-cols-2 gap-1 rounded-[9px] bg-sheet-2 p-1" role="tablist" aria-label="What the advisor does">
+          {([['fix', 'Fix a DPR finding'], ['design', 'Design or repair a stretch']] as const).map(([k, l]) => (
+            <button key={k} role="tab" aria-selected={mode === k} onClick={() => setQ(k === 'fix' ? { mode: 'fix' } : {})}
+              className={`relative rounded-[7px] px-3 py-1.5 text-[12.5px] font-semibold transition-colors ${mode === k ? 'text-ink' : 'text-ink-3 hover:text-ink'}`}>
+              {mode === k && <motion.span layoutId="adv-mode" className="absolute inset-0 rounded-[7px] border border-rule bg-sheet shadow-[0_1px_2px_#0000000f]" transition={{ type: 'spring', stiffness: 520, damping: 40 }} />}
+              <span className="relative">{l}</span>
+            </button>
+          ))}
         </div>
-        <div className="ml-auto flex flex-wrap items-center gap-2">
-          <select className="field" value={cid} onChange={e => setQ(e.target.value ? { cid: e.target.value } : {})} aria-label="Corridor">
-            <option value="">Any corridor (generic)</option>
-            {corridors.map(c => <option key={c.id} value={c.id}>{c.ref} · {c.name}</option>)}
-          </select>
-          {cid && (
-            <select className="field max-w-[320px]" value={pid} onChange={e => setQ(e.target.value ? { cid, part: e.target.value } : { cid })} aria-label="Part">
-              <option value="">Whole corridor</option>
-              {roadParts.map(p => <option key={p.pid} value={p.pid}>{p.code} · {p.name} · {pct(p.progress, 0)}</option>)}
-            </select>
+        {mode === 'fix'
+          ? <p className="text-[12.5px] text-ink-3">Compare the ways to resolve a finding, then watch the change on the twin.</p>
+          : (
+            <div className="ml-auto flex flex-wrap items-center gap-2">
+              {(corridor || part) && (
+                <span className="hidden items-center gap-1.5 text-[11.5px] text-ink-3 xl:flex">Prefilled from
+                  {corridor && <span className="chip">{corridor.ref} · {corridor.state}</span>}
+                  {part && <span className="chip">{part.code} · {STATUS_LABEL[part.status]} {pct(part.progress, 0)}</span>}
+                  {part?.stretch && <span className="chip">Embankment {part.stretch.emb_height.toFixed(1)} m</span>}
+                </span>
+              )}
+              <select className="field" value={cid} onChange={e => setQ(e.target.value ? { cid: e.target.value } : {})} aria-label="Corridor">
+                <option value="">Any corridor (generic)</option>
+                {corridors.map(c => <option key={c.id} value={c.id}>{c.ref} · {c.name}</option>)}
+              </select>
+              {cid && (
+                <select className="field max-w-[280px]" value={pid} onChange={e => setQ(e.target.value ? { cid, part: e.target.value } : { cid })} aria-label="Part">
+                  <option value="">Whole corridor</option>
+                  {roadParts.map(p => <option key={p.pid} value={p.pid}>{p.code} · {p.name} · {pct(p.progress, 0)}</option>)}
+                </select>
+              )}
+            </div>
           )}
-        </div>
       </header>
 
-      {(corridor || part) && (
-        <div className="mb-3 flex flex-wrap items-center gap-2 text-[12px] text-ink-3">
-          <span>Prefilled from</span>
-          {corridor && <span className="chip">{corridor.ref} · {corridor.state} · {corridor.lanes}</span>}
-          {part && <span className="chip">{part.code} · {part.name} · {STATUS_LABEL[part.status]} {pct(part.progress, 0)}</span>}
-          {part?.stretch && <span className="chip">Embankment {part.stretch.emb_height.toFixed(1)} m</span>}
-          <span>· change anything on the left and the answer updates.</span>
-        </div>
-      )}
-
-      <div className="grid min-h-0 flex-1 gap-4 lg:grid-cols-[330px_minmax(0,1fr)]">
-        <aside className="panel flex min-h-0 flex-col overflow-hidden">
-          {x ? <Inputs x={x} set={set} reset={() => base && setX(base)} dirty={JSON.stringify(x) !== JSON.stringify(base)} /> : <div className="p-5 text-[13px] text-ink-3">Loading inputs…</div>}
-        </aside>
-        <section className="min-h-0 overflow-y-auto pr-1">
-          {err && <div className="panel mb-3 border-crit/40 bg-crit-tint p-3 text-[13px] text-crit">The advisor service did not answer: {err}</div>}
-          {out ? <Result out={out} busy={busy} /> : !err && <div className="p-5 text-[13px] text-ink-3">Working out the design…</div>}
-        </section>
-      </div>
+      {mode === 'fix'
+        ? <FixAdvisor obsId={obs} onPick={id => setQ({ obs: id }, { replace: true })} />
+        : (
+          <div className="grid min-h-0 flex-1 gap-4 lg:grid-cols-[320px_minmax(0,1fr)]">
+            <aside className="panel flex min-h-0 flex-col overflow-hidden">
+              {x ? <Inputs x={x} set={set} reset={() => base && setX(base)} dirty={JSON.stringify(x) !== JSON.stringify(base)} /> : <div className="p-5 text-[13px] text-ink-3">Loading inputs…</div>}
+            </aside>
+            <section className="flex min-h-0 flex-col">
+              {err && <div className="panel mb-3 shrink-0 border-crit/40 bg-crit-tint p-3 text-[13px] text-crit">The advisor service did not answer: {err}</div>}
+              {out ? <Result out={out} busy={busy} /> : !err && <div className="p-5 text-[13px] text-ink-3">Working out the design…</div>}
+            </section>
+          </div>
+        )}
     </div>
   )
 }
@@ -238,29 +253,29 @@ function Result({ out, busy }: { out: AdvisorOut; busy: boolean }) {
   useEffect(() => { if (!tabs.some(t => t.k === tab)) setTab('materials') }, [out.alternatives]) // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <div className={`space-y-4 transition-opacity ${busy ? 'opacity-70' : ''}`}>
+    <div className={`flex min-h-0 flex-1 flex-col gap-3 transition-opacity ${busy ? 'opacity-70' : ''}`}>
       {/* the decision */}
-      <motion.div layout className="panel overflow-hidden">
-        <div className="grid gap-0 md:grid-cols-[minmax(0,1fr)_260px]">
-          <div className="p-5">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-reg">Recommendation</span>
-              <span className={`text-[11.5px] font-semibold ${conf.c}`}>· {conf.t}</span>
-              {d.clause && <span className="chip">{d.clause}</span>}
-            </div>
+      <motion.div layout="position" className="panel shrink-0 overflow-hidden">
+        <div className="grid gap-0 md:grid-cols-[minmax(0,1fr)_minmax(0,420px)]">
+          <div className="px-5 py-4">
             <AnimatePresence mode="wait">
               <motion.h2 key={d.headline} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.26, ease: EASE }}
-                className="mt-1.5 text-[19px] font-semibold leading-snug tracking-[-0.01em] text-ink">{d.headline}</motion.h2>
+                className="text-[18px] font-semibold leading-snug tracking-[-0.01em] text-ink">{d.headline}</motion.h2>
             </AnimatePresence>
-            <ol className="mt-3 space-y-1.5">
-              {d.reasons.map((r, i) => (
-                <li key={i} className="flex gap-2.5 text-[13px] leading-relaxed text-ink-2">
-                  <span className="num mt-[1px] flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full bg-reg-tint text-[10.5px] font-semibold text-reg">{i + 1}</span>{r}
+            <ol className="mt-2 space-y-1">
+              {d.reasons.slice(0, 3).map((r, i) => (
+                <li key={i} className="flex gap-2.5 text-[12.5px] leading-snug text-ink-2">
+                  <span className="num mt-[1px] flex h-[17px] w-[17px] shrink-0 items-center justify-center rounded-full bg-reg-tint text-[10px] font-semibold text-reg">{i + 1}</span>{r}
                 </li>
               ))}
             </ol>
+            <div className="mt-2 flex flex-wrap items-center gap-2 text-[11.5px]">
+              <span className={`font-semibold ${conf.c}`}>{conf.t}</span>
+              {d.clause && <span className="chip">{d.clause}</span>}
+              {d.reasons.length > 3 && <span className="text-ink-3" title={d.reasons.slice(3).join(' · ')}>+{d.reasons.length - 3} more reasons</span>}
+            </div>
           </div>
-          <div className="grid grid-cols-2 content-start gap-px border-t border-rule bg-rule md:border-l md:border-t-0">
+          <div className="grid grid-cols-2 content-stretch gap-px border-t border-rule bg-rule md:border-l md:border-t-0">
             <Fig label="Design traffic" value={`${out.design_msa}`} unit="msa" />
             <Fig label={out.treatment ? 'Treatment cost' : 'Build cost'} value={(out.treatment?.cost_cr_km ?? out.design?.cost_cr_km ?? 0).toFixed(2)} unit="₹ Cr/km" />
             {out.check ? <>
@@ -274,16 +289,18 @@ function Result({ out, busy }: { out: AdvisorOut; busy: boolean }) {
         </div>
       </motion.div>
 
-      <div className="grid gap-4 xl:grid-cols-[300px_minmax(0,1fr)]">
+      <div className="grid min-h-0 flex-1 gap-3 xl:grid-cols-[280px_minmax(0,1fr)]">
         {section && (
-          <div className="panel p-4">
-            <div className="panel-title">{out.design?.type ?? 'Recommended section'}</div>
-            <div className="label mt-0.5">Layers to scale, top to bottom</div>
-            <Section layers={section} />
+          <div className="panel flex min-h-0 flex-col overflow-hidden">
+            <div className="shrink-0 px-4 pt-3.5">
+              <div className="panel-title">{out.design?.type ?? 'Recommended section'}</div>
+              <div className="label mt-0.5">Layers to scale, top to bottom</div>
+            </div>
+            <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-3.5"><Section layers={section} /></div>
           </div>
         )}
-        <div className={`panel min-w-0 ${section ? '' : 'xl:col-span-2'}`}>
-          <div className="flex gap-1 border-b border-rule px-2" role="tablist">
+        <div className={`panel flex min-h-0 min-w-0 flex-col overflow-hidden ${section ? '' : 'xl:col-span-2'}`}>
+          <div className="flex shrink-0 gap-1 border-b border-rule px-2" role="tablist">
             {tabs.map(t => (
               <button key={t.k} role="tab" aria-selected={tab === t.k} onClick={() => setTab(t.k)}
                 className={`relative px-3 py-2.5 text-[12.5px] transition-colors ${tab === t.k ? 'font-semibold text-ink' : 'text-ink-3 hover:text-ink'}`}>
@@ -292,7 +309,7 @@ function Result({ out, busy }: { out: AdvisorOut; busy: boolean }) {
               </button>
             ))}
           </div>
-          <div className="p-4">
+          <div className="min-h-0 flex-1 overflow-y-auto p-4">
             {tab === 'materials' && <Materials rows={out.materials} />}
             {tab === 'compare' && out.alternatives && <Compare alts={out.alternatives} check={out.check} />}
             {tab === 'forecast' && <Forecast p={out.prediction} />}
@@ -311,9 +328,9 @@ function Result({ out, busy }: { out: AdvisorOut; busy: boolean }) {
 
 function Fig({ label, value, unit }: { label: string; value: string; unit: string }) {
   return (
-    <div className="bg-sheet px-4 py-3">
+    <div className="bg-sheet px-4 py-2.5">
       <div className="label">{label}</div>
-      <div className="num mt-0.5 text-[20px] font-semibold tracking-[-0.01em] text-ink">{value}</div>
+      <div className="num mt-0.5 text-[18px] font-semibold tracking-[-0.01em] text-ink">{value}</div>
       <div className="text-[11px] text-ink-4">{unit}</div>
     </div>
   )

@@ -11,7 +11,7 @@ const NAV: { to: string; label: string; match?: string[] }[] = [
   { to: '/review', label: 'DPR review', match: ['/review', '/documents', '/technical', '/schedules', '/completeness', '/cost'] },
   { to: '/observations', label: 'Observations' },
   { to: '/progress', label: 'Live site', match: ['/progress', '/part'] },
-  { to: '/advisor', label: 'Advisor' },
+  { to: '/advisor', label: 'Advisor', match: ['/advisor', '/story'] },
   { to: '/corridors', label: 'Corridors' },
   { to: '/reports', label: 'Reports' },
 ]
@@ -121,7 +121,7 @@ export function Shell() {
         </nav>
       </header>
       <main className="min-h-0 flex-1 overflow-y-auto">
-        <motion.div key={loc.pathname.split('/')[1]} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }} className="min-h-full">
+        <motion.div key={loc.pathname.split('/')[1]} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }} className="h-full">
           <Outlet />
         </motion.div>
       </main>

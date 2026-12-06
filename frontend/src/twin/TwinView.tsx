@@ -6,7 +6,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import * as THREE from 'three'
 import { Pause, Play, Crosshair, Tags, MapPin, Users, ArrowRight } from 'lucide-react'
-import type { Severity, TwinModel, TwinState } from '@/lib/api'
+import type { Overlay, Severity, StoryCam, TwinModel, TwinState } from '@/lib/api'
+import { ShotRig, StoryLayer, overlayAnchor } from './StoryLayer'
 import { useStore, useLiveTwin } from '@/lib/store'
 import { fmtCh } from '@/lib/fmt'
 import { Centreline } from './geo'
@@ -258,7 +259,9 @@ function Rain({ on, center }: { on: boolean; center: THREE.Vector3 }) {
   return <lineSegments ref={ref} geometry={geo} frustumCulled={false}><lineBasicMaterial color="#d5dde4" transparent opacity={0.22} depthWrite={false} /></lineSegments>
 }
 
-export function TwinView({ cid, className = '', part = null }: { cid: string; full?: boolean; className?: string; part?: PartInfo | null }) {
+export interface StoryProp { range: [number, number]; cam: StoryCam; overlays: Overlay[]; show: string[] }
+
+export function TwinView({ cid, className = '', part = null, story = null }: { cid: string; full?: boolean; className?: string; part?: PartInfo | null; story?: StoryProp | null }) {
   useLiveTwin(cid)
   const nav = useNavigate()
   const { geo, model, live, focus, loadTwin, setFocus, selectedObs, selectObs } = useStore()
@@ -268,15 +271,15 @@ export function TwinView({ cid, className = '', part = null }: { cid: string; fu
 
   // default focus: an active work front (so the first view shows crews at work)
   useEffect(() => {
-    if (!cl || part || focus[cid] !== undefined || !state) return
+    if (!cl || part || story || focus[cid] !== undefined || !state) return
     // open with a live problem in view if there is one, else an active work front
     const issue = state.issues?.find(i => i.status === 'open' && i.type === 'stoppage')
     const pick = state.crews.find(c => c.type === 'struct' && c.kind !== 'box_culvert') ?? state.crews[0]
     setFocus(cid, issue ? issue.ch : pick ? pick.ch : cl.ch0 + (cl.ch1 - cl.ch0) * 0.3)
-  }, [cl, state, focus, cid, setFocus, part])
+  }, [cl, state, focus, cid, setFocus, part, story])
 
   // a part opens its own, tighter twin: the part plus ~260 m of context either side
-  const f = part ? part.ch : focus[cid] ?? (cl ? cl.ch0 + 3000 : 0)
+  const f = story ? (story.range[0] + story.range[1]) / 2 : part ? part.ch : focus[cid] ?? (cl ? cl.ch0 + 3000 : 0)
   // the loaded window only moves once the focus has travelled 900 m from its centre, so dragging along the road doesn't reload terrain every step
   const [wcState, setWc] = useState<number | null>(null)
   useEffect(() => { setWc(w => (w === null || Math.abs(f - w) > 900 ? Math.round(f / 400) * 400 : w)) }, [f])
@@ -284,16 +287,18 @@ export function TwinView({ cid, className = '', part = null }: { cid: string; fu
   // inside a part the camera can wander within the part's window without changing what is loaded
   const [localCh, setLocalCh] = useState<number | null>(null)
   useEffect(() => { setLocalCh(null) }, [part?.pid])
-  const camCh = part ? (localCh ?? part.ch) : f
+  const camCh = story ? story.cam.ch : part ? (localCh ?? part.ch) : f
   const dragging = useRef(false)
   const PAD = 260
-  const a = part ? Math.floor(part.from - PAD) : wc - HALF, b = part ? Math.ceil(part.to + PAD) : wc + HALF
+  // a story loads its own window (at most 3.2 km) around the finding
+  const sHalf = story ? Math.min(HALF, (story.range[1] - story.range[0]) / 2) : 0
+  const a = story ? Math.floor(f - sHalf) : part ? Math.floor(part.from - PAD) : wc - HALF, b = story ? Math.ceil(f + sHalf) : part ? Math.ceil(part.to + PAD) : wc + HALF
   const camDist = part ? Math.min(0.5, Math.max(0.24, (part.to - part.from + 2 * PAD) / 2600)) : 0.62
   const scene = useSceneState(state)
   const [lowQ, setLowQ] = useState(false)
   const surface = useSurface(cl ?? (null as any), scene, m?.structures ?? [])
   const [fly, setFly] = useState(false)
-  const [show, setShow] = useState({ pins: !part, crews: true, labels: true })
+  const [show, setShow] = useState({ pins: !part && !story, crews: true, labels: !story })
   const [partHover, setPartHover] = useState<string | null>(null)
   const parts = useMemo(() => (m ? buildParts(m, scene) : []), [m, scene])
   const [loading, setLoading] = useState(true)
@@ -304,7 +309,7 @@ export function TwinView({ cid, className = '', part = null }: { cid: string; fu
     const pts = cl.window(a - 300, b + 300)
     if (!pts.length) return null
     const xs = pts.map(p => p.x), zs = pts.map(p => p.z)
-    const M = part ? 420 : 650
+    const M = part || story ? 520 : 650
     return [Math.min(...xs) - M, Math.min(...zs) - M, Math.max(...xs) + M, Math.max(...zs) + M]
   }, [cl, a, b])
   const boxKey = box?.join(',') ?? ''
@@ -392,13 +397,22 @@ export function TwinView({ cid, className = '', part = null }: { cid: string; fu
           <div className="mt-1 text-[11px] text-ink-3">{p.o.rule_id} · machine-generated · {p.o.status === 'pending_review' ? 'awaiting test-check' : p.o.status}</div>
         </div>) })
     }
+    if (story) {
+      const top = (ch: number) => { const c = cl.at(ch); return Math.max(c.g, surface.top(ch)) }
+      for (const o of story.overlays) {
+        if (!story.show.includes(o.id)) continue
+        const pos = overlayAnchor(o, cl, top)
+        if (!pos) continue
+        out.push({ id: 's' + o.id, pos, z: 25, node: <StoryTag o={o} /> })
+      }
+    }
     return out
-  }, [cl, m, show.labels, show.pins, a, b, pins, pinHover, selectedObs, parts, partHover, part, surface, nav, cid])
+  }, [cl, m, show.labels, show.pins, a, b, pins, pinHover, selectedObs, parts, partHover, part, surface, nav, cid, story])
   const wrap = useRef<HTMLDivElement>(null)
   const sun = useMemo(() => new THREE.Vector3(0.55, rain ? 0.22 : 0.62, 0.38).normalize(), [rain])
 
   return (
-    <div ref={wrap} tabIndex={-1} className={`relative overflow-hidden rounded-[10px] border border-rule bg-[#dfe6ea] outline-none ${className}`}
+    <div ref={wrap} tabIndex={-1} className={`relative overflow-hidden bg-[#dfe6ea] outline-none ${story ? 'h-full w-full' : 'rounded-[10px] border border-rule'} ${className}`}
       onPointerDown={e => { if ((e.target as HTMLElement).tagName === 'CANVAS') { dragging.current = true; wrap.current?.focus({ preventScroll: true }) } }}
       onPointerUp={() => { dragging.current = false }} onPointerLeave={() => { dragging.current = false }}
       onKeyDown={e => {
@@ -445,14 +459,15 @@ export function TwinView({ cid, className = '', part = null }: { cid: string; fu
           {show.pins && <Pins cl={cl!} pins={pins} surface={surface} selected={selectedObs} hover={pinHover} onHover={setPinHover} onSelect={id => selectObs(id)} />}
           <Projector tags={tags} els={tagEls} />
           <Rain on={rain} center={target} />
-          <OrbitControls ref={controls} makeDefault enableDamping dampingFactor={0.08} maxPolarAngle={Math.PI * 0.46} minDistance={18} maxDistance={4200}
+          <OrbitControls ref={controls} makeDefault enableDamping dampingFactor={0.08} maxPolarAngle={Math.PI * (story ? 0.499 : 0.46)} minDistance={18} maxDistance={4200}
             mouseButtons={{ LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.ROTATE }} touches={{ ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_ROTATE }}
             screenSpacePanning={false} panSpeed={2}
-            autoRotate={idle && !fly} autoRotateSpeed={0.28}
+            autoRotate={idle && !fly && !story} autoRotateSpeed={0.28}
             onStart={() => { setIdle(false); window.clearTimeout(idleTimer.current) }}
             onEnd={() => { window.clearTimeout(idleTimer.current); idleTimer.current = window.setTimeout(() => setIdle(true), 12000) }} />
-          <CameraRig focusCh={camCh} fly={fly} onFly={ch => { if (!part) setFocus(cid, ch) }} cl={cl!} controls={controls} dist={camDist} range={part ? [part.from - 60, part.to + 60] : undefined}
-            dragging={dragging} onPan={ch => { if (part) setLocalCh(Math.min(b - 40, Math.max(a + 40, ch))); else setFocus(cid, ch) }} />
+          {story && <StoryLayer cl={cl!} surface={surface} overlays={story.overlays} show={story.show} near={story.cam.ch} ground={ground} />}
+          {story ? <ShotRig cl={cl!} cam={story.cam} controls={controls} dragging={dragging} top={ch => { const c = cl!.at(ch); return Math.max(c.g, surface.top(ch)) }} /> : <CameraRig focusCh={camCh} fly={fly} onFly={ch => { if (!part) setFocus(cid, ch) }} cl={cl!} controls={controls} dist={camDist} range={part ? [part.from - 60, part.to + 60] : undefined}
+            dragging={dragging} onPan={ch => { if (part) setLocalCh(Math.min(b - 40, Math.max(a + 40, ch))); else setFocus(cid, ch) }} />}
           <EffectComposer multisampling={0}>
             <N8AO aoRadius={5} distanceFalloff={1.2} intensity={lowQ ? 1.6 : 2.4} quality={lowQ ? 'performance' : 'medium'} halfRes color="#1c1a16" />
             <Bloom luminanceThreshold={1.5} luminanceSmoothing={0.2} intensity={0.7} mipmapBlur />
@@ -471,7 +486,7 @@ export function TwinView({ cid, className = '', part = null }: { cid: string; fu
       )}
 
       {/* HUD */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 flex flex-col-reverse items-start justify-between gap-2 p-3 sm:flex-row sm:gap-3">
+      {!story && <div className="pointer-events-none absolute inset-x-0 top-0 flex flex-col-reverse items-start justify-between gap-2 p-3 sm:flex-row sm:gap-3">
         <div className="pointer-events-auto rounded-lg border border-rule bg-sheet/92 px-3 py-2 shadow-[0_2px_10px_rgba(24,33,45,0.08)] backdrop-blur-[2px]">
           <div className="text-[13px] font-semibold text-ink">{part ? <>{part.code} <span className="font-normal text-ink-2">· {part.name}</span></> : m?.meta.name ?? '…'}</div>
           <div className="mt-0.5 flex items-center gap-2 text-[11.5px] text-ink-3">
@@ -490,7 +505,7 @@ export function TwinView({ cid, className = '', part = null }: { cid: string; fu
           <button className={`btn btn-sm ${show.crews ? 'btn-ghost text-reg' : 'btn-ghost text-ink-3'}`} title="Crews & plant" onClick={() => setShow(s => ({ ...s, crews: !s.crews }))}><Users size={14} /></button>
           <button className={`btn btn-sm ${show.labels ? 'btn-ghost text-reg' : 'btn-ghost text-ink-3'}`} title="Part tags: every package and structure; click one to open its twin" onClick={() => setShow(s => ({ ...s, labels: !s.labels }))}><Tags size={14} /><span className="hidden sm:inline">Parts</span></button>
         </div>
-      </div>
+      </div>}
 
       {loading && ready && (
         <div className="pointer-events-none absolute inset-0 grid place-items-center">
@@ -500,9 +515,9 @@ export function TwinView({ cid, className = '', part = null }: { cid: string; fu
       {!ready && <div className="absolute inset-0 grid place-items-center text-[12.5px] text-ink-3">Building corridor model…</div>}
 
       <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col gap-2 p-3">
-        {cl && !part && <TravelBar cl={cl} parts={parts} f={f} a={a} b={b} onTravel={ch => { setFly(false); setFocus(cid, ch) }} />}
+        {cl && !part && !story && <TravelBar cl={cl} parts={parts} f={f} a={a} b={b} onTravel={ch => { setFly(false); setFocus(cid, ch) }} />}
         <div className="flex items-end justify-between gap-3">
-        <LayerLegend />
+        {story ? <span /> : <LayerLegend />}
         <div className="pointer-events-auto flex flex-col items-end gap-1">
           <span className="sim-tag">Progress: simulated AI-MC feed{m && m.id !== 'nh753b' ? ' · layout parametric' : ''}</span>
           <span className="rounded bg-sheet/80 px-1.5 text-[10px] text-ink-3">Imagery © Esri World Imagery · Elevation: AWS Terrain Tiles · Alignment: {m?.id === 'nh753b' ? 'DPR design KMZ + VCR' : 'OpenStreetMap / OSRM'}</span>
@@ -511,6 +526,25 @@ export function TwinView({ cid, className = '', part = null }: { cid: string; fu
       </div>
     </div>
   )
+}
+
+const TONE_CLS: Record<string, string> = { bad: 'border-crit/50 text-crit', good: 'border-ok/50 text-ok', info: 'border-reg/40 text-reg', neutral: 'border-rule text-ink-2' }
+function StoryTag({ o }: { o: Overlay }) {
+  if (o.type === 'stack') return (
+    <div className="flex flex-col items-center">
+      <div className={`w-[178px] rounded-lg border bg-sheet/95 px-2.5 py-1.5 text-[11px] shadow-[0_6px_18px_rgba(24,33,45,0.16)] ${TONE_CLS[o.tone]}`}>
+        <div className="font-semibold">{o.title}</div>
+        {o.layers.map(l => <div key={l.name} className="flex items-center gap-1.5 text-ink-2"><span className="h-2 w-2 rounded-[2px]" style={{ background: l.color }} /><span className="flex-1">{l.name}</span><span className="num font-semibold text-ink">{l.mm} mm</span></div>)}
+      </div>
+      <div className="h-3 w-px bg-ink-3" />
+    </div>)
+  const text = o.type === 'marker' ? o.text : 'label' in o ? o.label : ''
+  const tone = o.type === 'marker' ? o.tone : (o as { color?: string }).color === '#c62828' ? 'bad' : (o as { color?: string }).color === '#2e7d32' ? 'good' : 'neutral'
+  return (
+    <div className="flex flex-col items-center">
+      <div className={`max-w-[260px] whitespace-nowrap rounded-md border bg-sheet/95 px-2 py-1 text-[11.5px] font-semibold shadow-[0_4px_14px_rgba(24,33,45,0.14)] ${TONE_CLS[tone]}`}>{text}</div>
+      <div className="h-4 w-px bg-ink-3/70" />
+    </div>)
 }
 
 const LEGEND: [string, string][] = [['Stripped', '#8c6e4c'], ['Fill', '#997852'], ['Subgrade', '#b09169'], ['GSB', '#9e998f'], ['WMM', '#85827d'], ['DBM', '#38393c'], ['BC', '#292a2d']]

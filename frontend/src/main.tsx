@@ -14,6 +14,7 @@ const Corridors = lazy(() => import('./pages/Corridors'))
 const Reports = lazy(() => import('./pages/Reports'))
 const Part = lazy(() => import('./pages/Part'))
 const Advisor = lazy(() => import('./pages/Advisor'))
+const Story = lazy(() => import('./pages/Story'))
 import { RouteError } from './components/RouteError'
 
 const S = (C: React.ComponentType) => <Suspense fallback={<div className="p-8 text-[13px] text-ink-3">Loading…</div>}><C /></Suspense>
@@ -37,6 +38,7 @@ const router = createBrowserRouter([
     { path: 'reports', element: S(Reports) },
     { path: 'part/:cid/:pid', element: S(Part) },
     { path: 'advisor', element: S(Advisor) },
+    { path: 'story/:obs', element: S(Story) },
     { path: '*', element: <RouteError notFound /> },
   ] },
 ])
