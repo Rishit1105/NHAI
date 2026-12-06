@@ -52,7 +52,9 @@ Between the two sits a **fix advisor**: for each finding it compares the ways to
 | **Ingestion with provenance** | Classifies each document in a DPR package and reads PDFs (PyMuPDF), workbooks (openpyxl) and KMZ alignments. Every extracted value keeps a pointer back to its source: page and bounding box, or sheet and cell. |
 | **32 deterministic rule families** | Technical (12), schedule (10), completeness (7) and cost (3) checks: geometry against IRC:73 / IRC:SP:84, pavement against IRC:37, structures, right of way, cost build-up and more. A library of clause records backs every rule. |
 | **Graded, cited observations** | Each finding is Critical, Major, Minor or Advisory. It carries the clause it breaks, the value found against the value required, and a link that opens the evidence on the source page or cell. |
-| **Officer workflow** | Accept, reject or re-grade each finding with a remark. Every decision goes into an audit log. Export to Excel or a printable HTML report. |
+| **Risk explained on the page** | Opening a finding's evidence dims the DPR page around the value and draws it in the severity colour, with a note pinned beside it: what the DPR says, what is required, the gap, the clause, why it is a high (or significant, moderate, low) risk in plain words, and the suggested change with its effects. Tabs mark which evidence is the DPR value and which is the requirement. |
+| **Officer workflow** | Accept, reject or re-grade each finding with a remark. Every decision goes into an audit log. |
+| **Conclusive report** | One report for all ten highways and the DPR: an executive summary with a red / amber / green verdict per corridor, a portfolio dashboard, the DPR appraisal with its severity matrix and the findings to fix first, a profile of each corridor and the observation register. It has SVG charts throughout and prints to PDF. An 8-sheet Excel workbook carries the same data as filterable tables with native charts. |
 | **Accuracy harness** | A mutation-testing benchmark seeds known defects into the extracted data and measures how many the rules catch, with a null control to show how many they flag falsely. |
 | **Upload your own package** | Upload a DPR package as a background job and follow its progress over a WebSocket. |
 
@@ -91,8 +93,9 @@ Between the two sits a **fix advisor**: for each finding it compares the ways to
 |---|---|
 | **Three languages** | English, Hindi in Devanagari and Hinglish (Hindi typed in Roman letters), detected automatically or chosen by hand. |
 | **Knows where you are** | It reads the part or corridor on screen, so "is part ka kaam kab tak poora hoga?" just works. |
+| **Answers any question** | Greetings, arithmetic, general engineering and general knowledge, drafting a note or an email: Sahayak answers these as a normal assistant. Project facts still come only from the live data, so it never makes up a figure about a highway. |
 | **Exact answers from live data** | Status, finish dates, stoppages, delays, portfolio-wide questions, DPR review findings and Advisor recommendations are composed straight from the data, never generated. Part codes link to their twins. |
-| **Grounded explanations** | Questions about codes, materials and practice go to a local LLM (Qwen 2.5 7B through Ollama). It is grounded in a curated knowledge base of 74 NHAI / IRC / MoRTH entries plus the clause library, retrieved with hybrid keyword and embedding search. |
+| **Grounded explanations** | Questions about codes, materials and practice go to a local LLM (Qwen 2.5 7B through Ollama). When they apply, it is grounded in a curated knowledge base of 74 NHAI / IRC / MoRTH entries plus the clause library, retrieved with hybrid keyword and embedding search. |
 | **Fully offline** | Nothing is sent to any external service. |
 
 ---
@@ -234,14 +237,14 @@ python backend/scripts/build_corridors.py nh753b
 |---|---|
 | **Overview** | Where does this corridor stand? It shows the twin, progress and site feed, and how the project moves from DPR to delivered road, one problem at a time. |
 | **DPR review** | What is wrong with this DPR? Findings grouped by area: completeness, technical, schedules, cost. |
-| **Observations** | The register of findings: list, source evidence and detail on one screen. The detail shows the clause, the suggested fix (*Compare options*, *Play on twin*) and a pinned accept / modify / reject bar. |
+| **Observations** | The register of findings: list, source evidence and detail on one screen. The evidence highlights the value on the DPR page and explains its risk beside it. The detail shows the clause, the suggested fix (*Compare options*, *Play on twin*) and a pinned accept / modify / reject bar. |
 | **Live site** | Which parts are stopped, delayed or in progress right now? Filters open on *Has issues*. |
 | **Part twin** (`/part/:corridor/:part`) | What is happening on this 500 m package or structure, and when will it be finished? |
 | **Advisor** · *Fix a DPR finding* (`/advisor?obs=…`) | Which way should this finding be resolved, and what does each option gain or cost? |
 | **Advisor** · *Design or repair a stretch* | What should we build or repair here, with which materials, and why? |
 | **Story** (`/story/:obs`) | What exactly changes on the road, shown on the twin step by step? |
 | **Corridors** | All ten highways side by side, with the source and validation of each one's geometry. |
-| **Reports** | Excel and HTML exports of the review. |
+| **Reports** | What does it all add up to? Every corridor against plan, what is holding work up, the conclusions and the DPR findings to fix first, on one screen. Opens the conclusive report and downloads the workbook. |
 | **Ask Sahayak** (every page) | Anything about the highways, in English, हिन्दी or Hinglish. |
 
 Twin controls: drag to travel along the road, right-drag to turn, scroll to zoom, double-click to jump, and W / S to drive. *Fly along* plays a guided flight down the corridor.
@@ -257,6 +260,9 @@ What are the biggest findings in the DPR review?
 black cotton soil pe road banane me kya dikkat aati hai?
 When should PMB be used?
 What material should we use to repair this part?
+What is the critical path method?
+What is 15% of 790 crore?
+Draft an email to the contractor about this part's delay.
 ```
 
 ---
@@ -271,6 +277,20 @@ What material should we use to repair this part?
 3. **Validate.** `rules/engine.py` runs 32 rule families against the extracted values and the clause library in `rules/codes.py`. Each rule emits an observation with severity, the clause, the value found against the value required, chainage and evidence pointers.
 4. **Review.** The officer accepts, rejects or re-grades findings. Decisions and remarks are stored in SQLite with an audit trail (`db.py`).
 5. **Benchmark.** `benchmark.py` injects known defects into copies of the extracted data, re-runs the rules and reports recall, along with the false-flag rate on an unmutated null control.
+
+</details>
+
+<details>
+<summary><b>Risk notes and the conclusive report</b></summary>
+
+`backend/app/risk.py` and `backend/app/portfolio_report.py`
+
+- **Risk level** follows the final severity: Critical is *high risk* (breaks a mandatory limit), Major *significant*, Minor *moderate*, Advisory *low*.
+- **Why it matters** comes from a short library keyed by rule family (curves, gradients, medians, pavement, service roads, schedules, cost), led by the fix advisor's own reason for this finding.
+- **The gap** is worked out from the value found and the value required, with its unit and the share by which it misses.
+- **On the page** the evidence is rendered without the baked-in highlight, so the viewer can dim the rest of the page, outline the value in the severity colour and anchor the note next to it.
+- **Corridor verdicts:** red when the corridor is 10 points or more behind plan or the forecast runs more than 90 days late; amber at 4 points or 30 days.
+- **The report** is built from the live simulator and the review in about 2–3 s. Charts are inline SVG, so it needs no network and prints cleanly. The workbook is written with openpyxl.
 
 </details>
 
@@ -348,10 +368,10 @@ Unit rates are indicative. Use the output to support an engineering decision, no
 `backend/app/chat.py`
 
 1. **Detect the language** (English / Hindi / Hinglish) from script and a Hinglish word list.
-2. **Understand the question:** corridor, part code, chainage, and intent (status, issues, portfolio, review, advisor, or knowledge). Context from the page fills in what the question leaves out.
+2. **Understand the question:** corridor, part code, chainage, and intent (status, issues, portfolio, review, advisor, knowledge, general, or small talk). Context from the page fills in what the question leaves out only when the question is anchored to the project, so "critical path" or "write an email" is not mistaken for a status question. Greetings, thanks and "what can you do?" get an instant reply.
 3. **Answer facts directly.** Status, issue, review and Advisor questions are answered by composers that read the live simulator, the review and the Advisor. They never invent numbers, and they write in all three languages.
-4. **Retrieve knowledge** for everything else. Hybrid search (65 % keyword, 35 % embedding) runs over `chat_kb.json` and the clause library, with Hindi and Hinglish terms expanded to English.
-5. **Generate** with the local model, streamed token by token as NDJSON. The prompt confines it to the retrieved reference.
+4. **Retrieve knowledge** for everything else. Hybrid search (65 % keyword, 35 % embedding) runs over `chat_kb.json` and the clause library, with Hindi and Hinglish terms expanded to English. Hits below a relevance threshold are dropped, so an unrelated question gets no misleading reference.
+5. **Generate** with the local model, streamed token by token as NDJSON. The model may use general knowledge, but the prompt forbids project figures that are not in the facts it is given.
 
 Small local models write unreliable Hindi prose, so Hindi *explanations* come back in English under a Hindi heading, with a note saying so. Status, issue and review answers are always in Hindi.
 
@@ -369,14 +389,17 @@ All endpoints are served by FastAPI on port 8000. Interactive docs are at **http
 | GET | `/api/review` | Review summary and all observations, with officer decisions |
 | POST | `/api/review/{obs_id}` | Accept, reject or re-grade an observation |
 | GET | `/api/extracted` · `/api/documents` | Extracted values and the document register |
-| GET | `/api/evidence/page` · `/api/evidence/sheet` | Rendered source page region or sheet range |
+| GET | `/api/evidence/page` · `/api/evidence/sheet` | Rendered source page region or sheet range (`plain=1` for the page without highlights) |
+| GET | `/api/risk/{obs_id}` | Plain-language risk note for an observation: found, required, gap, why it matters, suggested change |
 | GET | `/api/codes` · `/api/rules` | Clause library and rule catalogue |
 | GET | `/api/audit` | Officer decision log |
 | POST | `/api/jobs/upload` · `/api/jobs/run-sample` | Start a review job; follow it on `/ws/jobs/{id}` |
 | GET | `/api/fix` | Which observations have a twin story |
 | GET | `/api/fix/{obs_id}` | Fix proposal for an observation: options, recommendation and story |
 | GET | `/api/benchmark` | Mutation-testing accuracy results |
-| GET | `/api/report/xlsx` · `/api/report/html` | Exports |
+| GET | `/api/report/summary` | Figures for the Reports page: corridors, causes, conclusions and DPR findings |
+| GET | `/api/report/html` | The conclusive report for all highways and the DPR (printable) |
+| GET | `/api/report/xlsx` | The portfolio workbook (8 sheets, native charts) |
 | GET | `/api/twin/corridors` | The ten corridors |
 | GET | `/api/twin/{cid}/model` · `/geometry` · `/state` · `/scurve` | Corridor model, centreline, live state and S-curve |
 | WS | `/ws/twin/{cid}` | Live construction feed |
@@ -402,7 +425,8 @@ NHAI/
 │   │   ├── rules/             Clause library and the 32-family rule engine
 │   │   ├── benchmark.py       Mutation-testing accuracy harness
 │   │   ├── evidence.py        Page and sheet evidence rendering
-│   │   ├── report.py          Excel and HTML exports
+│   │   ├── risk.py            Plain-language risk note for each finding
+│   │   ├── portfolio_report.py  Conclusive report: HTML, Excel and summary JSON
 │   │   ├── db.py              SQLite: officer decisions and audit log
 │   │   ├── twin/              Corridor models and the construction simulator
 │   │   ├── advisor.py         Material and repair decision model
