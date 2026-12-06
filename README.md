@@ -24,7 +24,7 @@ PRAMAAN (Hindi for *proof*) helps NHAI engineers with two jobs that are slow and
 1. **Appraising a Detailed Project Report (DPR).** PRAMAAN reads the whole DPR package (PDF reports, Excel schedules, KMZ alignments) and pulls out every design value along with where it came from: page and bounding box, or sheet and cell. It then checks those values against IRC codes, MoRTH specifications and the concession schedules. Every finding it raises is cited, graded by severity and linked to its evidence, ready for the reviewing officer to accept or reject.
 2. **Following construction once work begins.** A 3-D digital twin of each corridor shows every 500 m package being built layer by layer, and every structure climbing through its stages. Stoppages, quality failures and delays are flagged where they happen. Each part has its own twin page with a status update and the time left to complete it.
 
-Around these sit a **material and repair Advisor**, an engineering decision model that cites IRC clauses, and **Sahayak**, a multilingual assistant (English, हिन्दी, Hinglish) that runs entirely on the local machine.
+Between the two sits a **fix advisor**: for each finding it compares the ways to resolve it, then plays a **story on the twin**. The story flies to the place on the highway and shows the DPR's design next to the suggested change, with what each would gain or cost. Around these sit a **material and repair Advisor**, an engineering decision model that cites IRC clauses, and **Sahayak**, a multilingual assistant (English, हिन्दी, Hinglish) that runs entirely on the local machine.
 
 ---
 
@@ -67,7 +67,16 @@ Around these sit a **material and repair Advisor**, an engineering decision mode
 | **Realistic, varied traffic** | Hatchbacks, sedans, SUVs, trucks and buses. Vehicles follow each other with a car-following model, overtake slower ones and come back as different vehicles, with random spacing. Traffic only runs on finished road. |
 | **Smooth on ordinary laptops** | The scene redraws only when something visible changes, and quality adapts to the frame rate. It runs at about 40 fps on integrated graphics. |
 
-### 3 · Material and repair Advisor
+### 3 · From finding to fix, on the twin
+| | |
+|---|---|
+| **One flow** | Observation → *Compare options* in the Advisor → *Play the story on the twin* → record the fix on the finding. Each step is one click from the last. |
+| **Options side by side** | For each finding, a comparison matrix sets the DPR as drawn against two or three ways to resolve it. It shows each option's effects (safe speed, crash factor, land, fatigue life, cost) coloured good or bad, plus its gains and drawbacks. The suggested option is highlighted with the reason. |
+| **Engineering behind each fix** | Curves are re-fitted through the same intersection point, with safe speed from √(127R(e+f)) and a relative curve crash factor. Gradients use a truck crawl-speed balance. Pavements are re-checked against IRC:37 fatigue life. Service roads, medians and bridge approaches are sized and costed from indicative rates. Land is measured from the plan area. Civil cost per km comes from the DPR itself. |
+| **Story mode** | The twin flies to the chainage and explains the change in four to six captioned shots: overview, close-up, top-down, side, driver's eye. The DPR design is draped on the road in red, the suggested change in green and land at stake in amber. Pavement build-ups rise as layered columns, and walls, bands and grade lines appear where they apply. It autoplays, or you can step through with ← → and the space bar. |
+| **Honest scope** | Findings about documents rather than a place on the road get a fix and options but no story. All figures are labelled as screening estimates. |
+
+### 4 · Material and repair Advisor
 | | |
 |---|---|
 | **Build new, strengthen or repair** | Prefilled from the corridor's climate and traffic and the part's embankment height and condition. Every input can be changed, and the answer updates as you type. |
@@ -77,7 +86,7 @@ Around these sit a **material and repair Advisor**, an engineering decision mode
 | **Maintenance decisions** | An IRC:81 / IRC:82 / IRC:115 decision tree: routine, preventive, overlay or reconstruction, sized from deflection and roughness. |
 | **Roughness forecast** | HDM-4-style IRI growth with and without the recommended work, plotted with a trigger line and the renewal points. |
 
-### 4 · Sahayak, the multilingual assistant
+### 5 · Sahayak, the multilingual assistant
 | | |
 |---|---|
 | **Three languages** | English, Hindi in Devanagari and Hinglish (Hindi typed in Roman letters), detected automatically or chosen by hand. |
@@ -225,10 +234,12 @@ python backend/scripts/build_corridors.py nh753b
 |---|---|
 | **Overview** | Where does this corridor stand? It shows the twin, progress and site feed, and how the project moves from DPR to delivered road, one problem at a time. |
 | **DPR review** | What is wrong with this DPR? Findings grouped by area: completeness, technical, schedules, cost. |
-| **Observations** | The register of findings, each with its evidence, clause and accept / reject / re-grade controls. |
+| **Observations** | The register of findings: list, source evidence and detail on one screen. The detail shows the clause, the suggested fix (*Compare options*, *Play on twin*) and a pinned accept / modify / reject bar. |
 | **Live site** | Which parts are stopped, delayed or in progress right now? Filters open on *Has issues*. |
 | **Part twin** (`/part/:corridor/:part`) | What is happening on this 500 m package or structure, and when will it be finished? |
-| **Advisor** | What should we build or repair here, with which materials, and why? |
+| **Advisor** · *Fix a DPR finding* (`/advisor?obs=…`) | Which way should this finding be resolved, and what does each option gain or cost? |
+| **Advisor** · *Design or repair a stretch* | What should we build or repair here, with which materials, and why? |
+| **Story** (`/story/:obs`) | What exactly changes on the road, shown on the twin step by step? |
 | **Corridors** | All ten highways side by side, with the source and validation of each one's geometry. |
 | **Reports** | Excel and HTML exports of the review. |
 | **Ask Sahayak** (every page) | Anything about the highways, in English, हिन्दी or Hinglish. |
@@ -287,6 +298,34 @@ What material should we use to repair this part?
 </details>
 
 <details>
+<summary><b>Fixes and twin stories</b></summary>
+
+`backend/app/fixes.py` turns an observation into a proposal: a title, a summary, key numbers, two or three options with effects, gains and drawbacks, a recommendation with its reason, and a story for the twin.
+
+- **Dispatch by rule:**
+
+  | Rule | Fix |
+  |---|---|
+  | TEC-01 | Horizontal curve radius |
+  | TEC-04 | Transition curves |
+  | TEC-05 | Gradient |
+  | CON-07 | Design speed |
+  | TEC-10 | Pavement thickness |
+  | TEC-08 | Median |
+  | SCH-06 / SCH-07 | Service roads |
+  | SCH-08 | Approaches to structures |
+
+  Other located findings get an extent fix. Findings with no chainage get a document fix, which has no story.
+- **Geometry** is worked out in a local metric frame from the corridor centreline. A curve fix, for example, fits a new tangent–arc–tangent through the original intersection point and measures the inward shift and the land between the two arcs.
+- **Project values** (length, civil cost per km, design traffic, subgrade CBR, the pavement layers) are read at run time from the review's extracted DPR data. Pavement lives reuse the Advisor's IRC:37 response model.
+- **The story** is a list of overlays (paths, areas, bands, walls, grade lines, layer stacks, markers) and steps. Each step has a caption, metrics, the overlays to show and a camera shot (`high`, `oblique`, `top`, `side`, `close` or `driver`) at a chainage.
+- **The frontend** (`twin/StoryLayer.tsx`) drapes the overlays on the built road or the terrain. Between shots it glides the camera with an exponential ease, and dragging hands control back to you.
+
+Rates are indicative (for example RS wall ₹9,000/m², service road ₹2,900/m², land ₹1.2 Cr/ha). Use the output to support an engineering decision, not to replace one.
+
+</details>
+
+<details>
 <summary><b>Advisor</b></summary>
 
 `backend/app/advisor.py` is deterministic: every number can be traced to a formula or a clause.
@@ -334,6 +373,8 @@ All endpoints are served by FastAPI on port 8000. Interactive docs are at **http
 | GET | `/api/codes` · `/api/rules` | Clause library and rule catalogue |
 | GET | `/api/audit` | Officer decision log |
 | POST | `/api/jobs/upload` · `/api/jobs/run-sample` | Start a review job; follow it on `/ws/jobs/{id}` |
+| GET | `/api/fix` | Which observations have a twin story |
+| GET | `/api/fix/{obs_id}` | Fix proposal for an observation: options, recommendation and story |
 | GET | `/api/benchmark` | Mutation-testing accuracy results |
 | GET | `/api/report/xlsx` · `/api/report/html` | Exports |
 | GET | `/api/twin/corridors` | The ten corridors |
@@ -365,6 +406,7 @@ NHAI/
 │   │   ├── db.py              SQLite: officer decisions and audit log
 │   │   ├── twin/              Corridor models and the construction simulator
 │   │   ├── advisor.py         Material and repair decision model
+│   │   ├── fixes.py           Fix proposals and twin stories for observations
 │   │   ├── chat.py            Sahayak: routing, composers, retrieval, LLM
 │   │   └── chat_kb.json       Curated NHAI / IRC / MoRTH knowledge base
 │   ├── data/corridors/        Corridor geometry (OpenStreetMap-based)
@@ -373,7 +415,7 @@ NHAI/
 ├── frontend/
 │   ├── src/
 │   │   ├── pages/             One page per area: review, observations, live site, part, advisor …
-│   │   ├── twin/              React Three Fiber twin: terrain, road, structures, crews, traffic
+│   │   ├── twin/              React Three Fiber twin: terrain, road, structures, crews, traffic, story overlays
 │   │   ├── components/        Shell, evidence drawer, charts, Sahayak
 │   │   └── lib/               API client, store, formatting
 │   └── public/assets/tex/     CC0 PBR textures (see CREDITS.md)
@@ -395,6 +437,7 @@ NHAI/
 ## Limitations
 
 - Construction progress, stoppages and NCRs are simulated, not connected to a live AI-MC feed.
+- Fix proposals are screening estimates. The geometry is simplified (for example, a curve is re-fitted as a single arc through the original intersection point), and the costs use indicative rates. A consultant must still re-design and verify any fix.
 - Advisor unit rates and some coefficients are indicative and should be calibrated to current SOR and local data before any real decision.
 - The rule engine covers the clauses in its library, not every IRC and MoRTH provision. The extractors are tuned to the layouts seen in the sample package.
 - On a CPU-only machine, Sahayak's free-form explanations take about 30–70 s with the 7B model. Fact answers take a few seconds.
