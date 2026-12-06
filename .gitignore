@@ -1,0 +1,30 @@
+# ---------------------------------------------------------------------------
+# Hackathon data: the sample DPR is provided solely for NHAI Hackathon 8.0 and
+# must not be shared or published. Nothing derived from it is committed either.
+# ---------------------------------------------------------------------------
+dpr-samples/
+backend/data/uploads/
+backend/data/cache/
+backend/data/pramaan.db*
+# NH-753B geometry is built from the DPR's own alignment and profile
+backend/data/corridors/nh753b.json
+# documentation PDF, its screenshots and the API snapshots it is built from
+docs/
+frontend/public/docs/
+
+# dependencies and builds
+node_modules/
+frontend/dist/
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# logs and local tooling
+*.log
+.claude/
+.impeccable/
+.DS_Store
+Thumbs.db
+.env
+.env.*

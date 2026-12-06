@@ -1,0 +1,121 @@
+export type Severity = 'Critical' | 'Major' | 'Minor' | 'Advisory'
+
+export interface Evidence {
+  doc: string; doc_title: string; file: string; page?: number; table?: string; row_text?: string
+  boxes?: number[][]; label?: string; value?: unknown; search?: string; sheet?: string; cell?: string
+}
+export interface Requirement { id?: string; code: string; clause: string; title: string; text: string; values?: Record<string, unknown>; verified_from?: string }
+export interface Review { obs_id: string; status: string; severity: string | null; comment: string; officer: string; updated: number }
+export interface Observation {
+  id: string; rule_id: string; rule_title: string; area: string; area_label: string; severity: Severity; severity_final: Severity
+  title: string; observation: string; evidence: Evidence[]; requirement: Requirement; action: string
+  ch_from: number | null; ch_to: number | null; confidence: number; status: string; machine_generated: boolean
+  extracted?: unknown; expected?: unknown; review?: Review | null
+}
+export interface RuleStat { id: string; title: string; area: string; area_label: string; clause: Requirement; description: string; checks: number; passed: number; observations: number; seconds?: number }
+export interface DocInfo { file: string; role: string; title: string; pages: number; kind: string; size?: number; sha1?: string; entities?: number }
+export interface ReviewData {
+  package: { name: string; documents: DocInfo[]; [k: string]: unknown }
+  summary: { checks: number; passed: number; by_severity: Record<Severity, number>; by_area: Record<string, number>; documents: number; pages: number; seconds: number; entities: number }
+  rules: RuleStat[]
+  observations: Observation[]
+}
+
+export interface Corridor {
+  id: string; name: string; ref: string; state: string; lanes: string; mode: string; stage: string; source: string
+  ch_start: number; ch_end: number; length_m: number; physical: number; planned: number; workers: number; machines: number
+  fronts: number; day: number; weather: string; structures: number; ref_share: number; issues_open?: number
+}
+export interface Geometry { id: string; origin: [number, number]; points: [number, number, number, number, number][]; bbox: number[] }
+export interface Structure { id: string; kind: string; label: string; ch: number; spans: [number, number][]; length: number; clearance: number | null; source: string }
+export interface Segment { from: number; to: number; tcs: string; desc: string; kind: string; overlay?: boolean }
+export interface SideRoad { kind: string; label: string; from: number; to: number; lhs: boolean; rhs: boolean; width: number }
+export interface Layer { key: string; label: string; unit: string; color: string }
+export interface TwinModel {
+  id: string; meta: Omit<Corridor, 'physical' | 'planned' | 'workers' | 'machines' | 'fronts' | 'day' | 'weather' | 'structures'>
+  layout_source: string; segments: Segment[]; structures: Structure[]; side_roads: SideRoad[]
+  stretches: { id: string; from: number; to: number; kind: string; emb_height: number; qty: Record<string, number> }[]
+  layers: Layer[]; struct_stages: string[]
+  observations: { id: string; severity_final: Severity; title: string; ch_from: number; ch_to: number | null; area: string; rule_id: string; status: string }[]
+}
+export interface Crew { type: 'layer' | 'struct'; key: string; ch: number; p: number; crew: string; workers: number; machines: string[]; stage?: string; kind?: string; sid?: string; from?: number; to?: number }
+export interface Eta { eta_days: number; eta: string; planned: string; delay_days: number; start: string }
+export interface SiteIssue {
+  ref: string; kind: 'road' | 'structure'; ch: number; layer: string; type: 'stoppage' | 'ncr'; category: string
+  severity: 'high' | 'medium' | 'info'; status: 'open' | 'resolved'; title: string; since_day: number; since: string; impact_days: number; clears?: string
+}
+export interface TwinState {
+  id: string; day: number; programme_days: number; weather: string; physical: number; planned: number; road: number; structures: number
+  layers: Record<string, { done: number; total: number; p: number }>; active_fronts: number; crews: Crew[]
+  workers_on_site: number; machines_on_site: number
+  events: { t: number; day: number; type: string; ch?: number; text: string }[]
+  fronts?: { type: string; key: string; ch: number; p: number }[]
+  stretches?: ({ id: string; from: number; to: number; p: Record<string, number> } & Partial<Eta>)[]
+  structures_state?: ({ id: string; p: Record<string, number>; overall: number } & Partial<Eta>)[]
+  date?: string; appointed?: string; completion?: string; issues_open?: number
+  issues?: SiteIssue[]
+}
+
+export type AdvisorInput = {
+  purpose: 'new' | 'rehab' | 'repair'; msa: number | null; cvpd: number; growth: number; design_life: number; lanes: number
+  cbr: number; max_temp: number; rainfall: number; terrain: 'plain' | 'rolling' | 'hilly'; water_table: number; flood_prone: boolean
+  emb_height: number; aggregates_scarce: boolean; flyash_km: number; rap_available: boolean
+  iri: number; cracking: number; rutting: number; ravelling: number; potholes: number; deflection: number; age: number
+}
+export interface PavLayer { layer: string; mm: number; spec: string }
+export interface AdvisorOut {
+  inputs: AdvisorInput; design_msa: number
+  materials: { item: string; choice: string; clause: string; why: string }[]
+  assumptions: string[]
+  decision: { action: string; headline: string; reasons: string[]; confidence: 'high' | 'medium' | 'low'; clause?: string }
+  design?: { type: string; layers: PavLayer[]; cost_cr_km: number } | null
+  alternatives?: { name: string; initial_cr_km: number; lcc_cr_km: number; chosen: boolean; layers: PavLayer[] }[]
+  check?: { tensile_strain_micro: number; vertical_strain_micro: number; fatigue_life_msa: number; rutting_life_msa: number; required_msa: number; subgrade_mr: number; granular_mr: number }
+  treatment?: { action: string; detail: string; cost_cr_km: number; clause: string }
+  prediction: { years: number[]; do_nothing: number[]; treated: number[]; trigger_iri: number; next_intervention_year: number | null; note: string; renewals: number[] }
+}
+
+async function j<T>(url: string, init?: RequestInit): Promise<T> {
+  const r = await fetch(url, init)
+  if (!r.ok) throw new Error(`${r.status} ${r.statusText} — ${url}`)
+  return r.json() as Promise<T>
+}
+
+export const api = {
+  review: () => j<ReviewData>('/api/review'),
+  extracted: <T = any>(role: string) => j<T>(`/api/extracted?role=${role}`),
+  setReview: (id: string, body: { status: string; comment?: string; severity?: string | null; officer?: string }) =>
+    j<Review>(`/api/review/${id}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }),
+  audit: (obs?: string) => j<any[]>(`/api/audit${obs ? `?obs_id=${obs}` : ''}`),
+  codes: () => j<any[]>('/api/codes'),
+  benchmark: (refresh = false) => j<any>(`/api/benchmark${refresh ? '?refresh=true' : ''}`),
+  corridors: () => j<Corridor[]>('/api/twin/corridors'),
+  model: (cid: string) => j<TwinModel>(`/api/twin/${cid}/model`),
+  geometry: (cid: string) => j<Geometry>(`/api/twin/${cid}/geometry?step=20`),
+  state: (cid: string) => j<TwinState>(`/api/twin/${cid}/state`),
+  scurve: (cid: string) => j<{ day: number; planned: number; actual: number | null }[]>(`/api/twin/${cid}/scurve`),
+  advisorDefaults: (q: Record<string, string | number | undefined>) =>
+    j<AdvisorInput>(`/api/advisor/defaults?${new URLSearchParams(Object.entries(q).filter(([, v]) => v !== undefined).map(([k, v]) => [k, String(v)]))}`),
+  advise: (x: AdvisorInput) => j<AdvisorOut>('/api/advisor', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(x) }),
+  chatHealth: () => j<{ llm: boolean; model: string; embeddings: boolean; docs: number }>('/api/chat/health'),
+  reset: () => j<{ ok: boolean }>('/api/twin/reset', { method: 'POST' }),
+  speed: (v: number) => j<{ speed: number }>(`/api/twin/speed?days_per_sec=${v}`, { method: 'POST' }),
+  runSample: () => j<{ job: string }>('/api/jobs/run-sample', { method: 'POST' }),
+  sheet: (file: string, sheet: string, cell: string) =>
+    j<{ sheet: string; origin: [number, number]; cols: string[]; rows: any[][]; highlight: string[] }>(
+      `/api/evidence/sheet?file=${encodeURIComponent(file)}&sheet=${encodeURIComponent(sheet)}&cell=${encodeURIComponent(cell)}`),
+}
+
+export function pageUrl(e: Evidence, opts: { crop?: boolean; zoom?: number } = {}) {
+  const q = new URLSearchParams({ file: e.file, page: String(e.page ?? 1) })
+  if (e.boxes?.length) q.set('boxes', JSON.stringify(e.boxes))
+  if (e.search) q.set('search', e.search)
+  if (opts.crop) q.set('crop', 'true')
+  if (opts.zoom) q.set('zoom', String(opts.zoom))
+  return `/api/evidence/page?${q}`
+}
+
+export function wsUrl(path: string) {
+  const proto = location.protocol === 'https:' ? 'wss' : 'ws'
+  return `${proto}://${location.host}${path}`
+}

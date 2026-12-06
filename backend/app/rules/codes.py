@@ -1,0 +1,98 @@
+"""Versioned reference knowledge base (IRC codes, MoRTH, NHAI/Ministry circulars, contract provisions).
+
+Values marked `verified_from` were read from the source text during development
+(IRC:SP:87-2019 full text; NH-753B Schedule B which quotes IRC:SP:84-2019 clauses verbatim).
+Each rule cites a clause id from this table so every observation is traceable to its requirement.
+"""
+
+CODES = {
+    # ---- IRC:SP:84-2019 (Four-laning manual) / IRC:SP:87-2019 (Six-laning manual, identical Section-2 tables)
+    "SP84-T2.1": {
+        "code": "IRC:SP:84-2019", "clause": "Cl. 2.2.1, Table 2.1", "title": "Design speed",
+        "text": "Plain & rolling terrain (cross slope ≤ 25%): ruling 100 km/h, minimum 80 km/h. Mountainous & steep: ruling 60 km/h, minimum 40 km/h. Minimum design speed only where so specified as a deviation in Schedule B.",
+        "values": {"plain_ruling": 100, "plain_min": 80, "hilly_ruling": 60, "hilly_min": 40},
+        "verified_from": "IRC:SP:87-2019 Table 2.1 (p.9); Schedule B Cl. 2.2"},
+    "SP84-T2.2": {
+        "code": "IRC:SP:84-2019", "clause": "Cl. 2.5.1, Table 2.2", "title": "Minimum width of median",
+        "text": "Plain & rolling, open country: raised 5.0 m / depressed 7.0 m; built-up: 2.5 m; approach to grade-separated structures: 5.0 m (including 0.5 m kerb shyness each side).",
+        "values": {"open_raised": 5.0, "open_depressed": 7.0, "builtup": 2.5, "approach_gs": 5.0},
+        "verified_from": "IRC:SP:87-2019 Table 2.2 (p.10)"},
+    "SP84-2.4": {"code": "IRC:SP:84-2019", "clause": "Cl. 2.4", "title": "Lane width", "text": "Standard lane width shall be 3.5 m.",
+                 "values": {"lane": 3.5}, "verified_from": "IRC:SP:87-2019 Cl. 2.4"},
+    "SP84-2.8": {"code": "IRC:SP:84-2019", "clause": "Cl. 2.8.1–2.8.3", "title": "Crossfall",
+                 "text": "Crossfall 2.5% for bituminous and 2.0% for cement-concrete surfaces; earthen shoulder at least 0.5% steeper than pavement subject to minimum 3.0%.",
+                 "values": {"bituminous": 2.5, "concrete": 2.0, "earthen_min": 3.0}, "verified_from": "IRC:SP:87-2019 Cl. 2.8 (p.12)"},
+    "SP84-2.9.3": {"code": "IRC:SP:84-2019", "clause": "Cl. 2.9.3", "title": "Superelevation",
+                   "text": "Superelevation limited to 7% if radius is less than desirable minimum; limited to 5% if radius exceeds desirable minimum, and in urban sections / major junctions.",
+                   "values": {"e_max": 7.0, "e_max_above_desirable": 5.0}, "verified_from": "IRC:SP:87-2019 Cl. 2.9.3 (p.12)"},
+    "SP84-T2.6": {"code": "IRC:SP:84-2019", "clause": "Cl. 2.9.4, Table 2.6", "title": "Radii of horizontal curves",
+                  "text": "Plain & rolling: desirable minimum 400 m, absolute minimum 250 m. Mountainous & steep: 150 m / 75 m. Radius shall not be less than desirable minimum except for sections indicated in Schedule B, where it shall not be less than absolute minimum.",
+                  "values": {"plain_desirable": 400, "plain_absolute": 250, "hilly_desirable": 150, "hilly_absolute": 75},
+                  "verified_from": "IRC:SP:87-2019 Table 2.6 (p.12)"},
+    "SP84-T2.7": {"code": "IRC:SP:84-2019", "clause": "Cl. 2.9.5, Table 2.7", "title": "Safe sight distance",
+                  "text": "100 km/h: SSD 180 m, desirable minimum (ISD) 360 m. 80 km/h: SSD 130 m, ISD 260 m. Vertical design at VUP/LVUP/ROB/bridges to use ISD.",
+                  "values": {"100": {"ssd": 180, "isd": 360}, "80": {"ssd": 130, "isd": 260}, "60": {"ssd": 90, "isd": 180}},
+                  "verified_from": "IRC:SP:87-2019 Table 2.7 (p.13)"},
+    "SP84-T2.8": {"code": "IRC:SP:84-2019", "clause": "Cl. 2.9.6.2, Table 2.8", "title": "Gradients",
+                  "text": "Plain & rolling: ruling 2.5%, limiting 3.3%. Mountainous 5.0/6.0%; steep 6.0/7.0%. Limiting gradient only in difficult situations and for short lengths.",
+                  "values": {"plain_ruling": 2.5, "plain_limiting": 3.3}, "verified_from": "IRC:SP:87-2019 Table 2.8 (p.13)"},
+    "SP84-2.10.2": {"code": "IRC:SP:84-2019", "clause": "Cl. 2.10.2", "title": "Clearances at underpasses",
+                    "text": "Minimum vertical / horizontal clearance: VUP 5.5 m / 20.0 m; LVUP 4.0 m / 12.0 m; SVUP 4.0 m / 7.0 m.",
+                    "values": {"VUP": [5.5, 20.0], "LVUP": [4.0, 12.0], "SVUP": [4.0, 7.0]},
+                    "verified_from": "IRC:SP:87-2019 Cl. 2.10.2 (p.14); Schedule B Cl. 2.6.2"},
+    "SP84-T2.5": {"code": "IRC:SP:84-2019", "clause": "Cl. 2.7, Table 2.5", "title": "Extra width on curves",
+                  "text": "Each carriageway: radius 75–100 m extra width 0.9 m; 101–300 m extra width 0.6 m.",
+                  "values": {"75-100": 0.9, "101-300": 0.6}, "verified_from": "IRC:SP:87-2019 Table 2.5 (p.12)"},
+    "SP84-2.9.2": {"code": "IRC:SP:84-2019", "clause": "Cl. 2.9.2", "title": "Transition curves",
+                   "text": "All horizontal curves shall consist of a circular portion flanked by spiral transitions at both ends.",
+                   "verified_from": "IRC:SP:87-2019 Cl. 2.9.2 (p.12)"},
+    "SP84-5.4.1": {"code": "IRC:SP:84-2019", "clause": "Cl. 5.4.1", "title": "Flexible pavement design period",
+                   "text": "Flexible pavement: minimum design period 15 years subject to design traffic not less than 20 msa; stage construction not permitted. Rigid pavement: minimum 30 years.",
+                   "values": {"flex_years": 15, "min_msa": 20, "rigid_years": 30}, "verified_from": "IRC:SP:87-2019 Cl. 5.4.1–5.4.2"},
+    "SP23": {"code": "IRC:SP:23", "clause": "Vertical curve K-values", "title": "Vertical curves for highways",
+             "text": "Minimum K for summit curves based on SSD / ISD and for valley curves on headlight sight distance (HSD); design speed 100 km/h: K(SSD)=73.6, K(ISD)=135, K(HSD)=41.5; 80 km/h: 38.4 / 70.4 / 27.9.",
+             "values": {"100": {"ssd": 73.6, "isd": 135, "hsd": 41.5}, "80": {"ssd": 38.4, "isd": 70.4, "hsd": 27.9}},
+             "verified_from": "DPR Curve Report 'K Values' sheet (IRC:SP:23 table as adopted by the consultant)"},
+    "IRC73-R": {"code": "IRC:73 / IRC:38", "clause": "Minimum radius equation", "title": "Radius for design speed",
+                "text": "R = V² / (127 (e + f)), with e ≤ 0.07 and design lateral friction f = 0.15.",
+                "values": {"f": 0.15}, "verified_from": "IRC:73-1980 (standard geometric relation)"},
+    "IRC5-101": {"code": "IRC:5-2015", "clause": "Cl. 101 (Definitions)", "title": "Classification of bridges and culverts",
+                 "text": "Bridge: total length above 6 m. Culvert: total length up to 6 m. Minor bridge: total length up to 60 m. Major bridge: total length above 60 m.",
+                 "values": {"culvert_max": 6.0, "minor_max": 60.0}, "verified_from": "IRC:5-2015 Cl. 101 definitions; IRC:SP:82-2008"},
+    "SP84-7.3": {"code": "IRC:SP:84-2019", "clause": "Cl. 7.3", "title": "Width of structures",
+                 "text": "Overall width of culverts equal to roadway width of approaches; new bridges and widened structures to full proposed cross-section.",
+                 "verified_from": "Schedule B Cl. 7.2.1 / 7.2.5 quoting IRC:SP:84-2019 Cl. 7.3"},
+    "SP84-2.17": {"code": "IRC:SP:84-2019", "clause": "Cl. 2.17", "title": "Typical cross-sections",
+                  "text": "Typical cross sections for the project highway shall be developed for each section type and specified chainage-wise in Schedule B.",
+                  "verified_from": "Schedule B Cl. 2.10"},
+    # ---- Contract-internal provisions (Schedules) used as binding requirements
+    "SCH-B-5.3.1": {"code": "Schedule B (Contract)", "clause": "Cl. 5.3.1", "title": "Minimum crust thickness — main carriageway",
+                    "text": "Flexible: Subgrade 500, GSB 200, Reinforced WMM 250, DBM 50, BC 50 mm (minimum). Rigid MCW: Subgrade 500, GSB 300, DLC 150, PQC 300 mm.",
+                    "verified_from": "NH-753B Schedule B p.25"},
+    "SCH-B-5.2": {"code": "Schedule B (Contract)", "clause": "Cl. 5.2.1–5.2.2", "title": "Pavement design inputs",
+                  "text": "Flexible pavement for minimum 20 years, subgrade CBR between 8% and 10%, design traffic minimum 75 MSA; stage construction not permitted.",
+                  "verified_from": "NH-753B Schedule B p.24–25"},
+    "SCH-B-2.3": {"code": "Schedule B (Contract)", "clause": "Cl. 2.3.1", "title": "Declared geometric deficiencies",
+                  "text": "Stretches where improvement to prescribed standards is not possible are listed with the reduced design speed (≥ 80 km/h).",
+                  "verified_from": "NH-753B Schedule B p.5"},
+    "SCH-B-2.8": {"code": "Schedule B (Contract)", "clause": "Cl. 2.8", "title": "Service / slip / connecting roads",
+                  "text": "Service, slip and connecting roads at the locations and lengths specified (± 5% without Change of Scope); paved width as per TCS.",
+                  "verified_from": "NH-753B Schedule B p.7–10"},
+    "SCH-CONSIST": {"code": "Model Concession / EPC Agreement", "clause": "Schedules A–D, Annexures", "title": "Internal consistency of contract schedules",
+                    "text": "Schedules A, B, C, D and their annexures together define the scope; quantities, chainages and structure particulars must agree across schedules, drawings and the DPR, else they become sources of Change-of-Scope claims and disputes.",
+                    "verified_from": "Schedule B Cl. 1 (provisions treated as minimum requirement)"},
+    "NHAI-COST": {"code": "NHAI / MoRTH cost-estimate norms", "clause": "Abstract of cost (TPC build-up)", "title": "Cost build-up arithmetic",
+                  "text": "Civil cost + 1% labour cess + utility shifting = (A); GST @18% on (A); IC & pre-operative 1% of (A); financing 1.5% on debt (70% of (A)); centages (contingency 1%, escalation 2.5% p.a., supervision 1%, O&M 2.5% with GST); pre-construction (forest, LA, environment). Labels must match the arithmetic actually used.",
+                  "verified_from": "NH-753B DPR §10 cost abstract (bases stated in the line items)"},
+    "MORTH-CIRC-SR": {"code": "MoRTH Circular", "clause": "RW/NH-33044/33/2025-S&R(P&B) dt. 03.11.2025", "title": "Pavement type for service & slip roads",
+                      "text": "Service roads / slip roads to be rigid pavement designed per circular criteria.",
+                      "verified_from": "Schedule B Cl. 5.2.3 / Schedule D circular list item 13"},
+    "DATA-INTEGRITY": {"code": "Good Industry Practice", "clause": "Traceable computation", "title": "Workbook integrity",
+                       "text": "Estimates must be reproducible: broken references (#REF!, #N/A, #VALUE!) and content copied from other projects invalidate traceability of quantities and rates.",
+                       "verified_from": "Problem statement: traceability of DPR appraisal"},
+}
+
+
+def cite(cid: str) -> dict:
+    c = CODES.get(cid, {})
+    return {"id": cid, "code": c.get("code"), "clause": c.get("clause"), "title": c.get("title"), "text": c.get("text")}

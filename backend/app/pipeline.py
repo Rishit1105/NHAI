@@ -1,0 +1,149 @@
+"""End-to-end DPR review pipeline: discover → classify → extract → validate → observe."""
+from __future__ import annotations
+
+import re
+import time
+from pathlib import Path
+
+import pymupdf
+
+from .config import DOC_ROLES, SAMPLES
+from .extract.reports import (extract_alignment, extract_cost_workbook, extract_curve_report, extract_dpr_main,
+                              extract_pavement_report, extract_traffic_report)
+from .extract.schedules import extract_schedule_a, extract_schedule_b, extract_schedule_d, extract_tcs_schedule
+from .ingest.pdfdoc import load_pdf
+from .rules.engine import RULES, run_rules
+
+NAME_RULES = [
+    (r"schedule[\s_-]*a\b", "schedule_a"), (r"schedule[\s_-]*b\b", "schedule_b"), (r"schedule[\s_-]*c\b", "schedule_c"),
+    (r"schedule[\s_-]*d\b", "schedule_d"), (r"tcs\s*schedule", "tcs_schedule"), (r"\btcs\b", "tcs_drawings"),
+    (r"main\s*report|draft\s*dpr", "dpr_main"), (r"pavement", "pavement_report"), (r"traffic", "traffic_report"),
+    (r"cost\s*estimate|boq|abstract", "cost_estimate"), (r"curve\s*report", "curve_report"),
+    (r"alignment.*\.(kmz|kml)$|\.(kmz|kml)$", "alignment_kml"), (r"patsc.*\.pptx$|\.pptx$", "patsc_ppt"),
+]
+CONTENT_RULES = [
+    (r"SCHEDULE\s*-\s*A\b.*SITE OF THE PROJECT", "schedule_a"), (r"SCHEDULE\s*[–-]\s*B\b", "schedule_b"),
+    (r"Schedule-C\s*\(Project Facilities\)", "schedule_c"), (r"SCHEDULE\s*[–-]\s*D", "schedule_d"),
+    (r"DETAILED PROJECT REPORT", "dpr_main"), (r"Pavement Design", "pavement_report"), (r"Traffic Survey", "traffic_report"),
+]
+
+
+def classify(path: Path) -> str:
+    name = path.name.lower()
+    for pat, role in NAME_RULES:
+        if re.search(pat, name):
+            return role
+    if path.suffix.lower() == ".pdf":
+        try:
+            d = pymupdf.open(path)
+            txt = "".join(d[i].get_text() for i in range(min(3, d.page_count)))
+            for pat, role in CONTENT_RULES:
+                if re.search(pat, txt, re.I | re.S):
+                    return role
+        except Exception:
+            pass
+    return "unknown"
+
+
+def discover(folder: Path) -> list[dict]:
+    out = []
+    for p in sorted(folder.rglob("*")):
+        if p.is_file() and p.suffix.lower() in (".pdf", ".xlsx", ".kmz", ".kml", ".pptx"):
+            if "kml" in p.parts and p.suffix.lower() == ".kml":
+                continue
+            role = classify(p)
+            pages = None
+            if p.suffix.lower() == ".pdf":
+                try:
+                    pages = pymupdf.open(p).page_count
+                except Exception:
+                    pass
+            out.append({"path": str(p), "file": p.name, "role": role, "role_label": DOC_ROLES.get(role, role),
+                        "size": p.stat().st_size, "pages": pages, "ext": p.suffix.lower().lstrip(".")})
+    return out
+
+
+def build_gazetteer(sch_a: dict, docs: dict) -> set[str]:
+    g = {"narmada", "bharuch", "gujarat", "maharashtra", "sagbara", "dediapada", "dediyapada", "netrang", "karjan", "dhamani",
+         "shoolpaneshwar", "orsang"}
+    for p, txt in enumerate([]):
+        pass
+    if sch_a:
+        for x in sch_a.get("land_use", []):
+            pass
+    # villages from built-up table and any capitalised words in Schedule A text
+    a = docs.get("schedule_a")
+    if a is not None:
+        for t in a.tokens:
+            for w in re.findall(r"\b[A-Z][a-z]{3,}\b", t.text):
+                g.add(w.lower())
+    return g
+
+
+def run_review(folder: Path | None = None, progress=None, files: list[dict] | None = None) -> dict:
+    t0 = time.time()
+    folder = folder or SAMPLES
+    files = files or discover(folder)
+    emit = progress or (lambda *a, **k: None)
+    emit("discover", 1.0, f"{len(files)} documents found")
+
+    data: dict = {}
+    docs: dict = {}
+    inventory = []
+    timings = {}
+    for i, f in enumerate(files):
+        role, path = f["role"], Path(f["path"])
+        t1 = time.time()
+        emit("extract", i / max(1, len(files)), f"Reading {f['file']}")
+        try:
+            if role in ("schedule_a", "schedule_b", "schedule_d", "tcs_schedule", "dpr_main", "pavement_report", "traffic_report"):
+                doc = load_pdf(str(path), role)
+                docs[role] = doc
+                fn = {"schedule_a": extract_schedule_a, "schedule_b": extract_schedule_b, "schedule_d": extract_schedule_d,
+                      "tcs_schedule": extract_tcs_schedule, "dpr_main": extract_dpr_main, "pavement_report": extract_pavement_report,
+                      "traffic_report": extract_traffic_report}[role]
+                data[role] = fn(doc)
+            elif role == "cost_estimate":
+                data[role] = extract_cost_workbook(path)
+            elif role == "curve_report":
+                data[role] = extract_curve_report(path)
+            elif role == "alignment_kml":
+                data[role] = extract_alignment(path)
+        except Exception as e:  # keep going, report per-file error
+            f["error"] = f"{type(e).__name__}: {e}"
+        timings[f["file"]] = round(time.time() - t1, 2)
+        ents = _count_entities(data.get(role))
+        inventory.append({**f, "entities": ents, "seconds": timings[f["file"]]})
+    emit("extract", 1.0, "Extraction complete")
+
+    data["gazetteer"] = build_gazetteer(data.get("schedule_a"), docs)
+    emit("validate", 0.0, f"Running {len(RULES)} rule families")
+    res = run_rules(data, progress=lambda k, n, r: emit("validate", k / n, f"{r.id} · {r.title}"))
+    emit("observe", 1.0, f"{len(res['observations'])} observations generated")
+
+    total_pages = sum(f.get("pages") or 0 for f in files)
+    return {
+        "package": {"name": "NH-753B GJ/MH Border – Sagbara – Dediapada – Netrang (4-laning, HAM)", "folder": str(folder),
+                    "documents": inventory, "pages": total_pages},
+        "extracted": _public(data),
+        "observations": res["observations"], "rules": res["rules"], "summary": {
+            **res["summary"], "documents": len(files), "pages": total_pages, "seconds": round(time.time() - t0, 2),
+            "entities": sum(sum(x["entities"].values()) for x in inventory)},
+    }
+
+
+def _count_entities(d) -> dict:
+    if not isinstance(d, dict):
+        return {}
+    out = {}
+    for k, v in d.items():
+        if isinstance(v, list):
+            out[k] = len(v)
+        elif isinstance(v, dict) and k not in ("ev",):
+            out[k] = len(v) if all(isinstance(x, dict) for x in v.values()) else 1
+    return out
+
+
+def _public(data: dict) -> dict:
+    """JSON-safe copy without sets."""
+    return {k: v for k, v in data.items() if k != "gazetteer"}

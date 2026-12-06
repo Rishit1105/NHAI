@@ -1,0 +1,1048 @@
+[
+ {
+  "id": "nhai",
+  "title": "NHAI",
+  "text": "The National Highways Authority of India, under the Ministry of Road Transport and Highways (MoRTH), develops, maintains and manages National Highways entrusted to it under the NHAI Act, 1988. Projects are run through Project Implementation Units (PIUs) headed by a Project Director.",
+  "tags": [
+   "authority",
+   "pradhikaran",
+   "राष्ट्रीय",
+   "राजमार्ग",
+   "प्राधिकरण"
+  ],
+  "source": "NHAI"
+ },
+ {
+  "id": "modes",
+  "title": "Project delivery modes: EPC, HAM, BOT",
+  "text": "EPC: the Authority pays the contractor to design and build; the Authority bears traffic risk. HAM (Hybrid Annuity Model): the Authority pays 40% of the bid project cost during construction and the balance as annuities over 15 years with interest; the concessionaire maintains the road. BOT (Toll): the concessionaire finances, builds, collects toll and maintains for the concession period. TOT: toll-operate-transfer of an existing toll road for an upfront payment.",
+  "tags": [
+   "epc",
+   "ham",
+   "bot",
+   "toll",
+   "annuity",
+   "model",
+   "contract",
+   "theka"
+  ],
+  "source": "Project delivery modes: EPC, HAM, BOT"
+ },
+ {
+  "id": "bharatmala",
+  "title": "Bharatmala Pariyojana",
+  "text": "An umbrella programme of MoRTH for corridor-based highway development: economic corridors, inter-corridor and feeder routes, national corridor efficiency improvement, border and international connectivity, coastal and port connectivity, and greenfield expressways.",
+  "tags": [
+   "bharatmala",
+   "yojana",
+   "pariyojana",
+   "programme",
+   "expressway"
+  ],
+  "source": "Bharatmala Pariyojana"
+ },
+ {
+  "id": "gatishakti",
+  "title": "PM Gati Shakti",
+  "text": "A national master plan GIS platform that integrates infrastructure planning across ministries so highway alignments are checked against rail, utilities, forests and other layers early in the DPR stage.",
+  "tags": [
+   "gati",
+   "shakti",
+   "gis",
+   "planning"
+  ],
+  "source": "PM Gati Shakti"
+ },
+ {
+  "id": "roles",
+  "title": "Authority Engineer / Independent Engineer",
+  "text": "In EPC contracts an Authority's Engineer, and in HAM/BOT concessions an Independent Engineer, supervises design and construction quality, certifies progress and payments, issues Non-Conformance Reports (NCRs) and recommends completion certificates.",
+  "tags": [
+   "ae",
+   "ie",
+   "engineer",
+   "supervision",
+   "consultant"
+  ],
+  "source": "Authority Engineer / Independent Engineer"
+ },
+ {
+  "id": "ncr",
+  "title": "Non-Conformance Report (NCR)",
+  "text": "An NCR is issued by the Authority's/Independent Engineer when work or material does not meet the specification (for example field density below the required % of MDD, gradation outside limits or thin layers). The contractor must rectify, re-test and get the NCR closed; repeated NCRs affect payments.",
+  "tags": [
+   "ncr",
+   "quality",
+   "failure",
+   "test",
+   "fail",
+   "galat",
+   "kharab",
+   "गुणवत्ता"
+  ],
+  "source": "Non-Conformance Report (NCR)"
+ },
+ {
+  "id": "schedules",
+  "title": "EPC agreement schedules",
+  "text": "Schedule A: site and right of way. Schedule B: development of the project highway (cross-sections, pavement, structures). Schedule C: project facilities. Schedule D: specifications and standards. Schedule H: contract price weightages for payment. Schedule J: project completion schedule (milestones).",
+  "tags": [
+   "schedule",
+   "b",
+   "c",
+   "d",
+   "h",
+   "j",
+   "agreement",
+   "contract"
+  ],
+  "source": "EPC agreement schedules"
+ },
+ {
+  "id": "cos",
+  "title": "Change of Scope",
+  "text": "Under the EPC/HAM agreement (Article 13 in the model agreement) the Authority can order a Change of Scope (additional structures, design changes). The contractor submits cost and time impact; delays in decisions are a common cause of time overrun.",
+  "tags": [
+   "change",
+   "of",
+   "scope",
+   "variation",
+   "extra",
+   "work"
+  ],
+  "source": "Change of Scope"
+ },
+ {
+  "id": "eot",
+  "title": "Extension of time and damages",
+  "text": "Delays caused by the Authority (land, utilities, approvals, Change of Scope) can entitle the contractor to an extension of time; delays attributable to the contractor attract damages for each day of delay beyond the milestone dates in Schedule J.",
+  "tags": [
+   "delay",
+   "extension",
+   "eot",
+   "damages",
+   "penalty",
+   "der"
+  ],
+  "source": "Extension of time and damages"
+ },
+ {
+  "id": "la",
+  "title": "Land acquisition under the NH Act, 1956",
+  "text": "Land for National Highways is acquired under Sections 3A (intention notification), 3C (objections), 3D (declaration, land vests in Government), 3G (compensation determined by the Competent Authority for Land Acquisition, CALA). Work can start only on land in possession; pending plots are a frequent cause of stoppage.",
+  "tags": [
+   "land",
+   "acquisition",
+   "zameen",
+   "bhumi",
+   "3a",
+   "3d",
+   "3g",
+   "cala",
+   "row",
+   "right",
+   "of",
+   "way",
+   "भूमि",
+   "अधिग्रहण"
+  ],
+  "source": "Land acquisition under the NH Act, 1956"
+ },
+ {
+  "id": "utility",
+  "title": "Utility shifting",
+  "text": "Electric lines, water and gas pipes and telecom cables in the right of way must be shifted by the owning agency, funded through the project. Delayed utility shifting (for example DISCOM HT lines or PHED water mains) halts earthwork and foundations.",
+  "tags": [
+   "utility",
+   "shifting",
+   "bijli",
+   "line",
+   "pipeline",
+   "discom",
+   "phed"
+  ],
+  "source": "Utility shifting"
+ },
+ {
+  "id": "forest",
+  "title": "Forest and wildlife clearance",
+  "text": "Diversion of forest land needs Stage I and Stage II approval under the Forest (Conservation) Act; projects near wildlife sanctuaries need National Board for Wildlife clearance. Tree felling needs permission and compensatory plantation.",
+  "tags": [
+   "forest",
+   "clearance",
+   "van",
+   "jungle",
+   "wildlife"
+  ],
+  "source": "Forest and wildlife clearance"
+ },
+ {
+  "id": "rob",
+  "title": "Road over bridge approvals",
+  "text": "ROBs and RUBs over railway lines need General Arrangement Drawing approval from the Railways and are built in coordination with them; approvals and block periods often drive the schedule.",
+  "tags": [
+   "rob",
+   "rub",
+   "railway",
+   "crossing",
+   "phatak"
+  ],
+  "source": "Road over bridge approvals"
+ },
+ {
+  "id": "layers",
+  "title": "Flexible pavement layers",
+  "text": "From bottom: subgrade (top 500 mm of compacted selected soil), granular sub-base (GSB, drainage and load spreading), base (wet mix macadam, WMM, or cement-treated base), binder course (dense bituminous macadam, DBM) and wearing course (bituminous concrete, BC). Each layer is laid and tested only after the layer below is approved.",
+  "tags": [
+   "pavement",
+   "layers",
+   "parat",
+   "crust",
+   "sadak",
+   "ki",
+   "parat",
+   "परत"
+  ],
+  "source": "Flexible pavement layers"
+ },
+ {
+  "id": "clearing",
+  "title": "Clearing and grubbing",
+  "text": "Removal of vegetation, trees, roots and topsoil from the construction area before earthwork (MoRTH Section 201). Topsoil is stockpiled for reuse on slopes.",
+  "tags": [
+   "clearing",
+   "grubbing",
+   "safai"
+  ],
+  "source": "Clearing and grubbing"
+ },
+ {
+  "id": "embankment",
+  "title": "Embankment",
+  "text": "Compacted earth fill that raises the road above ground and flood level, laid in layers not thicker than 250 mm compacted to at least 95% of maximum dry density (MoRTH Section 305). High embankments over 6 m need slope stability design (IRC:75).",
+  "tags": [
+   "embankment",
+   "fill",
+   "mitti",
+   "bharai"
+  ],
+  "source": "Embankment"
+ },
+ {
+  "id": "subgrade",
+  "title": "Subgrade",
+  "text": "The top 500 mm of the embankment, made of selected soil with the design CBR, compacted to at least 97% of maximum dry density. Its strength (CBR, resilient modulus) governs the pavement thickness.",
+  "tags": [
+   "subgrade",
+   "cbr",
+   "mitti"
+  ],
+  "source": "Subgrade"
+ },
+ {
+  "id": "gsb",
+  "title": "Granular sub-base (GSB)",
+  "text": "A layer of graded crushed aggregate or natural gravel (MoRTH Section 401) that spreads load and drains water. Close-graded (Grades II/IV) give strength; open-graded drainage layers (Grades I/III) are used where water must be removed.",
+  "tags": [
+   "gsb",
+   "gitti",
+   "sub",
+   "base"
+  ],
+  "source": "Granular sub-base (GSB)"
+ },
+ {
+  "id": "wmm",
+  "title": "Wet mix macadam (WMM)",
+  "text": "Graded crushed aggregate mixed with water at optimum moisture in a plant and laid by paver (MoRTH Section 406), usually 250 mm in two layers. NHAI now requires automation and intelligent machine-aided construction (AI-MC) for paving to control levels.",
+  "tags": [
+   "wmm",
+   "wet",
+   "mix",
+   "base"
+  ],
+  "source": "Wet mix macadam (WMM)"
+ },
+ {
+  "id": "dbm",
+  "title": "Dense bituminous macadam (DBM)",
+  "text": "Hot-mix bituminous binder course (MoRTH Section 507), thickness from pavement design (typically 50 to 150 mm), usually with VG-30 or VG-40 bitumen.",
+  "tags": [
+   "dbm",
+   "bituminous",
+   "binder",
+   "course",
+   "damar"
+  ],
+  "source": "Dense bituminous macadam (DBM)"
+ },
+ {
+  "id": "bc",
+  "title": "Bituminous concrete (BC)",
+  "text": "The wearing course (MoRTH Section 509), 30 to 50 mm, providing skid resistance and waterproofing. Grading I (19 mm) for 50 mm, Grading II (13.2 mm) for 30 to 40 mm. Schedule B of NH contracts often fixes a minimum BC thickness.",
+  "tags": [
+   "bc",
+   "bituminous",
+   "concrete",
+   "wearing",
+   "course",
+   "upar",
+   "ki",
+   "parat",
+   "damar"
+  ],
+  "source": "Bituminous concrete (BC)"
+ },
+ {
+  "id": "rigid",
+  "title": "Rigid (concrete) pavement",
+  "text": "Pavement quality concrete (PQC, M40) slabs 250 to 340 mm thick on dry lean concrete (DLC), designed per IRC:58, with dowel bars at transverse joints and tie bars at longitudinal joints. Higher first cost, lower maintenance, better on weak or wet subgrades and very heavy traffic.",
+  "tags": [
+   "rigid",
+   "concrete",
+   "pqc",
+   "dlc",
+   "cement",
+   "sadak"
+  ],
+  "source": "Rigid (concrete) pavement"
+ },
+ {
+  "id": "vg",
+  "title": "Bitumen viscosity grades (IS 73)",
+  "text": "VG-10 for cold regions and spraying; VG-20 for cold/moderate climates; VG-30 for most of India (maximum air temperature 30 to 38 °C); VG-40 for hot climates above 38 °C and heavily loaded or slow-moving traffic, intersections and climbing lanes.",
+  "tags": [
+   "bitumen",
+   "vg10",
+   "vg30",
+   "vg40",
+   "grade",
+   "damar",
+   "tar"
+  ],
+  "source": "Bitumen viscosity grades (IS 73)"
+ },
+ {
+  "id": "pmb",
+  "title": "Modified binders: PMB and CRMB",
+  "text": "Polymer modified bitumen (PMB, IRC:SP:53) and crumb rubber modified bitumen (CRMB) resist rutting, fatigue and stripping better; used for very heavy traffic, high temperatures and high-rainfall areas. They cost more and need higher mixing temperatures.",
+  "tags": [
+   "pmb",
+   "crmb",
+   "modified",
+   "bitumen",
+   "polymer",
+   "rubber"
+  ],
+  "source": "Modified binders: PMB and CRMB"
+ },
+ {
+  "id": "cbr",
+  "title": "California Bearing Ratio (CBR)",
+  "text": "A penetration test giving soil strength relative to crushed stone. Design subgrade CBR is usually 5 to 10% for NH; below 3% the soil needs a capping layer, 3 to 5% needs stabilisation. Resilient modulus (IRC:37-2018): Mr = 10×CBR for CBR ≤ 5, Mr = 17.6×CBR^0.64 above.",
+  "tags": [
+   "cbr",
+   "soil",
+   "strength",
+   "mitti",
+   "ki",
+   "takat"
+  ],
+  "source": "California Bearing Ratio (CBR)"
+ },
+ {
+  "id": "compaction",
+  "title": "Compaction control (MDD/OMC, field density)",
+  "text": "Laboratory Proctor test gives maximum dry density (MDD) and optimum moisture content (OMC). Field dry density is checked by sand replacement or nuclear gauge: embankment ≥ 95% MDD, subgrade ≥ 97% MDD (MoRTH Section 305). Failing tests lead to re-compaction and an NCR.",
+  "tags": [
+   "compaction",
+   "mdd",
+   "omc",
+   "density",
+   "dabana",
+   "roller"
+  ],
+  "source": "Compaction control (MDD/OMC, field density)"
+ },
+ {
+  "id": "marshall",
+  "title": "Marshall mix design",
+  "text": "Laboratory design of bituminous mixes that sets binder content, air voids (3 to 5%), stability and flow; the job mix formula must be followed on site within tolerances, checked by extraction tests and cores.",
+  "tags": [
+   "marshall",
+   "mix",
+   "design",
+   "binder",
+   "content"
+  ],
+  "source": "Marshall mix design"
+ },
+ {
+  "id": "bbd",
+  "title": "Deflection testing (Benkelman beam, FWD)",
+  "text": "Pavement structural strength is measured by deflection under a standard load: Benkelman beam (IRC:81) or falling weight deflectometer (IRC:115). Characteristic deflection above the allowable value for the traffic means a structural overlay is needed.",
+  "tags": [
+   "deflection",
+   "benkelman",
+   "fwd",
+   "overlay",
+   "strength"
+  ],
+  "source": "Deflection testing (Benkelman beam, FWD)"
+ },
+ {
+  "id": "iri",
+  "title": "Roughness (IRI)",
+  "text": "International Roughness Index in m/km measures ride quality. New bituminous NH surfaces are around 2 m/km; above about 3.5 m/km renewal is usually needed; above 6 m/km indicates severe distress. NHAI uses network survey vehicles to measure IRI and distress.",
+  "tags": [
+   "iri",
+   "roughness",
+   "ride",
+   "jhatke",
+   "khadde"
+  ],
+  "source": "Roughness (IRI)"
+ },
+ {
+  "id": "irc37",
+  "title": "IRC:37-2018 flexible pavement design",
+  "text": "Mechanistic-empirical design: traffic in million standard axles (msa) from CVPD, growth rate, design life (15 to 20 years, 20 for NH), lane distribution and vehicle damage factor. Layers are checked for fatigue cracking (tensile strain under the bituminous layer) and rutting (vertical strain on the subgrade) at 90% reliability for traffic above 20 msa, using IITPAVE.",
+  "tags": [
+   "irc",
+   "37",
+   "pavement",
+   "design",
+   "msa",
+   "traffic"
+  ],
+  "source": "IRC:37-2018 flexible pavement design"
+ },
+ {
+  "id": "irc58",
+  "title": "IRC:58-2015 rigid pavement design",
+  "text": "Design of plain jointed concrete pavements for flexural fatigue under combined load and temperature stresses, with checks for bottom-up and top-down cracking; specifies dowel and tie bars and joint spacing.",
+  "tags": [
+   "irc",
+   "58",
+   "concrete",
+   "pavement",
+   "design"
+  ],
+  "source": "IRC:58-2015 rigid pavement design"
+ },
+ {
+  "id": "irc81",
+  "title": "IRC:81 / IRC:115 overlay design",
+  "text": "Overlay thickness for strengthening an existing flexible pavement from the characteristic deflection (Benkelman beam, IRC:81) or FWD back-calculated moduli (IRC:115) and the design traffic.",
+  "tags": [
+   "overlay",
+   "strengthening",
+   "irc81",
+   "irc115"
+  ],
+  "source": "IRC:81 / IRC:115 overlay design"
+ },
+ {
+  "id": "irc82",
+  "title": "IRC:82-2015 maintenance of bituminous surfaces",
+  "text": "Describes distress types (cracking, ravelling, potholes, rutting, edge breaking), their causes and treatments: crack sealing, patching, slurry seal or microsurfacing, renewal coats and overlays.",
+  "tags": [
+   "maintenance",
+   "irc82",
+   "repair",
+   "marammat"
+  ],
+  "source": "IRC:82-2015 maintenance of bituminous surfaces"
+ },
+ {
+  "id": "micro",
+  "title": "Microsurfacing (IRC:SP:81)",
+  "text": "A thin cold-mix polymer-modified emulsion surfacing (Type II/III) applied to seal cracks, restore skid resistance and correct minor ruts on a structurally sound pavement; quick to open to traffic.",
+  "tags": [
+   "microsurfacing",
+   "slurry",
+   "seal",
+   "preventive"
+  ],
+  "source": "Microsurfacing (IRC:SP:81)"
+ },
+ {
+  "id": "rap",
+  "title": "Recycling with RAP (IRC:120)",
+  "text": "Reclaimed asphalt pavement from milling can be reused in hot or cold recycled mixes (typically 20 to 30% in hot mix), saving binder and aggregates and lowering cost and emissions.",
+  "tags": [
+   "rap",
+   "recycling",
+   "milling",
+   "reuse"
+  ],
+  "source": "Recycling with RAP (IRC:120)"
+ },
+ {
+  "id": "stab",
+  "title": "Soil stabilisation (IRC:SP:89)",
+  "text": "Lime suits clayey soils, cement suits sandy/silty soils; stabilised layers raise effective CBR and can replace part of the granular layers. Cement-treated sub-base and base (CTSB/CTB) are allowed in IRC:37-2018 for heavy traffic or where aggregates are scarce.",
+  "tags": [
+   "stabilisation",
+   "lime",
+   "cement",
+   "ctb",
+   "ctsb"
+  ],
+  "source": "Soil stabilisation (IRC:SP:89)"
+ },
+ {
+  "id": "flyash",
+  "title": "Fly ash in embankments (IRC:SP:58)",
+  "text": "Fly ash from thermal power plants can form embankment cores with soil cover; MoEFCC notifications make fly ash use mandatory for road embankments within 300 km of a thermal power plant, subject to availability.",
+  "tags": [
+   "fly",
+   "ash",
+   "rakh",
+   "embankment"
+  ],
+  "source": "Fly ash in embankments (IRC:SP:58)"
+ },
+ {
+  "id": "drain",
+  "title": "Highway drainage (IRC:SP:42, IRC:SP:50)",
+  "text": "Surface drains, chutes on embankment slopes, sub-surface drains and cross-drainage culverts keep water out of the pavement. Poor drainage is the most common cause of premature pavement failure.",
+  "tags": [
+   "drainage",
+   "naali",
+   "pani",
+   "drain"
+  ],
+  "source": "Highway drainage (IRC:SP:42, IRC:SP:50)"
+ },
+ {
+  "id": "sp84",
+  "title": "IRC:SP:84 / IRC:SP:87 / IRC:SP:73",
+  "text": "Manuals of specifications and standards for four-laning (SP:84), six-laning (SP:87) and two-laning with paved shoulders (SP:73) of highways through PPP/EPC: geometry, cross-sections, pavement, structures, safety and facilities.",
+  "tags": [
+   "sp84",
+   "sp87",
+   "sp73",
+   "four",
+   "lane",
+   "six",
+   "lane",
+   "manual"
+  ],
+  "source": "IRC:SP:84 / IRC:SP:87 / IRC:SP:73"
+ },
+ {
+  "id": "safety",
+  "title": "Road safety furniture",
+  "text": "IRC:67 signs, IRC:35 road markings, IRC:119 W-beam and concrete crash barriers on embankments over 3 m and at structure approaches, IRC:SP:55 traffic management in work zones (cones, barricades, flagmen), and road safety audits at DPR, construction and pre-opening stages.",
+  "tags": [
+   "safety",
+   "signs",
+   "markings",
+   "crash",
+   "barrier",
+   "suraksha"
+  ],
+  "source": "Road safety furniture"
+ },
+ {
+  "id": "structures",
+  "title": "Structures on a highway",
+  "text": "Pipe and box culverts carry water under the road; minor bridges (up to 60 m) and major bridges (over 60 m) cross rivers; vehicular underpasses (VUP), light vehicular underpasses (LVUP) and pedestrian underpasses (PUP) carry cross roads under the highway; flyovers and ROBs carry the highway over junctions and railways.",
+  "tags": [
+   "structures",
+   "bridge",
+   "pul",
+   "culvert",
+   "underpass",
+   "flyover",
+   "पुल"
+  ],
+  "source": "Structures on a highway"
+ },
+ {
+  "id": "bridgestages",
+  "title": "Bridge construction stages",
+  "text": "Foundation (open, pile or well foundations, with pile integrity and load tests), substructure (piers, abutments, pier caps), superstructure (girders and deck slab, precast or cast-in-situ) and finishing (wearing coat, expansion joints, crash barriers, approach slabs).",
+  "tags": [
+   "bridge",
+   "stages",
+   "foundation",
+   "pile",
+   "pier",
+   "girder",
+   "deck"
+  ],
+  "source": "Bridge construction stages"
+ },
+ {
+  "id": "aimc",
+  "title": "AI-MC and the data feed",
+  "text": "Automation and Intelligent Machine-aided Construction: GNSS/total-station controlled graders and pavers that lay layers to design levels and log the data. Contracts require the concessionaire to share construction data with the Authority's server; PRAMAAN's twin mimics this feed.",
+  "tags": [
+   "aimc",
+   "automation",
+   "machine",
+   "control",
+   "data",
+   "feed"
+  ],
+  "source": "AI-MC and the data feed"
+ },
+ {
+  "id": "monsoon",
+  "title": "Monsoon and weather restrictions",
+  "text": "Earthwork and bituminous work stop in rain. Bituminous mixes must not be laid on wet surfaces or when air temperature is below 10 °C (MoRTH Section 500). Monsoon wash-outs of new embankment slopes need re-shaping and turfing.",
+  "tags": [
+   "rain",
+   "baarish",
+   "monsoon",
+   "weather",
+   "barsat"
+  ],
+  "source": "Monsoon and weather restrictions"
+ },
+ {
+  "id": "green",
+  "title": "Green Highways Policy 2015",
+  "text": "NHAI/MoRTH policy for avenue plantation and landscaping along National Highways, with 1% of project cost earmarked for plantation and maintenance.",
+  "tags": [
+   "green",
+   "highway",
+   "plantation",
+   "ped",
+   "tree"
+  ],
+  "source": "Green Highways Policy 2015"
+ },
+ {
+  "id": "tolls",
+  "title": "Toll plazas and FASTag",
+  "text": "User fee on NH is collected under the National Highways Fee Rules, 2008; electronic collection through FASTag (RFID) is mandatory. Toll plaza design follows IRC:SP:84/87 provisions.",
+  "tags": [
+   "toll",
+   "fastag",
+   "plaza",
+   "fee"
+  ],
+  "source": "Toll plazas and FASTag"
+ },
+ {
+  "id": "pramaan",
+  "title": "What PRAMAAN does",
+  "text": "PRAMAAN checks a DPR against IRC/MoRTH standards and Schedule B (extraction, technical validation, schedules, completeness, cost) and shows each finding with its source page. It also runs a 3-D digital twin of 10 corridors with a simulated AI-MC progress feed, a part-by-part status view, and a decision-support Advisor.",
+  "tags": [
+   "pramaan",
+   "app",
+   "tool",
+   "kya",
+   "karta",
+   "hai",
+   "features"
+  ],
+  "source": "What PRAMAAN does"
+ },
+ {
+  "id": "howparts",
+  "title": "Parts and codes in PRAMAAN",
+  "text": "Every 500 m road package is coded RW-001, RW-002 … and every structure by type: VUP-, LVUP-, PUP-, MNB- (minor bridge), MJB- (major bridge), FLY-, BXC- (box culvert), PC- (pipe culvert). Click a tag on the twin or a row in Live site → Parts to open that part's own twin with status, time to complete, issues, layers and crews.",
+  "tags": [
+   "part",
+   "code",
+   "rw",
+   "kaise",
+   "khole",
+   "open",
+   "twin"
+  ],
+  "source": "Parts and codes in PRAMAAN"
+ },
+ {
+  "id": "howtravel",
+  "title": "Moving around the twin",
+  "text": "Drag the ground to travel along the highway, right-drag to turn, scroll to zoom, double-click to jump, W/S or arrow keys to step, or drag the corridor bar at the bottom. On a part page, Fly through loops the camera over that part.",
+  "tags": [
+   "travel",
+   "move",
+   "navigate",
+   "drag",
+   "chalana",
+   "ghoomna"
+  ],
+  "source": "Moving around the twin"
+ },
+ {
+  "id": "howadvisor",
+  "title": "The Advisor",
+  "text": "Advisor recommends pavement type, layer thicknesses and materials for new work, or the maintenance treatment for an existing road, from traffic, soil, climate and condition inputs, with reasons, IRC clauses, cost comparison and a roughness forecast. Open it from the top menu or from a part page.",
+  "tags": [
+   "advisor",
+   "recommendation",
+   "suggest",
+   "material",
+   "decision"
+  ],
+  "source": "The Advisor"
+ },
+ {
+  "id": "sim",
+  "title": "About the simulated feed",
+  "text": "Site progress, crews, issues and dates in the twin are a simulated AI-MC feed for demonstration; the DPR review findings come from the actual sample DPR. Planned versus actual, stoppages and NCRs are generated to exercise the workflow.",
+  "tags": [
+   "simulated",
+   "simulation",
+   "real",
+   "fake",
+   "data"
+  ],
+  "source": "About the simulated feed"
+ },
+ {
+  "id": "bcsoil",
+  "title": "Roads on black cotton (expansive) soil",
+  "text": "Black cotton soil swells when wet and shrinks when dry, so it cracks and loses strength (soaked CBR often 2 to 3%). Good practice per IRC:37 and MoRTH 305: remove or replace the top 500 mm with selected soil where economical; otherwise stabilise with 3 to 6% lime (or lime plus cement) to cut swelling; provide a 225 mm blanket or capping layer of non-expansive granular material; keep water out with lined side drains, sealed shoulders and an impermeable layer; raise the formation at least 1 m above HFL or ground water; and design the crust for the soaked CBR of the treated layer.",
+  "tags": [
+   "black cotton",
+   "expansive",
+   "clay",
+   "kali mitti",
+   "swelling",
+   "lime",
+   "stabilisation",
+   "kaise banate",
+   "काली मिट्टी"
+  ],
+  "source": "IRC:37-2018 · MoRTH 305 · IRC:SP:89"
+ },
+ {
+  "id": "wmmgsb",
+  "title": "WMM vs GSB: the difference",
+  "text": "GSB (granular sub-base, MoRTH 401) sits directly on the subgrade: coarser, more open graded aggregate whose jobs are to spread load onto the soil and to drain water out of the crust; typical thickness 150 to 300 mm, minimum CBR 30%. WMM (wet mix macadam, MoRTH 406) is the granular base above the GSB: crushed, closely graded aggregate premixed with water in a plant and laid by paver, giving a denser, stronger and stiffer layer (typically 250 mm) that supports the bituminous layers. In short, GSB drains and distributes; WMM carries the load under the asphalt.",
+  "tags": [
+   "wmm",
+   "gsb",
+   "difference",
+   "fark",
+   "antar",
+   "base",
+   "sub-base",
+   "granular",
+   "अंतर"
+  ],
+  "source": "MoRTH 401 · MoRTH 406"
+ },
+ {
+  "id": "flexrigid",
+  "title": "Flexible vs rigid pavement: when to choose which",
+  "text": "Flexible (bituminous) pavements cost less to build, can be strengthened in stages and are quick to repair, but need overlays every 8 to 12 years. Rigid (concrete, PQC on DLC) pavements cost more initially but last 30 years or more with little maintenance, resist heavy loads, oil spills and waterlogging, and are favoured for very heavy traffic, weak or waterlogged subgrades, toll plazas, bus bays and flood-prone stretches. The right choice comes from a life-cycle cost comparison, which the PRAMAAN Advisor does over 30 years at 8% discount.",
+  "tags": [
+   "flexible",
+   "rigid",
+   "concrete",
+   "bitumen",
+   "which pavement",
+   "choose",
+   "life cycle",
+   "lcc"
+  ],
+  "source": "IRC:37 · IRC:58 · IRC:SP:30"
+ },
+ {
+  "id": "potholes",
+  "title": "Pothole repair",
+  "text": "Proper pothole repair per IRC:116 / IRC:SP:83: cut the pothole to a rectangle with vertical sides down to sound material, clean out loose material and water, apply a tack coat (or prime on granular base), fill with hot mix (or approved cold mix in wet weather) in layers no thicker than 75 mm, compact each layer with a plate compactor or roller, and finish slightly above the surface for traffic compaction. Throw-and-go filling fails within weeks. Potholes appear where water enters through cracks, so seal cracks and fix drainage too.",
+  "tags": [
+   "pothole",
+   "gaddha",
+   "gaddhe",
+   "patch",
+   "repair",
+   "cold mix",
+   "गड्ढा",
+   "मरम्मत"
+  ],
+  "source": "IRC:116 · IRC:SP:83 · IRC:82"
+ },
+ {
+  "id": "distress",
+  "title": "Common pavement distresses and causes",
+  "text": "Rutting: channels in wheel paths from soft binder, poor mix design or weak lower layers. Fatigue (alligator) cracking: interconnected cracks from repeated loading on an under-designed or ageing crust. Longitudinal and transverse cracking: shrinkage, reflective cracks from cement-treated bases, or poor joints. Ravelling: loss of aggregate from ageing, poor compaction or stripping. Bleeding: excess binder rising to the surface in heat. Stripping: water separating binder from aggregate; prevented with anti-stripping agents. Depressions and settlement: weak subgrade or poorly compacted embankment.",
+  "tags": [
+   "rutting",
+   "cracking",
+   "ravelling",
+   "bleeding",
+   "stripping",
+   "distress",
+   "failure",
+   "crack",
+   "kharab",
+   "toota"
+  ],
+  "source": "IRC:82 · IRC:SP:81"
+ },
+ {
+  "id": "deflection",
+  "title": "Overlay design from deflection",
+  "text": "IRC:115 (FWD) and IRC:81 (Benkelman beam) measure how much the road surface deflects under a standard load. Higher characteristic deflection means a weaker pavement. Comparing it with the allowable deflection for the design traffic gives the overlay thickness needed; if the required overlay is very thick or the road is badly cracked, milling and reconstruction or recycling is cheaper. Surveys are done after the monsoon when the subgrade is weakest, or corrected for season and temperature.",
+  "tags": [
+   "deflection",
+   "fwd",
+   "benkelman",
+   "overlay",
+   "strengthening",
+   "irc:115",
+   "irc:81"
+  ],
+  "source": "IRC:115 · IRC:81"
+ },
+ {
+  "id": "recycling",
+  "title": "Pavement recycling: hot, cold and full depth",
+  "text": "Recycling reuses the existing road material. Hot in-plant recycling mixes milled RAP (up to about 25 to 30% in DBM) with fresh mix. Cold in-place recycling mills the top 100 to 150 mm and remixes it with bitumen emulsion or foamed bitumen. Full depth reclamation pulverises the bituminous layers with part of the base and stabilises them with cement or foamed bitumen to form a strong new base. Recycling saves aggregate and bitumen, cuts haulage and is covered in IRC:120.",
+  "tags": [
+   "recycling",
+   "rap",
+   "fdr",
+   "cold in place",
+   "foamed",
+   "emulsion",
+   "irc:120",
+   "milling"
+  ],
+  "source": "IRC:120"
+ },
+ {
+  "id": "whitetopping",
+  "title": "Whitetopping",
+  "text": "Whitetopping is a concrete overlay on an existing bituminous road: conventional (over 200 mm), thin (100 to 200 mm) or ultra-thin (50 to 100 mm) bonded to the milled asphalt, with closely spaced joints. It suits roads with chronic rutting at junctions, bus routes and urban stretches. Guidance: IRC:SP:76.",
+  "tags": [
+   "whitetopping",
+   "concrete overlay",
+   "irc:sp:76",
+   "utw"
+  ],
+  "source": "IRC:SP:76"
+ },
+ {
+  "id": "rewall",
+  "title": "Reinforced earth (RE) walls",
+  "text": "RE walls retain the approach embankments of flyovers, VUPs and ROBs: precast concrete facia panels tied to layers of geogrid or metallic strips laid in compacted select granular fill. Common problems are poor fill compaction, wrong fill gradation, drainage behind the wall and panel misalignment, which lead to bulging or settlement. Design and construction: IRC:SP:102 and MoRTH 3100.",
+  "tags": [
+   "re wall",
+   "reinforced earth",
+   "geogrid",
+   "retaining wall",
+   "approach",
+   "panel",
+   "irc:sp:102"
+  ],
+  "source": "IRC:SP:102 · MoRTH 3100"
+ },
+ {
+  "id": "geosyn",
+  "title": "Geosynthetics in highways",
+  "text": "Geotextiles separate and filter (for example between subgrade and GSB on soft soil); geogrids reinforce embankments, RE walls and granular layers; geocells confine fill on slopes; geocomposite drains replace granular filter media; prefabricated vertical drains speed up consolidation of soft clay. Use follows IRC:SP:59 and IRC:113.",
+  "tags": [
+   "geotextile",
+   "geogrid",
+   "geosynthetic",
+   "geocell",
+   "soft soil",
+   "irc:sp:59"
+  ],
+  "source": "IRC:SP:59 · IRC:113"
+ },
+ {
+  "id": "design_speed",
+  "title": "Design speed, sight distance and curves",
+  "text": "IRC:73 and the NH manuals set the design speed (100 km/h ruling, 80 km/h minimum on plain and rolling terrain for national highways; 120 km/h for expressways per IRC:SP:99). The design speed fixes the minimum curve radius (absolute minimum 250 m at 80 km/h on plain terrain with 7% superelevation; 360 m ruling at 100 km/h), the stopping sight distance and the vertical curve lengths. Radii below the absolute minimum are a critical DPR finding.",
+  "tags": [
+   "design speed",
+   "radius",
+   "curve",
+   "sight distance",
+   "superelevation",
+   "geometry",
+   "irc:73",
+   "irc:sp:99"
+  ],
+  "source": "IRC:73 · IRC:SP:84 · IRC:SP:99"
+ },
+ {
+  "id": "camber",
+  "title": "Camber and cross slope",
+  "text": "Camber drains water off the carriageway: 2.5% for bituminous and 2.0% for concrete surfaces in normal rainfall (up to 3% in heavy rainfall), with shoulders 0.5% steeper than the carriageway. On curves, superelevation up to 7% (5% in snow-bound areas) replaces normal camber. Too flat a camber leaves water standing and causes ravelling and potholes.",
+  "tags": [
+   "camber",
+   "cross slope",
+   "crossfall",
+   "drainage",
+   "superelevation"
+  ],
+  "source": "IRC:SP:84 · IRC:73"
+ },
+ {
+  "id": "rsa",
+  "title": "Road safety audit",
+  "text": "A road safety audit (IRC:SP:88) is an independent check of a highway's design and construction for crash risks, done at feasibility, detailed design, construction and pre-opening stages, and on existing roads. It covers sight lines, junctions, median openings, signs, markings, crash barriers, pedestrian facilities, lighting and work-zone traffic management (IRC:SP:55). Every DPR must include the stage audit and the designer's response.",
+  "tags": [
+   "safety audit",
+   "rsa",
+   "black spot",
+   "accident",
+   "crash",
+   "irc:sp:88",
+   "work zone"
+  ],
+  "source": "IRC:SP:88 · IRC:SP:55"
+ },
+ {
+  "id": "barriers",
+  "title": "Crash barriers",
+  "text": "Crash barriers stop errant vehicles hitting hazards or crossing the median: W-beam or thrie-beam metal barriers, concrete New Jersey or F-shape barriers on medians and bridges, and wire-rope barriers. They are needed on high embankments (above 3 m), sharp curves, bridge approaches and narrow medians. Containment levels and end treatments follow IRC:119; a wrongly ended barrier is itself a hazard.",
+  "tags": [
+   "crash barrier",
+   "w-beam",
+   "thrie beam",
+   "median",
+   "guard rail",
+   "irc:119"
+  ],
+  "source": "IRC:119"
+ },
+ {
+  "id": "culverts",
+  "title": "Culverts and cross drainage",
+  "text": "Culverts carry streams and drains under the road: pipe culverts (NP4 RCC, at least 1.0 m diameter on NHs) for small flows, box culverts for larger flows or cattle and cart crossings. Their size comes from the catchment hydrology (IRC:SP:13) with free board below the road. Blocked or undersized culverts cause overtopping, embankment breaches and waterlogging of the pavement.",
+  "tags": [
+   "culvert",
+   "box culvert",
+   "pipe culvert",
+   "cross drainage",
+   "hydrology",
+   "irc:sp:13"
+  ],
+  "source": "IRC:SP:13 · IRC:SP:20"
+ },
+ {
+  "id": "bearings",
+  "title": "Bridge bearings and expansion joints",
+  "text": "Bearings transfer the superstructure load to the piers and abutments while allowing movement and rotation: elastomeric (IRC:83 Part II) for short spans, pot-PTFE or spherical bearings for longer spans. Expansion joints (strip seal, modular) let the deck expand and contract and must be watertight. Damaged bearings and leaking joints are common causes of bridge deterioration and are checked in every bridge inspection.",
+  "tags": [
+   "bearing",
+   "expansion joint",
+   "elastomeric",
+   "pot ptfe",
+   "bridge",
+   "deck",
+   "irc:83"
+  ],
+  "source": "IRC:83 · IRC:SP:69"
+ },
+ {
+  "id": "ham",
+  "title": "Hybrid Annuity Model (HAM) payments",
+  "text": "Under HAM, NHAI pays 40% of the bid project cost to the concessionaire during construction in five milestone-linked instalments; the remaining 60% is paid as biannual annuities over 15 years of operation with interest, plus O&M payments. Toll is collected by NHAI. The model shares risk: the concessionaire takes construction and maintenance risk, NHAI takes traffic risk.",
+  "tags": [
+   "ham",
+   "hybrid annuity",
+   "annuity",
+   "payment",
+   "milestone",
+   "concessionaire"
+  ],
+  "source": "Model Concession Agreement (HAM)"
+ },
+ {
+  "id": "dprstages",
+  "title": "DPR stages and contents",
+  "text": "A detailed project report moves through inception, feasibility (alignment options, traffic, preliminary design, cost and economic analysis), and the final DPR (detailed survey, geotechnical investigation, pavement and structure design, drawings, BOQ, cost estimate, land plan schedules, environmental and social assessment, and the safety audit). NHAI checks it against the TOR, IRC codes and the MoRTH Manual of Specifications; errors found late cause change-of-scope claims and delays, which is what PRAMAAN's review targets.",
+  "tags": [
+   "dpr",
+   "detailed project report",
+   "feasibility",
+   "inception",
+   "tor",
+   "stages",
+   "contents"
+  ],
+  "source": "MoRTH DPR guidelines · NHAI TOR"
+ },
+ {
+  "id": "gad",
+  "title": "General Arrangement Drawing (GAD) approval",
+  "text": "The GAD shows a structure's overall layout: spans, levels, clearances, foundation type and approaches. It must be approved by the Authority (and the Railways for ROBs) before detailed design and construction; a pending GAD revision is a common reason structure work is held. Vertical clearance for VUPs is 5.5 m, LVUPs 4.0 m and PUPs 3.0 m.",
+  "tags": [
+   "gad",
+   "general arrangement",
+   "drawing",
+   "approval",
+   "clearance",
+   "vup",
+   "lvup",
+   "pup"
+  ],
+  "source": "IRC:SP:84 · IRC:SP:90"
+ },
+ {
+  "id": "weatherwork",
+  "title": "When bituminous work is not allowed",
+  "text": "MoRTH 501 forbids laying bituminous layers when it is raining, when the base is wet, or when the air or surface temperature is below 10 degrees C (15 degrees C for thin layers and PMB). Mix must reach site within its temperature window and be compacted before it cools. These rules are why stretches show 'work stopped' for weather in the monsoon and winter.",
+  "tags": [
+   "rain",
+   "weather",
+   "temperature",
+   "cold",
+   "bituminous laying",
+   "barish",
+   "monsoon",
+   "mosam"
+  ],
+  "source": "MoRTH 501"
+ },
+ {
+  "id": "density",
+  "title": "Field density and compaction tests",
+  "text": "Each embankment and subgrade layer is compacted to a minimum share of the laboratory maximum dry density: 95% for embankment and 97% for subgrade (Proctor, IS 2720 Part 8). Field density is tested by sand replacement or nuclear gauge at set frequencies; bituminous layers need 98% of Marshall density (or 92% of theoretical maximum). Layers that fail are reworked and an NCR may be raised.",
+  "tags": [
+   "density",
+   "mdd",
+   "proctor",
+   "sand replacement",
+   "compaction test",
+   "field density"
+  ],
+  "source": "MoRTH 305 · MoRTH 900"
+ },
+ {
+  "id": "cost_overrun",
+  "title": "Why highway projects get delayed or overrun",
+  "text": "The usual causes are land acquisition and utility shifting not completed before the appointed date, forest and wildlife clearances, design changes after award (change of scope), errors in the DPR quantities, contractor cash flow, monsoon losses, and slow approvals of drawings. A thorough DPR review before award and active monitoring of stoppages are the main remedies.",
+  "tags": [
+   "delay",
+   "overrun",
+   "late",
+   "why delay",
+   "der",
+   "reason",
+   "cost overrun"
+  ],
+  "source": "NHAI / CAG performance audits"
+ },
+ {
+  "id": "dlcpqc",
+  "title": "DLC and PQC (concrete pavement layers)",
+  "text": "Dry lean concrete (MoRTH 601) is a 150 mm lean concrete sub-base, minimum 10 MPa at 7 days, laid by paver, giving a uniform, erosion-resistant platform. Pavement quality concrete (MoRTH 602) is the top slab, typically M40 (4.5 MPa flexural strength), 250 to 330 mm thick, with dowel bars at transverse joints and tie bars at longitudinal joints, cut joints at about 4.5 m spacing, and textured for skid resistance.",
+  "tags": [
+   "dlc",
+   "pqc",
+   "dry lean",
+   "concrete pavement",
+   "dowel",
+   "tie bar",
+   "joint"
+  ],
+  "source": "MoRTH 601 · MoRTH 602 · IRC:15"
+ }
+]

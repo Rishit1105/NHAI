@@ -1,0 +1,404 @@
+"""PRAMAAN — FastAPI application."""
+from __future__ import annotations
+
+import asyncio
+import io
+import json
+import shutil
+import threading
+import time
+import uuid
+from pathlib import Path
+
+import requests
+from fastapi import FastAPI, File, HTTPException, Query, UploadFile, WebSocket, WebSocketDisconnect
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import HTMLResponse, JSONResponse, Response, StreamingResponse
+from pydantic import BaseModel
+
+from . import db
+from .benchmark import run as run_benchmark
+from .config import CACHE, DATA, SAMPLES, UPLOADS
+from .evidence import render_page, sheet_window
+from .pipeline import discover, run_review
+from .report import observations_xlsx, report_html
+from .rules.codes import CODES
+from .rules.engine import RULES
+from .twin.model import build_model, geometry, list_corridors, _review_cache
+from .twin.sim import HUB
+
+app = FastAPI(title="PRAMAAN — Evidence-linked DPR Appraisal & Highway Digital Twin", version="1.0")
+app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+
+JOBS: dict[str, dict] = {}
+REVIEW_PATH = CACHE / "review_nh753b.json"
+
+
+@app.on_event("startup")
+def _startup():
+    from . import chat as _c
+    _c.warm()
+    db.init()
+    try:
+        _review_cache()
+    except Exception as e:  # the sample DPR is not redistributed; the twins, Advisor and Sahayak still run without it
+        print(f"[pramaan] DPR review unavailable ({type(e).__name__}: {e}). Place the sample DPR under dpr-samples/extracted/ to enable it.")
+    for c in list_corridors():
+        HUB.get(c["id"])
+    HUB.start()
+
+
+def current_review() -> dict:
+    return _review_cache()
+
+
+# ------------------------------------------------------------------------------------ review
+@app.get("/api/health")
+def health():
+    return {"ok": True, "rules": len(RULES), "corridors": len(list_corridors())}
+
+
+@app.get("/api/review")
+def get_review():
+    r = current_review()
+    reviews = db.get_reviews()
+    obs = []
+    for o in r["observations"]:
+        rv = reviews.get(o["id"])
+        obs.append({**o, "review": rv, "status": rv["status"] if rv else o["status"],
+                    "severity_final": (rv or {}).get("severity") or o["severity"]})
+    return {"package": r["package"], "summary": r["summary"], "rules": r["rules"], "observations": obs}
+
+
+@app.get("/api/extracted")
+def get_extracted(role: str | None = None):
+    ex = current_review()["extracted"]
+    return ex.get(role) if role else {k: _summarise(v) for k, v in ex.items()}
+
+
+def _summarise(v):
+    if not isinstance(v, dict):
+        return v
+    out = {}
+    for k, x in v.items():
+        if isinstance(x, list):
+            out[k] = {"count": len(x), "sample": x[:3]}
+        else:
+            out[k] = x
+    return out
+
+
+class ReviewIn(BaseModel):
+    status: str
+    officer: str = "Reviewing Officer"
+    comment: str = ""
+    severity: str | None = None
+
+
+@app.post("/api/review/{obs_id}")
+def post_review(obs_id: str, body: ReviewIn):
+    if body.status not in ("accepted", "rejected", "modified", "pending_review"):
+        raise HTTPException(400, "bad status")
+    prev = db.get_reviews().get(obs_id)
+    return db.set_review(obs_id, body.status, body.officer, body.comment, body.severity, prev)
+
+
+@app.get("/api/audit")
+def get_audit(obs_id: str | None = None, limit: int = 200):
+    return db.audit(limit, obs_id)
+
+
+@app.get("/api/codes")
+def get_codes():
+    used = {}
+    for r in RULES:
+        used.setdefault(r.clause, []).append(r.id)
+    return [{"id": k, **v, "rules": used.get(k, [])} for k, v in CODES.items()]
+
+
+@app.get("/api/rules")
+def get_rules():
+    return current_review()["rules"]
+
+
+# ------------------------------------------------------------------------------------ evidence
+@app.get("/api/evidence/page")
+def evidence_page(file: str, page: int, boxes: str = "", search: str = "", crop: bool = False, zoom: float = 1.7):
+    bx = json.loads(boxes) if boxes else []
+    try:
+        png, meta = render_page(file, page, bx, search or None, zoom=zoom, crop=crop)
+    except FileNotFoundError:
+        raise HTTPException(404, "document not found")
+    return Response(png, media_type="image/png", headers={"X-Meta": json.dumps(meta), "Access-Control-Expose-Headers": "X-Meta",
+                                                          "Cache-Control": "max-age=3600"})
+
+
+@app.get("/api/evidence/sheet")
+def evidence_sheet(file: str, sheet: str, cell: str = "A1"):
+    try:
+        return sheet_window(file, sheet, cell)
+    except FileNotFoundError:
+        raise HTTPException(404, "workbook not found")
+
+
+@app.get("/api/documents")
+def documents():
+    return current_review()["package"]["documents"]
+
+
+# ------------------------------------------------------------------------------------ pipeline jobs
+def _job_runner(job_id: str, folder: Path | None):
+    job = JOBS[job_id]
+
+    def prog(stage, frac, msg):
+        job["events"].append({"t": time.time(), "stage": stage, "frac": round(frac, 3), "msg": msg})
+        job["stage"], job["frac"], job["msg"] = stage, frac, msg
+
+    try:
+        res = run_review(folder, progress=prog)
+        job["result_summary"] = res["summary"]
+        if folder is None or folder == SAMPLES:
+            REVIEW_PATH.write_text(json.dumps(res, default=str, ensure_ascii=False), "utf-8")
+            from .twin import model
+            model._REV.pop("r", None)
+        else:
+            (folder / "review.json").write_text(json.dumps(res, default=str, ensure_ascii=False), "utf-8")
+        job["status"] = "done"
+        db.log("pipeline_run", {"job": job_id, "summary": res["summary"]})
+    except Exception as e:
+        job["status"] = "error"
+        job["msg"] = f"{type(e).__name__}: {e}"
+
+
+@app.post("/api/jobs/run-sample")
+def run_sample():
+    jid = uuid.uuid4().hex[:10]
+    JOBS[jid] = {"id": jid, "status": "running", "events": [], "stage": "queued", "frac": 0, "msg": "", "name": "NH-753B sample DPR"}
+    threading.Thread(target=_job_runner, args=(jid, None), daemon=True).start()
+    return {"job": jid}
+
+
+@app.post("/api/jobs/upload")
+async def upload(files: list[UploadFile] = File(...)):
+    jid = uuid.uuid4().hex[:10]
+    folder = UPLOADS / jid
+    folder.mkdir(parents=True, exist_ok=True)
+    for f in files:
+        name = Path(f.filename).name
+        with open(folder / name, "wb") as out:
+            shutil.copyfileobj(f.file, out)
+    JOBS[jid] = {"id": jid, "status": "running", "events": [], "stage": "queued", "frac": 0, "msg": "", "name": f"Upload ({len(files)} files)",
+                 "files": [Path(f.filename).name for f in files]}
+    threading.Thread(target=_job_runner, args=(jid, folder), daemon=True).start()
+    return {"job": jid, "classified": discover(folder)}
+
+
+@app.get("/api/jobs/{jid}")
+def job(jid: str):
+    if jid not in JOBS:
+        raise HTTPException(404)
+    return JOBS[jid]
+
+
+@app.get("/api/jobs/{jid}/review")
+def job_review(jid: str):
+    p = UPLOADS / jid / "review.json"
+    if not p.exists() and JOBS.get(jid, {}).get("status") == "done":
+        p = REVIEW_PATH  # sample runs refresh the main review
+    if not p.exists():
+        raise HTTPException(404)
+    return json.loads(p.read_text("utf-8"))
+
+
+@app.websocket("/ws/jobs/{jid}")
+async def ws_job(ws: WebSocket, jid: str):
+    await ws.accept()
+    sent = 0
+    try:
+        while True:
+            j = JOBS.get(jid)
+            if not j:
+                await ws.send_json({"error": "unknown job"})
+                break
+            ev = j["events"][sent:]
+            sent += len(ev)
+            await ws.send_json({"status": j["status"], "stage": j["stage"], "frac": j["frac"], "msg": j["msg"], "events": ev,
+                                "summary": j.get("result_summary")})
+            if j["status"] in ("done", "error"):
+                break
+            await asyncio.sleep(0.15)
+    except WebSocketDisconnect:
+        pass
+
+
+# ------------------------------------------------------------------------------------ benchmark & reports
+_BENCH = {}
+
+
+@app.get("/api/benchmark")
+def benchmark(refresh: bool = False):
+    p = CACHE / "benchmark.json"
+    if p.exists() and not refresh:
+        res = json.loads(p.read_text("utf-8"))
+    else:
+        res = run_benchmark()
+        p.write_text(json.dumps(res), "utf-8")
+    reviews = db.get_reviews()
+    acc = sum(1 for r in reviews.values() if r["status"] in ("accepted", "modified"))
+    rej = sum(1 for r in reviews.values() if r["status"] == "rejected")
+    res["officer_precision"] = {"accepted": acc, "rejected": rej, "precision": round(acc / (acc + rej), 3) if acc + rej else None}
+    return res
+
+
+@app.get("/api/report/xlsx")
+def report_xlsx():
+    data = observations_xlsx(get_review())
+    return Response(data, media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                    headers={"Content-Disposition": "attachment; filename=PRAMAAN_NH753B_Observations.xlsx"})
+
+
+@app.get("/api/report/html", response_class=HTMLResponse)
+def report_page():
+    return report_html(get_review())
+
+
+# ------------------------------------------------------------------------------------ digital twin
+@app.get("/api/twin/corridors")
+def corridors():
+    return HUB.portfolio()
+
+
+@app.get("/api/twin/{cid}/model")
+def twin_model(cid: str):
+    m = build_model(cid)
+    obs = []
+    if cid == "nh753b":
+        for o in get_review()["observations"]:
+            if o["ch_from"] is not None:
+                obs.append({k: o[k] for k in ("id", "severity_final", "title", "ch_from", "ch_to", "area", "rule_id", "status")})
+    return {**m, "observations": obs}
+
+
+@app.get("/api/twin/{cid}/geometry")
+def twin_geometry(cid: str, step: float = 20.0):
+    return geometry(cid, step)
+
+
+@app.get("/api/twin/{cid}/state")
+def twin_state(cid: str, near: float | None = None):
+    return HUB.get(cid).state(detail=True, near=near)
+
+
+@app.get("/api/twin/{cid}/scurve")
+def twin_scurve(cid: str):
+    return HUB.get(cid).scurve()
+
+
+@app.post("/api/twin/speed")
+def twin_speed(days_per_sec: float = Query(0.08, ge=0, le=5)):
+    HUB.speed = days_per_sec
+    return {"speed": HUB.speed}
+
+
+@app.post("/api/twin/reset")
+def twin_reset():
+    """rewind every corridor's simulated feed to its live-construction window"""
+    HUB.reset()
+    return {"ok": True}
+
+
+@app.websocket("/ws/twin/{cid}")
+async def ws_twin(ws: WebSocket, cid: str):
+    await ws.accept()
+    sim = HUB.get(cid)
+    ctx = {"near": None}
+
+    async def reader():
+        try:
+            while True:
+                msg = await ws.receive_json()
+                if "near" in msg:
+                    ctx["near"] = msg["near"]
+        except Exception:
+            pass
+
+    task = asyncio.create_task(reader())
+    try:
+        while True:
+            await ws.send_json(sim.state(detail=True, near=ctx["near"]))
+            await asyncio.sleep(1.0)
+    except (WebSocketDisconnect, RuntimeError):
+        pass
+    finally:
+        task.cancel()
+
+
+# ------------------------------------------------------------------------------------ decision support
+from .advisor import AdvisorIn, advise, defaults as advisor_defaults  # noqa: E402
+
+
+@app.get("/api/advisor/defaults")
+def advisor_defaults_ep(cid: str | None = None, part: str | None = None, emb_height: float | None = None, kind: str | None = None, progress: float | None = None):
+    p = {"emb_height": emb_height, "kind": kind, "progress": progress or 0} if part else None
+    return advisor_defaults(cid, p)
+
+
+@app.post("/api/advisor")
+def advisor_ep(body: AdvisorIn):
+    return advise(body)
+
+
+# ------------------------------------------------------------------------------------ assistant (local LLM, grounded)
+from . import chat as chatbot  # noqa: E402
+
+
+class ChatIn(BaseModel):
+    messages: list[dict]
+    context: dict = {}
+
+
+@app.post("/api/chat")
+def chat_ep(body: ChatIn):
+    def gen():
+        for ev in chatbot.answer(body.messages, body.context):
+            yield json.dumps(ev, ensure_ascii=False) + chr(10)
+    return StreamingResponse(gen(), media_type="application/x-ndjson")
+
+
+@app.get("/api/chat/health")
+def chat_health():
+    return chatbot.health()
+
+
+# ------------------------------------------------------------------------------------ tiles (cached proxy)
+TILE_SRC = {
+    "imagery": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+    "terrain": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png",
+}
+_session = requests.Session()
+_session.headers["User-Agent"] = "pramaan-dpr-twin/1.0"
+
+
+@app.get("/api/tiles/{layer}/{z}/{x}/{y}")
+def tiles(layer: str, z: int, x: int, y: int):
+    if layer not in TILE_SRC:
+        raise HTTPException(404)
+    d = CACHE / "tiles" / layer / str(z) / str(x)
+    d.mkdir(parents=True, exist_ok=True)
+    ext = "png" if layer == "terrain" else "jpg"
+    f = d / f"{y}.{ext}"
+    if not f.exists():
+        last = None
+        for attempt in range(3):
+            try:
+                r = _session.get(TILE_SRC[layer].format(z=z, x=x, y=y), timeout=20)
+                if r.ok:
+                    f.write_bytes(r.content)
+                    break
+                last = HTTPException(r.status_code)
+            except requests.RequestException as e:
+                last = HTTPException(502, str(e))
+            time.sleep(0.3 * (attempt + 1))
+        else:
+            raise last
+    return Response(f.read_bytes(), media_type=f"image/{'png' if ext == 'png' else 'jpeg'}", headers={"Cache-Control": "max-age=604800"})

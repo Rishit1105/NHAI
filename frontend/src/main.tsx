@@ -1,0 +1,44 @@
+import { StrictMode, lazy, Suspense } from 'react'
+import { createRoot } from 'react-dom/client'
+import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom'
+import './index.css'
+import { Shell } from './components/Shell'
+
+const Dashboard = lazy(() => import('./pages/Dashboard'))
+const Review = lazy(() => import('./pages/Review'))
+const Observations = lazy(() => import('./pages/Observations'))
+const Codes = lazy(() => import('./pages/Codes'))
+const Accuracy = lazy(() => import('./pages/Accuracy'))
+const Progress = lazy(() => import('./pages/Progress'))
+const Corridors = lazy(() => import('./pages/Corridors'))
+const Reports = lazy(() => import('./pages/Reports'))
+const Part = lazy(() => import('./pages/Part'))
+const Advisor = lazy(() => import('./pages/Advisor'))
+import { RouteError } from './components/RouteError'
+
+const S = (C: React.ComponentType) => <Suspense fallback={<div className="p-8 text-[13px] text-ink-3">Loading…</div>}><C /></Suspense>
+
+const router = createBrowserRouter([
+  { path: '/', element: <Shell />, errorElement: <RouteError />, children: [
+    { index: true, element: S(Dashboard) },
+    { path: 'review', element: S(Review) },
+    { path: 'review/:step', element: S(Review) },
+    // earlier deep links land on the matching review step with its full analysis open
+    { path: 'documents', element: <Navigate to="/review/extract?full=1" replace /> },
+    { path: 'technical', element: <Navigate to="/review/technical?full=1" replace /> },
+    { path: 'schedules', element: <Navigate to="/review/schedules?full=1" replace /> },
+    { path: 'completeness', element: <Navigate to="/review/completeness?full=1" replace /> },
+    { path: 'cost', element: <Navigate to="/review/cost?full=1" replace /> },
+    { path: 'observations', element: S(Observations) },
+    { path: 'codes', element: S(Codes) },
+    { path: 'accuracy', element: S(Accuracy) },
+    { path: 'progress', element: S(Progress) },
+    { path: 'corridors', element: S(Corridors) },
+    { path: 'reports', element: S(Reports) },
+    { path: 'part/:cid/:pid', element: S(Part) },
+    { path: 'advisor', element: S(Advisor) },
+    { path: '*', element: <RouteError notFound /> },
+  ] },
+])
+
+createRoot(document.getElementById('root')!).render(<StrictMode><RouterProvider router={router} /></StrictMode>)
