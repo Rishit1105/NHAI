@@ -103,7 +103,31 @@ export interface Fix {
   recommendation: { key: string; why: string }; basis: string[]; rates_note: string; story: Story | null
 }
 
+/* ── conclusive report (/api/report/summary) ── */
+export type Rag = 'red' | 'amber' | 'green'
+export interface ReportCorridor {
+  id: string; ref: string; name: string; state: string; mode: string; length_km: number; dpr: boolean
+  physical: number; planned: number; variance_pp: number; contract: string | null; forecast: string | null; delay_days: number; rag: Rag
+  issues_open: number; stopped: number; cats: Record<string, number>; conclusion: string; scurve: { t: number; planned: number; actual: number | null }[]
+}
+export interface ReportTop { id: string; severity: Severity; rule: string; title: string; ch: string; fix: string; option: string; cost_cr: number | null }
+export interface ReportSummary {
+  generated: string; corridors: ReportCorridor[]; length_km: number; physical: number; planned: number; issues_open: number; stopped: number
+  cats: Record<string, number>; cat_list: string[]; rag: Partial<Record<Rag, number>>; findings: string[]; actions: string[]
+  dpr: null | { package: string; summary: ReviewData['summary']; matrix: Record<string, Record<Severity, number>>; top: ReportTop[]; verdict: [string, Rag, string]; decided: number; total: number }
+}
+
+/* ── risk explanation drawn on the DPR page (/api/risk) ── */
+export interface Risk {
+  id: string; severity: Severity; level: string; meaning: string; area: string; title: string
+  found: string | null; required: string | null; unit: string; gap: string | null; clause: string; clause_title: string; why: string[]
+  fix: { title: string; summary: string; option: string | null; cost_cr: number | null; effects: FixEffect[]; story: boolean } | null
+  marks: { role: 'found' | 'reference'; label: string; value: string | null }[]
+}
+
 export const api = {
+  risk: (obs: string) => j<Risk>(`/api/risk/${obs}`),
+  reportSummary: () => j<ReportSummary>('/api/report/summary'),
   fix: (obs: string) => j<Fix>(`/api/fix/${obs}`),
   fixCoverage: () => j<Record<string, boolean>>('/api/fix'),
   review: () => j<ReviewData>('/api/review'),
@@ -130,12 +154,13 @@ export const api = {
       `/api/evidence/sheet?file=${encodeURIComponent(file)}&sheet=${encodeURIComponent(sheet)}&cell=${encodeURIComponent(cell)}`),
 }
 
-export function pageUrl(e: Evidence, opts: { crop?: boolean; zoom?: number } = {}) {
+export function pageUrl(e: Evidence, opts: { crop?: boolean; zoom?: number; plain?: boolean } = {}) {
   const q = new URLSearchParams({ file: e.file, page: String(e.page ?? 1) })
   if (e.boxes?.length) q.set('boxes', JSON.stringify(e.boxes))
   if (e.search) q.set('search', e.search)
   if (opts.crop) q.set('crop', 'true')
   if (opts.zoom) q.set('zoom', String(opts.zoom))
+  if (opts.plain) q.set('plain', 'true')
   return `/api/evidence/page?${q}`
 }
 

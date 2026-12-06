@@ -32,7 +32,8 @@ def find_file(name: str) -> Path | None:
 
 
 def render_page(file: str, page: int, boxes: list[list[float]] | None = None, search: str | None = None,
-                zoom: float = 1.8, crop: bool = False) -> tuple[bytes, dict]:
+                zoom: float = 1.8, crop: bool = False, plain: bool = False) -> tuple[bytes, dict]:
+    """plain: draw no highlight; the viewer draws its own overlay from meta["rects"]"""
     path = find_file(file)
     if not path:
         raise FileNotFoundError(file)
@@ -47,7 +48,7 @@ def render_page(file: str, page: int, boxes: list[list[float]] | None = None, se
                 if hits:
                     rects.extend(hits[:3])
                     break
-    for r in rects:
+    for r in ([] if plain else rects):
         a = pg.add_highlight_annot(r)
         a.set_colors(stroke=(1.0, 0.72, 0.1))
         a.update(opacity=0.45)
@@ -60,7 +61,8 @@ def render_page(file: str, page: int, boxes: list[list[float]] | None = None, se
         clip = pymupdf.Rect(pr.x0, max(pr.y0, union.y0 - 160), pr.x1, min(pr.y1, union.y1 + 160))
     pix = pg.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom), clip=clip, alpha=False)
     meta = {"page": page, "pages": doc.page_count, "width": pg.rect.width, "height": pg.rect.height, "highlights": len(rects),
-            "focus": [union.x0, union.y0, union.x1, union.y1] if union is not None else None}
+            "focus": [union.x0, union.y0, union.x1, union.y1] if union is not None else None,
+            "rects": [[round(r.x0, 1), round(r.y0, 1), round(r.x1, 1), round(r.y1, 1)] for r in rects]}
     data = pix.tobytes("png")
     doc.close()
     return data, meta

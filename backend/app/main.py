@@ -21,7 +21,7 @@ from .benchmark import run as run_benchmark
 from .config import CACHE, DATA, SAMPLES, UPLOADS
 from .evidence import render_page, sheet_window
 from .pipeline import discover, run_review
-from .report import observations_xlsx, report_html
+from . import portfolio_report
 from .rules.codes import CODES
 from .rules.engine import RULES
 from .twin.model import build_model, geometry, list_corridors, _review_cache
@@ -123,10 +123,10 @@ def get_rules():
 
 # ------------------------------------------------------------------------------------ evidence
 @app.get("/api/evidence/page")
-def evidence_page(file: str, page: int, boxes: str = "", search: str = "", crop: bool = False, zoom: float = 1.7):
+def evidence_page(file: str, page: int, boxes: str = "", search: str = "", crop: bool = False, zoom: float = 1.7, plain: bool = False):
     bx = json.loads(boxes) if boxes else []
     try:
-        png, meta = render_page(file, page, bx, search or None, zoom=zoom, crop=crop)
+        png, meta = render_page(file, page, bx, search or None, zoom=zoom, crop=crop, plain=plain)
     except FileNotFoundError:
         raise HTTPException(404, "document not found")
     return Response(png, media_type="image/png", headers={"X-Meta": json.dumps(meta), "Access-Control-Expose-Headers": "X-Meta",
@@ -250,16 +250,31 @@ def benchmark(refresh: bool = False):
     return res
 
 
+def _review_or_none():
+    try:
+        r = get_review()
+        return r if r.get("observations") else None
+    except Exception:
+        return None
+
+
+@app.get("/api/report/summary")
+def report_summary():
+    return portfolio_report.summary_json(_review_or_none())
+
+
 @app.get("/api/report/xlsx")
 def report_xlsx():
-    data = observations_xlsx(get_review())
+    rv = _review_or_none()
+    data = portfolio_report.render_xlsx(portfolio_report.build(rv), rv)
     return Response(data, media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                    headers={"Content-Disposition": "attachment; filename=PRAMAAN_NH753B_Observations.xlsx"})
+                    headers={"Content-Disposition": f"attachment; filename=PRAMAAN_Portfolio_Report_{time.strftime('%Y%m%d')}.xlsx"})
 
 
 @app.get("/api/report/html", response_class=HTMLResponse)
 def report_page():
-    return report_html(get_review())
+    rv = _review_or_none()
+    return portfolio_report.render_html(portfolio_report.build(rv), rv)
 
 
 # ------------------------------------------------------------------------------------ digital twin
@@ -350,6 +365,15 @@ def advisor_ep(body: AdvisorIn):
 
 # ------------------------------------------------------------------------------------ fix proposals and twin stories
 from . import fixes  # noqa: E402
+
+
+@app.get("/api/risk/{obs_id}")
+def risk_one(obs_id: str):
+    from . import risk
+    try:
+        return risk.explain(get_review(), obs_id)
+    except KeyError:
+        raise HTTPException(404, "observation not found")
 
 
 @app.get("/api/fix")

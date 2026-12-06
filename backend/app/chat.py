@@ -175,6 +175,8 @@ class KB:
             s = sum(self.idf.get(t, 0) * (1 + math.log(c[t])) for t in set(qt) if t in c)
             scores.append(s)
         mx = max(scores) if scores else 1
+        raw = list(scores)
+        coss = [0.0] * len(scores)
         if self.vecs and not deva:  # the embedding model is English-only; Devanagari queries rely on the term expansion
             qv = self._embed([q])
             if qv:
@@ -182,9 +184,10 @@ class KB:
                 na = math.sqrt(sum(x * x for x in a)) or 1
                 for i, v in enumerate(self.vecs):
                     cos = sum(x * y for x, y in zip(a, v)) / (na * (math.sqrt(sum(y * y for y in v)) or 1))
+                    coss[i] = cos
                     scores[i] = 0.65 * (scores[i] / (mx or 1)) + 0.35 * max(0.0, (cos - 0.45) / 0.4)
         order = sorted(range(len(self.docs)), key=lambda i: -scores[i])
-        return [self.docs[i] | {"score": round(scores[i], 3)} for i in order[:k] if scores[i] > 0.05]
+        return [self.docs[i] | {"score": round(scores[i], 3), "kw": round(raw[i], 2), "cos": round(coss[i], 3)} for i in order[:k] if scores[i] > 0.05]
 
 
 TERMS = {"गड्ढ": "pothole patch repair", "मरम्मत": "repair maintenance", "सड़क": "road", "मिट्टी": "soil", "काली मिट्टी": "black cotton expansive soil",
@@ -356,10 +359,14 @@ def gather(question: str, ctx: dict) -> tuple[str, list[dict], dict]:
     explicit_p = find_part(question, parts, None)
     topic_issue = bool(re.search(TOPIC_Q, q)) and bool(re.search(GENERIC_ISSUE, q)) and not re.search(SITE_WORD, q) \
         and not re.search(re.sub(r"\|?(issue|problem|समस्या)", "", STATUS_STRONG), q)
+    review_q = bool(re.search(REVIEW_STRONG, q)) and not explicit_p and not explicit_c
     knowledge_only = (bool(re.search(EXPLAIN_Q, q)) and not re.search(STATUS_STRONG, q) or topic_issue) \
-        and not explicit_p and not explicit_c and not re.search(WANTS["review"], q)
-    review_q = bool(re.search(WANTS["review"], q)) and not explicit_p and not explicit_c
-    site = not knowledge_only and not review_q and bool(explicit_p or explicit_c or re.search(STATUS_Q, q) or re.search(WANTS["issues"], q) or re.search(WANTS["advisor"], q))
+        and not explicit_p and not explicit_c and not review_q
+    anchored = bool(re.search(ROAD_ANCHOR, q))
+    site = not knowledge_only and not review_q and bool(explicit_p or explicit_c or re.search(STATUS_STRONG, q)
+                                                        or (anchored and (re.search(STATUS_Q, q) or re.search(WANTS["issues"], q) or re.search(WANTS["advisor"], q))))
+    if site and re.search(CREATE_Q, q) and not (explicit_p or explicit_c or re.search(SITE_WORD, q)):
+        site = False  # a writing or calculation task that does not name a place needs no site facts
     part = explicit_p or (find_part(question, parts, ctx.get("pid")) if site else None)
     blocks, sources = [], []
     if part:
@@ -370,7 +377,7 @@ def gather(question: str, ctx: dict) -> tuple[str, list[dict], dict]:
         sources.append({"type": "corridor", "label": cid.upper(), "cid": cid})
     if re.search(WANTS["portfolio"], q):
         blocks.append(portfolio_facts())
-    if re.search(WANTS["review"], q):
+    if review_q or (re.search(WANTS["review"], q) and re.search(REVIEW_STRONG, q)):
         rf = review_facts(question)
         if rf:
             blocks.append(rf)
@@ -378,11 +385,11 @@ def gather(question: str, ctx: dict) -> tuple[str, list[dict], dict]:
     if site and re.search(WANTS["advisor"], q):
         blocks.append(advisor_facts(cid, part))
         sources.append({"type": "advisor", "label": "Advisor", "cid": cid, "pid": part["code"] if part else None})
-    hits = kb().search(question, 2 if not site else 3)
+    hits = [h for h in kb().search(question, 3) if relevant(h)][:2 if not site else 3]
     for h in hits:
         sources.append({"type": "kb", "label": h.get("source") or h["title"][:40]})
     knowledge = "\n".join(f"- {h['title']}: {h['text']}" for h in hits)
-    return "\n\n".join(blocks), sources, {"cid": cid, "part": part, "parts": parts, "knowledge": knowledge, "hits": hits, "site": site, "knowledge_only": knowledge_only}
+    return "\n\n".join(blocks), sources, {"cid": cid, "part": part, "parts": parts, "knowledge": knowledge, "hits": hits, "site": site, "knowledge_only": knowledge_only, "review_q": review_q}
 
 
 # ------------------------------------------------------------------------------------ direct answers
@@ -398,6 +405,50 @@ STATUS_Q = (r"status|progress|kab\b|kab tak|when (will|is|does|would)\b.*(finish
             r"issue|problem|dikkat|samasya|open|kaam|स्थिति|कब|पूरा|रुका|देरी|समस्या|प्रगति|काम")
 STATUS_STRONG = r"status|progress|kab tak|when (will|is|does|would)\b.*(finish|complet|done|ready|open)|finish|complet|eta|delay|late|behind|stopp|halt|ruk|issue|problem|स्थिति|कब|पूरा|रुका|देरी|समस्या|प्रगति"
 EXPLAIN_Q = r"\bwhat is\b|\bwhat are\b|\bwhen should\b|\bwhy (is|are|do|does|should)\b|\bdifference\b|\bfark\b|\bantar\b|\bexplain|\bmeaning|\bdefine|\bkya hota|\bkya hai .*(code|irc)|\bhow (to|do|does)|\bkaise\b|मतलब|क्या होता|कैसे"
+
+
+# the question must be about the project before a site, advisor or review composer answers it
+ROAD_ANCHOR = (r"\broad|highway|corridor|expressway|\bnh[- ]?\d|\bnh\b|\bpart\b|package|stretch|project|construction|\bsite\b|bridge|structure|culvert|\bvup\b|chainage|"
+               r"\blayer|progress|status|kaam|sadak|सड़क|राजमार्ग|हाईवे|काम|हिस्से|प्रोजेक्ट|पुल|निर्माण")
+REVIEW_STRONG = r"\bdpr\b|\bfindings?\b|\bobservations?\b|\breview\b|डीपीआर"
+# asks to write, translate or calculate: the model answers, with any project facts as material
+CREATE_Q = (r"^\s*(please\s+)?(write|draft|compose|prepare|create|make|translate|summari[sz]e|rewrite|rephrase|calculate|compute|convert|list|give me|plan|design a|suggest a|recommend a)\b|"
+            r"\b(email|e-mail|letter|notice|memo|minutes|agenda|checklist|template|poem|joke|story)\b|\btranslate\b|\d\s*[-+*/x×%]\s*\d|\bpercent of\b|% of\b")
+SMALLTALK = (r"^\s*(hi+|hello+|hey+|hii+|namaste|namaskar|नमस्ते|नमस्कार|good (morning|afternoon|evening|night)|thanks?( you)?( so much)?|thank u|thx|ty|"
+             r"dhanyavaad|dhanyawad|shukriya|धन्यवाद|शुक्रिया|ok(ay)?|cool|great|nice|bye|goodbye|alvida|kya haal hai|kaise ho|how are you( doing)?|कैसे हो|क्या हाल है)\b[\s!.?,]*(sahayak)?[\s!.?]*$")
+CAPABILITY = (r"what can you do|who are you|what are you|how (can|do) (you|i) use (you|this|pramaan)|what is pramaan|help me use|your features|"
+              r"tum kaun|aap kaun|kya kar sakte|kya kya kar|तुम कौन|आप कौन|क्या कर सकते")
+
+
+def compose_smalltalk(question: str, lang: str) -> str | None:
+    q = question.lower().strip()
+    if re.search(CAPABILITY, q):
+        return {
+            "en": "I am **PRAMAAN Sahayak**. I can help with:\n- **Live site status:** progress, stoppages, delays and finish dates for any corridor or part (simulated feed)\n- **The DPR review:** the biggest findings, why they matter and how to fix them\n- **Materials and repairs:** what the Advisor recommends and why\n- **Highway knowledge:** IRC and MoRTH codes, pavements, soils, structures, contracts, EPC / HAM / BOT, safety\n- **General questions and writing:** calculations, drafting a letter or email, explaining a term\n\nAsk in English, हिन्दी or Hinglish.",
+            "hinglish": "Main **PRAMAAN Sahayak** hoon. Main in cheezon mein madad kar sakta hoon:\n- **Site ka haal:** kisi bhi corridor ya part ki progress, rukawat, delay aur finish date (simulated feed)\n- **DPR review:** sabse bade findings, kyun zaroori hain aur kaise theek karein\n- **Material aur repair:** Advisor kya suggest karta hai aur kyun\n- **Highway ki jaankari:** IRC, MoRTH codes, pavement, mitti, structures, EPC / HAM / BOT, safety\n- **General sawal aur likhna:** calculation, letter ya email draft karna\n\nEnglish, हिन्दी ya Hinglish mein poochiye.",
+            "hi": "मैं **PRAMAAN सहायक** हूँ। मैं इनमें मदद कर सकता हूँ:\n- **साइट की स्थिति:** किसी भी कॉरिडोर या हिस्से की प्रगति, रुकावट, देरी और पूरा होने की तारीख़ (सिम्युलेटेड फ़ीड)\n- **DPR समीक्षा:** सबसे बड़ी कमियाँ, वे क्यों मायने रखती हैं और उन्हें कैसे ठीक करें\n- **सामग्री और मरम्मत:** सलाहकार क्या सुझाता है और क्यों\n- **राजमार्ग की जानकारी:** IRC, MoRTH कोड, पेवमेंट, मिट्टी, संरचनाएँ, EPC / HAM / BOT, सुरक्षा\n- **सामान्य प्रश्न:** गणना, पत्र या ईमेल का मसौदा\n\nअंग्रेज़ी, हिन्दी या Hinglish में पूछें।",
+        }[lang]
+    m = re.search(SMALLTALK, q)
+    if not m:
+        return None
+    if re.search(r"thank|thx|\bty\b|dhanya|shukri|धन्यवाद|शुक्रिया", q):
+        return {"en": "You're welcome. Ask me anything else about the highways, the DPR or engineering in general.",
+                "hinglish": "Koi baat nahi! Highways, DPR ya engineering ke baare mein aur kuch bhi poochiye.",
+                "hi": "आपका स्वागत है। राजमार्ग, DPR या इंजीनियरिंग के बारे में कुछ भी और पूछें।"}[lang]
+    if re.search(r"bye|alvida", q):
+        return {"en": "Goodbye. I'm here whenever you need me.", "hinglish": "Phir milte hain! Jab zaroorat ho, poochiye.", "hi": "फिर मिलेंगे। जब भी ज़रूरत हो, पूछें।"}[lang]
+    if re.search(r"^(ok(ay)?|cool|great|nice)\b", q):
+        return {"en": "Great. What would you like to look at next?", "hinglish": "Badhiya! Aage kya dekhna hai?", "hi": "बढ़िया। आगे क्या देखना चाहेंगे?"}[lang]
+    return {"en": "Hello! I'm Sahayak. Ask me about a corridor's progress, the DPR findings, materials and repairs, highway codes, or anything else.",
+            "hinglish": "Namaste! Main Sahayak hoon. Kisi corridor ki progress, DPR findings, material, repair, IRC codes ya kuch bhi general poochiye.",
+            "hi": "नमस्ते! मैं सहायक हूँ। किसी कॉरिडोर की प्रगति, DPR की कमियाँ, सामग्री, मरम्मत, IRC कोड या कुछ भी सामान्य पूछें।"}[lang]
+
+
+def relevant(h: dict) -> bool:
+    """a knowledge entry is worth showing the model only if it is about the question"""
+    if kb().vecs:
+        return h.get("cos", 0) >= 0.66 or (h.get("kw", 0) >= 20 and h.get("cos", 0) >= 0.6)
+    return h.get("kw", 0) >= 14
 
 
 def dfmt(iso: str | None) -> str:
@@ -585,9 +636,14 @@ def compose_review(question: str, lang: str) -> str | None:
 
 def direct(question: str, lang: str, ctx_info: dict) -> str | None:
     q = question.lower()
-    if re.search(WANTS["review"], q) and not re.search(r"\bwhat is (a|an)\b|\bwhat does .* mean|\bmeaning\b|\bdefine\b|kya hota|मतलब", q):
+    st = compose_smalltalk(question, lang)
+    if st:
+        return st
+    if re.search(CREATE_Q, q):
+        return None
+    if ctx_info.get("review_q") and not re.search(r"\bwhat is (a|an)\b|\bwhat does .* mean|\bmeaning\b|\bdefine\b|kya hota|मतलब", q):
         return compose_review(question, lang)
-    if ctx_info.get("knowledge_only"):
+    if ctx_info.get("knowledge_only") or not ctx_info.get("site"):
         return None
     if re.search(WANTS["advisor"], q) and not re.search(EXPLAIN_Q, q):
         return compose_advisor(ctx_info["cid"], ctx_info.get("part"), lang)
@@ -609,11 +665,14 @@ LANG_RULE = {
 
 
 def system_prompt(lang: str) -> str:
-    return ("You are PRAMAAN Sahayak, the assistant of the PRAMAAN DPR appraisal and highway digital-twin tool for NHAI engineers. "
-            "Use ONLY the FACTS and KNOWLEDGE given in the user message. Copy numbers, dates, codes and chainages exactly. "
-            "If the answer is not in them, say you do not have that information and suggest where in PRAMAAN to look. Never invent data. "
-            "Progress and site data are a simulated AI-MC feed; say so when giving site status. "
-            "Answer the QUESTION directly in 2 to 5 short sentences, based on the most relevant KNOWLEDGE entry; keep its numbers and clause references exactly. Do not list unrelated facts and do not repeat yourself. "
+    return ("You are PRAMAAN Sahayak, a knowledgeable and helpful assistant inside PRAMAAN, a DPR appraisal and highway digital-twin tool used by NHAI engineers. "
+            "You can answer any question: highway and civil engineering, IRC and MoRTH codes, construction, contracts (EPC, HAM, BOT), project management, "
+            "road safety, government schemes, general knowledge, calculations, and writing help such as letters, emails and checklists. "
+            "Rules: (1) Anything about PRAMAAN's own corridors, parts, progress, stoppages, DPR findings or Advisor results must come only from FACTS; copy numbers, dates, codes and chainages exactly and never invent such data. "
+            "If FACTS do not cover a project question, say so and point to the PRAMAAN page that has it (Live site, DPR review, Observations, Advisor, Reports). Site progress is a simulated AI-MC feed; say so when you give site status. "
+            "(2) For everything else, answer from your own knowledge. When REFERENCE is relevant, prefer it and keep its numbers and clause references exactly; ignore any REFERENCE that is unrelated to the question. "
+            "(3) If you are not sure of an exact figure, clause number or name, say so instead of guessing. "
+            "(4) Answer the QUESTION directly. Keep it short (2 to 6 sentences) unless the user asks for steps, a list, a comparison or a draft; then use a short numbered or bulleted list. Do not repeat yourself. "
             + LANG_RULE[lang])
 
 
@@ -625,7 +684,9 @@ def fallback(lang: str, facts: str, extra: dict) -> str:
         h = extra["hits"][0]
         head = {"en": "From the knowledge base:", "hinglish": "Knowledge base se:", "hi": "ज्ञान आधार से:"}[lang]
         return f"{head}\n{h['title']}: {h['text']}"
-    return {"en": "I don't have information on that yet.", "hinglish": "Iske baare mein abhi mere paas jaankari nahi hai.", "hi": "इसके बारे में अभी मेरे पास जानकारी नहीं है।"}[lang]
+    return {"en": "General questions need the local language model, which is not running. Start Ollama (`ollama serve`) and ask again. Site status, DPR findings and Advisor answers still work without it.",
+            "hinglish": "General sawalon ke liye local language model chahiye, jo abhi chal nahi raha. Ollama (`ollama serve`) start karke dobara poochiye. Site status, DPR findings aur Advisor ke jawab iske bina bhi milte hain.",
+            "hi": "सामान्य प्रश्नों के लिए स्थानीय भाषा मॉडल चाहिए, जो अभी नहीं चल रहा। Ollama (`ollama serve`) शुरू करके फिर पूछें। साइट स्थिति, DPR और सलाहकार के उत्तर इसके बिना भी मिलते हैं।"}[lang]
 
 
 GLOSS = {"kya": "what", "kyun": "why", "kyon": "why", "kaise": "how", "kaisa": "how", "kab": "when", "kahan": "where", "kaun": "who", "kaunsa": "which", "konsa": "which",
@@ -667,14 +728,15 @@ def answer(messages: list[dict], ctx: dict) -> Iterator[dict]:
         meaning = f"\nQUESTION MEANING (English keywords): {expand_terms(question)}"
         tail = "Write the whole answer in English (Latin script) only. Do not write any Hindi or Devanagari."
     if extra.get("knowledge_only") or not facts:
-        user = f"REFERENCE:\n{extra['knowledge'] or '(none)'}\n\nQUESTION: {question}{meaning}\n\nAnswer the question using the REFERENCE. {tail}"
+        ref = f"REFERENCE (use only if relevant):\n{extra['knowledge']}\n\n" if extra["knowledge"] else ""
+        user = f"{ref}QUESTION: {question}{meaning}\n\nAnswer the question. {tail}"
     else:
         user = f"FACTS (live, exact):\n{facts}\n\nREFERENCE:\n{extra['knowledge'] or '(none)'}\n\nQUESTION: {question}{meaning}\n\n{tail}"
     history = [{"role": m["role"], "content": m["content"][:600]} for m in messages[-7:-1] if m["role"] in ("user", "assistant")]
     try:
         r = requests.post(f"{OLLAMA}/api/chat", stream=True, timeout=(3, 300), json={
             "model": MODEL, "stream": True, "keep_alive": "30m",
-            "options": {"temperature": 0.2, "num_ctx": 4096, "num_predict": 300, "repeat_penalty": 1.15},
+            "options": {"temperature": 0.3, "num_ctx": 4096, "num_predict": 520, "repeat_penalty": 1.12},
             "messages": [{"role": "system", "content": system_prompt("en" if hi_en else lang) + (" The user writes in Hindi but this answer must be in English only." if hi_en else "")}, *history, {"role": "user", "content": user}],
         })
         r.raise_for_status()

@@ -95,7 +95,7 @@ export default function Observations() {
 
       {/* evidence */}
       <section className="flex min-h-0 flex-col bg-sheet">
-        {sel ? <EvidenceViewer items={sel.evidence} /> : <div className="grid h-full place-items-center text-[12.5px] text-ink-3">Select an observation.</div>}
+        {sel ? <EvidenceViewer items={sel.evidence} obsId={sel.id} /> : <div className="grid h-full place-items-center text-[12.5px] text-ink-3">Select an observation.</div>}
       </section>
 
       {/* detail & decision */}
