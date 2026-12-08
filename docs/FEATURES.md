@@ -1,0 +1,125 @@
+# Features
+
+**10 of 85 done** · 4 in progress · 71 not started
+
+Verified: tested and checked in the app. Done: built and working, with the limit noted. Drawings and BOQs have only been tested on documents PRAMAAN generated.
+
+## Phase 1 · Problem-statement gaps
+
+| # | Feature | Status | Note |
+|---|---|---|---|
+| 1 | Drawings: page typing | Verified | Text, table, drawing or scan |
+| 2 | Drawings: title block, dimensions and GAD values | Verified | Synthetic sheets only |
+| 3 | Drawings: scanned sheets by local OCR | Done | Tesseract; clean scans only, no image clean-up |
+| 4 | Drawings: layout-detection model | Not started | Optional |
+| 5 | Drawings: cross-checks (DRG-01 to 09) | Verified | Spans are not compared with the main report, which gives only counts |
+| 6 | Drawings: evidence on the sheet, zoom and pan | Verified |  |
+| 7 | BOQ: duplicate items | Verified | By wording; no embedding model |
+| 8 | BOQ: quantities worked out again | In progress | Earthwork and crash barrier missing |
+| 9 | BOQ: rate and unit checks | In progress | Screening ranges, not an SOR; no statistical outliers |
+| 10 | BOQ: arithmetic at every level | Verified |  |
+| 11 | BOQ: cost per km | In progress | Screening range; no comparison with other corridors |
+| 12 | BOQ: cost ledger | Verified |  |
+| 13 | Coverage: map of every page and sheet | Verified |  |
+| 14 | Coverage: needs-a-look queue | Done | Confidence exists for OCR only |
+| 15 | Writer: local-LLM observation text | Not started |  |
+| 16 | Writer: figure verifier | Not started |  |
+| 17 | Codes: versioned clause records | Not started |  |
+| 18 | Codes: circular upload and re-check | Not started |  |
+| 19 | Codes: knowledge graph | Not started |  |
+| 20 | Codes: wider IRC coverage | Not started |  |
+| 21 | Docs: concept note | Not started |  |
+| 22 | Docs: technical documentation | Not started |  |
+| 23 | Docs: accuracy assessment | Not started |  |
+| 24 | Docs: sample outputs | Not started |  |
+| 25 | Docs: demo script | Not started |  |
+| 26 | Docs: in-app Submission page | Not started |  |
+
+## Phase 2 · Landing page and polish
+
+| # | Feature | Status | Note |
+|---|---|---|---|
+| 27 | Landing: hero | Not started |  |
+| 28 | Landing: the problem | Not started |  |
+| 29 | Landing: the scan | Not started |  |
+| 30 | Landing: the five checks | Not started |  |
+| 31 | Landing: the finding | Not started |  |
+| 32 | Landing: from DPR to road | Not started |  |
+| 33 | Landing: proof | Not started |  |
+| 34 | Landing: built for NHAI | Not started |  |
+| 35 | Landing: footer | Not started |  |
+| 36 | Polish: command palette | Not started |  |
+| 37 | Polish: page transitions | Not started |  |
+| 38 | Polish: skeletons | Not started |  |
+| 39 | Polish: empty states | Not started |  |
+| 40 | Polish: toasts | Not started |  |
+| 41 | Polish: dark mode for twin pages | Not started |  |
+| 42 | Polish: Judge tour | Not started |  |
+| 43 | Polish: officer keyboard shortcuts | In progress | J/K work |
+
+## Phase 3 · Beyond the problem statement
+
+| # | Feature | Status | Note |
+|---|---|---|---|
+| 44 | DPR revision tracker | Not started |  |
+| 45 | Consultant quality index | Not started |  |
+| 46 | Screen: forest and environment | Not started |  |
+| 47 | Screen: drainage adequacy | Not started |  |
+| 48 | Screen: flood and soil | Not started |  |
+| 49 | Screen: seismic zone | Not started |  |
+| 50 | Screen: railway and utility crossings | Not started |  |
+| 51 | Screen: heritage | Not started |  |
+| 52 | Road safety audit | Not started |  |
+| 53 | Sustainability | Not started |  |
+| 54 | Land acquisition estimator | Not started |  |
+| 55 | Ask the DPR | Not started |  |
+| 56 | Voice input | Not started |  |
+| 57 | Bilingual observation memo | Not started |  |
+| 58 | Workload and SLA board | Not started |  |
+
+## Phase 4 · AI/ML depth
+
+| # | Feature | Status | Note |
+|---|---|---|---|
+| 59 | Document classifier | Not started |  |
+| 60 | Engineering NER | Not started |  |
+| 61 | Table extraction model | Not started |  |
+| 62 | Severity calibration | Not started |  |
+| 63 | Agentic orchestration | Not started |  |
+| 64 | RAG evaluation | Not started |  |
+| 65 | Overrun model: SHAP and calibration | Not started |  |
+
+## Phase 5 · Data, SQL and BI
+
+| # | Feature | Status | Note |
+|---|---|---|---|
+| 66 | Warehouse schema | Not started |  |
+| 67 | Warehouse loading | Not started |  |
+| 68 | SQL analytics page | Not started |  |
+| 69 | Power BI export | Not started |  |
+| 70 | In-app BI dashboard | Not started |  |
+| 71 | Public data with licences | Not started |  |
+
+## Phase 6 · Integration and scale
+
+| # | Feature | Status | Note |
+|---|---|---|---|
+| 72 | Datalake / PMIS adapter | Not started |  |
+| 73 | eOffice adapter | Not started |  |
+| 74 | Gati Shakti adapter | Not started |  |
+| 75 | Bhoomi Rashi adapter | Not started |  |
+| 76 | pramaan.observation.v1 schema | Not started |  |
+| 77 | Auth, roles and hash-chained audit | Not started |  |
+| 78 | docker-compose | Not started |  |
+| 79 | Parallel processing and scale test | Not started |  |
+| 80 | YAML rule packs | Not started |  |
+
+## Phase 7 · Extras
+
+| # | Feature | Status | Note |
+|---|---|---|---|
+| 81 | Twin to drawing link | Not started |  |
+| 82 | Design overlay on imagery | Not started |  |
+| 83 | Hindi UI across the app | Not started |  |
+| 84 | Executive one-pager | Not started |  |
+| 85 | Time-machine slider | Not started |  |
