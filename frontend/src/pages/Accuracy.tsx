@@ -23,6 +23,18 @@ export default function Accuracy() {
           <Stat label="Officer precision" value={b.officer_precision?.precision !== null && b.officer_precision?.precision !== undefined ? pct(b.officer_precision.precision) : '—'} sub={`${b.officer_precision?.accepted ?? 0} accepted · ${b.officer_precision?.rejected ?? 0} rejected`} />
           <Stat label="Benchmark run time" value={`${b.seconds}s`} sub={`${b.base_observations} base observations`} />
         </div>
+        {b.drawings && (
+          <section className="panel mb-4">
+            <div className="panel-head"><span className="panel-title">Drawings</span><span className="ml-2 text-[11.5px] text-ink-3">synthetic sheets, scored against their answer key</span></div>
+            <div className="grid grid-cols-2 divide-x divide-rule sm:grid-cols-4">
+              <Stat label="Values read, text sheets" value={`${b.drawings.text.right} / ${b.drawings.text.total}`} sub={`${b.drawings.sheets - b.drawings.scanned_sheets} sheets with a text layer`} />
+              <Stat label="Values read, scans" value={`${b.drawings.scanned.right} / ${b.drawings.scanned.total}`} sub={`${b.drawings.scanned_sheets} clean scans, read by OCR`} />
+              <Stat label="Seeded errors found" value={`${b.drawings.caught} / ${b.drawings.seeded}`} sub="right rule, right place" />
+              <Stat label="False alarms" value={b.drawings.false_alarms} sub={`of ${b.drawings.findings} drawing findings`} />
+            </div>
+            <p className="border-t border-rule px-4 py-2 text-[12px] text-ink-2">PRAMAAN generated these sheets, so the scores show the reader works on this layout. They do not predict accuracy on real consultants’ drawings, which have not been tested.</p>
+          </section>
+        )}
         <div className="grid grid-cols-[minmax(0,1fr)_320px] gap-4">
           <section className="panel overflow-hidden">
             <div className="panel-head"><span className="panel-title">Detection by defect type</span></div>

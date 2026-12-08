@@ -136,3 +136,27 @@ def test_revision_spellings():
                                        ("Schedule B.pdf", "schedule_b"), ("Volume IX General Arrangement.pdf", "gad_drawings")])
 def test_roles(tmp_path, name, role):
     assert classify(tmp_path / name) == role
+
+
+def test_drawing_errors_are_fixed_on_paper_not_on_the_ground():
+    from app import fixes
+    from app.twin.model import _review_cache
+    r = _review_cache("ne3")
+    for o in drg(r["observations"]):
+        f = fixes.propose(r, o["id"], "ne3")
+        assert f["kind"] == "document" and not fixes.coverage(r)[o["id"]]
+
+
+def test_score_counts_a_finding_in_the_wrong_place_as_a_miss(monkeypatch):
+    from app.drawings.score import score
+    from app.twin import model
+    for cid in dprgen.PROFILES:
+        model._review_cache(cid)
+    good = score()
+    assert good["caught"] == good["seeded"] > 0 and good["false_alarms"] == 0
+    bad = copy.deepcopy(model._REV)
+    o = next(o for o in bad["nh48"]["observations"] if o["rule_id"] == "DRG-03")
+    o.update(ch_from=1.0, ch_to=1.0)
+    monkeypatch.setattr(model, "_REV", bad)
+    worse = score()
+    assert (worse["caught"], worse["false_alarms"]) == (good["caught"] - 1, 1)

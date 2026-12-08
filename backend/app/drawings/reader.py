@@ -102,6 +102,8 @@ def _title_block(lines: list[dict]) -> dict:
                 c = best[1]
                 out[key] = {"value": c["text"], "bbox": c["bbox"], "conf": c["conf"]}
                 break
+    if re.fullmatch(r"R-?O", out.get("revision", {}).get("value", ""), re.I):      # OCR reads the zero of R0 as a letter
+        out["revision"]["value"] = out["revision"]["value"][:-1] + "0"
     return out
 
 

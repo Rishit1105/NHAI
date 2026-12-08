@@ -24,6 +24,7 @@ from .pipeline import discover, run_review
 from . import portfolio_report
 from .rules.codes import CODES
 from .rules.engine import RULES
+from .drawings.score import score as score_drawings
 from .twin.model import NoDpr, build_model, engine_version, geometry, has_dpr, is_synthetic, list_corridors, package_folder, save_review, upload_ids, _review_cache
 from .twin.sim import HUB
 
@@ -295,7 +296,7 @@ def benchmark(refresh: bool = False):
     key = f"{engine_version()}:{has_dpr('nh753b')}:{BENCH_VERSION}"
     res = json.loads(p.read_text("utf-8")) if p.exists() and not refresh else {}
     if res.get("key") != key:
-        res = {**run_benchmark(), "key": key}
+        res = {**run_benchmark(), "drawings": score_drawings(), "key": key}
         p.write_text(json.dumps(res), "utf-8")
     reviews = db.get_reviews()
     acc = sum(1 for r in reviews.values() if r["status"] in ("accepted", "modified"))
