@@ -255,8 +255,9 @@ def read_drawings(path: Path, role: str) -> dict:
         for k, v in f.items():
             boxes = v.get("boxes") or [v["bbox"]]
             name = k.replace("_", " ")
+            text = " + ".join(f"{n} x {x:g} m" for n, x in v["value"]) if k == "spans" else str(v["value"])
             fields[k] = {"value": v["value"], "conf": round(v["conf"], 2), **({"parts": v["parts"]} if "parts" in v else {}),
-                         "ev": ev(boxes, f"{tb.get('drawing_no', {}).get('value') or f'Sheet {pno}'} · {name}", str(v["value"]), value=str(v["value"]))}
+                         "ev": ev(boxes, f"{tb.get('drawing_no', {}).get('value') or f'Sheet {pno}'} · {name}", text, value=text)}
         useful = kind is not None and (ch is not None or kind == "tcs")
         sheets.append({"page": pno, "page_type": pt["type"], "source": source, "kind": kind, "kind_label": KIND_LABEL.get(kind), "ch": ch, "setting": setting,
                        "status": "read" if useful else "unread", "error": error, "confidence": round(sum(v["conf"] for v in fields.values()) / len(fields), 2) if fields else 0.0,
