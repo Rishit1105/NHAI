@@ -30,7 +30,7 @@ export default function Corridors() {
           <thead><tr><th>Alignment</th><th>Corridor</th><th>State</th><th>Configuration</th><th className="r">Length</th><th className="w-[22%]">Physical vs planned</th><th className="r">Crews</th><th>Data</th></tr></thead>
           <tbody>
             {corridors.map(c => (
-              <tr key={c.id} className={`cursor-pointer ${c.id === corridorId ? 'sel' : ''}`} onClick={() => { setCorridor(c.id); nav('/') }}>
+              <tr key={c.id} className={`cursor-pointer ${c.id === corridorId ? 'sel' : ''}`} onClick={() => { setCorridor(c.id); nav('/app') }}>
                 <td className="py-2"><Shape id={c.id} /></td>
                 <td><div className="font-semibold text-ink">{c.name}</div><div className="ch mt-0.5 text-[11.5px] text-ink-3">{fmtCh(c.ch_start)} – {fmtCh(c.ch_end)}</div></td>
                 <td>{c.state}</td>
