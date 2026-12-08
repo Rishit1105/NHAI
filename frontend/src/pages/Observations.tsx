@@ -156,8 +156,8 @@ function Workspace({ o, onSaved, onTwin }: { o: Observation; onSaved: (r: any) =
             <span className="num">{Math.round(o.confidence * 100)}% sure</span>
           </div>
         </div>
-        <div className="mt-1.5 flex items-center gap-3">
-          <div className="min-w-0 flex-1">
+        <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+          <div className="min-w-0 flex-[1_1_380px]">
             <h2 className="truncate text-[15.5px] font-semibold leading-snug text-ink" title={o.title}>{o.title}</h2>
             <p className="truncate text-[12px] text-ink-2" title={o.observation}>{o.observation}</p>
           </div>
