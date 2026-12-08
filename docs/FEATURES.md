@@ -131,4 +131,4 @@ Verified: tested and checked in the app. Done: built and working, with the limit
 | 86 | Redesign: research and direction | Done |  |
 | 87 | Redesign: design system and components | Done |  |
 | 88 | Redesign: app shell and navigation | Done |  |
-| 89 | Redesign: every page rebuilt | In progress | Every page has the new look; inner layouts mostly unchanged |
+| 89 | Redesign: every page rebuilt | In progress | Main pages rebuilt; Advisor, Reports, Submission and the part pages keep their old inner layout |
