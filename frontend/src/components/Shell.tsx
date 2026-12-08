@@ -17,6 +17,7 @@ const NAV: { to: string; label: string; match?: string[] }[] = [
   { to: '/reports', label: 'Reports' },
 ]
 const MORE = [
+  { to: '/coverage', label: 'Coverage', sub: 'What was read and checked on every page' },
   { to: '/drawings', label: 'Drawings', sub: 'GADs and cross sections against the schedules' },
   { to: '/codes', label: 'Code library', sub: 'IRC / MoRTH clauses behind every rule' },
   { to: '/accuracy', label: 'Accuracy', sub: 'How often the checks catch seeded errors' },
@@ -40,7 +41,7 @@ function useActive() {
   return (it: { to: string; match?: string[] }) => it.to === '/' ? pathname === '/' : (it.match ?? [it.to]).some(p => pathname.startsWith(p))
 }
 
-const DPR_PAGES = ['/review', '/observations', '/documents', '/schedules', '/technical', '/completeness', '/cost', '/drawings', '/accuracy']
+const DPR_PAGES = ['/review', '/observations', '/documents', '/schedules', '/technical', '/completeness', '/cost', '/drawings', '/coverage', '/accuracy']
 
 export function Shell() {
   usePortfolioPoll()

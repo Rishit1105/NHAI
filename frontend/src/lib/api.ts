@@ -23,6 +23,12 @@ export interface ReviewData {
   synthetic?: boolean
 }
 
+export type CoverStatus = 'finding' | 'checked' | 'extracted' | 'read' | 'failed' | 'unread' | 'blank'
+export interface CoverageTile { key: number | string; label: string; status: CoverStatus; units: number; finding: number; checked: number; extracted: number; read: number; note: string | null }
+export interface CoverageDoc { file: string; role: string; role_label: string; ext: string; tiles: CoverageTile[]; lines: number; finding: number; checked: number; extracted: number; read: number }
+export interface CoverageItem { kind: string; file: string; page: number | null; sheet: string | null; cell: string | null; what: string; conf: number | null; boxes: number[][] }
+export interface CoveragePage { file: string; page: number; pages: number; width: number; height: number; lines: { box: number[]; text: string; status: CoverStatus; obs: string | null }[] }
+
 export interface OverrunInput {
   name: string; agency: string; state: string; cost_cr: number; duration_months: number
   length_km?: number | null; lanes?: number | null
@@ -172,6 +178,8 @@ export const api = {
   fixCoverage: () => j<Record<string, boolean>>(`/api/fix?cid=${dprCid}`),
   review: (cid = dprCid) => j<ReviewData>(`/api/review?cid=${cid}`),
   extracted: <T = any>(role: string) => j<T>(`/api/extracted?role=${role}&cid=${dprCid}`),
+  coverage: () => j<{ docs: CoverageDoc[]; queue: CoverageItem[] }>(`/api/coverage?cid=${dprCid}`),
+  coveragePage: (file: string, page: number) => j<CoveragePage>(`/api/coverage/page?file=${encodeURIComponent(file)}&page=${page}&cid=${dprCid}`),
   setReview: (id: string, body: { status: string; comment?: string; severity?: string | null; officer?: string }) =>
     j<Review>(`/api/review/${id}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }),
   audit: (obs?: string) => j<any[]>(`/api/audit${obs ? `?obs_id=${obs}` : ''}`),
