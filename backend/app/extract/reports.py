@@ -8,6 +8,7 @@ from pathlib import Path
 
 import openpyxl
 
+from .boq import extract_boq
 from ..ingest.chainage import parse_ch
 from ..ingest.pdfdoc import PdfDoc
 from .base import atoms, ev, num, section
@@ -219,6 +220,7 @@ def extract_cost_workbook(path: Path) -> dict:
     out["formula_errors"] = errs
     out["foreign_refs"] = foreign
     out["sheets"] = wb.sheetnames
+    out["boq"] = extract_boq(wb)
     # Normative cost comparison sheet: escalation basis
     try:
         nrows = list(wb["Normative"].iter_rows(values_only=True))
