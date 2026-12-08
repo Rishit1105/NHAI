@@ -1,6 +1,6 @@
 # Features
 
-**37 of 89 done** · 6 in progress · 46 not started
+**40 of 89 done** · 6 in progress · 43 not started
 
 Verified: tested and checked in the app. Done: built and working, with the limit noted. Drawings and BOQs have only been tested on documents PRAMAAN generated.
 
@@ -62,7 +62,7 @@ Verified: tested and checked in the app. Done: built and working, with the limit
 | # | Feature | Status | Note |
 |---|---|---|---|
 | 44 | DPR revision tracker | Verified | Synthetic revisions only; no real resubmission seen yet |
-| 45 | Consultant quality index | Not started |  |
+| 45 | Consultant quality index | Done | Fictional consultants, one DPR each; no turnaround time |
 | 46 | Screen: forest and environment | Not started |  |
 | 47 | Screen: drainage adequacy | Not started |  |
 | 48 | Screen: flood and soil | Not started |  |
@@ -70,9 +70,9 @@ Verified: tested and checked in the app. Done: built and working, with the limit
 | 50 | Screen: railway and utility crossings | Not started |  |
 | 51 | Screen: heritage | Not started |  |
 | 52 | Road safety audit | Done | Design-stage screen; uses Schedule A land use, not OSM settlements |
-| 53 | Sustainability | Not started |  |
-| 54 | Land acquisition estimator | Not started |  |
-| 55 | Ask the DPR | Not started |  |
+| 53 | Sustainability | Not started | Needs emission factors with a licence that allows this use |
+| 54 | Land acquisition estimator | Done | By land use; no village boundaries |
+| 55 | Ask the DPR | Done | Quotes lines from the DPR; does not write its own sentences |
 | 56 | Voice input | Not started |  |
 | 57 | Bilingual observation memo | Not started |  |
 | 58 | Workload and SLA board | Not started |  |
