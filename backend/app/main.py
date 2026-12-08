@@ -28,6 +28,7 @@ from .rules.engine import RULES
 from .boq_score import score as score_boq
 from .drawings.score import score as score_drawings
 from .twin.model import NoDpr, build_model, engine_version, geometry, has_dpr, is_synthetic, list_corridors, package_folder, save_review, upload_ids, _review_cache
+from .twin import lab
 from .twin.sim import HUB
 
 app = FastAPI(title="PRAMAAN — Evidence-linked DPR Appraisal & Highway Digital Twin", version="1.0")
@@ -407,6 +408,21 @@ def twin_state(cid: str, near: float | None = None):
 def twin_scurve(cid: str):
     _known(cid)
     return HUB.get(cid).scurve()
+
+
+@app.get("/api/twin/{cid}/timeline")
+def twin_timeline(cid: str):
+    _known(cid)
+    return lab.timeline(HUB.get(cid))
+
+
+@app.get("/api/twin/{cid}/pavement")
+def twin_pavement(cid: str):
+    _known(cid)
+    out = lab.pavement(current_review(cid)["extracted"]) if has_dpr(cid) else None
+    if out is None:
+        raise HTTPException(404, "This DPR does not give enough to model its pavement")
+    return out
 
 
 @app.post("/api/twin/speed")
