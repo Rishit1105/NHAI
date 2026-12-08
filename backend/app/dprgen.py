@@ -907,15 +907,7 @@ def write_cost_workbook(d: Design, path: Path):
     for row in (("Normative cost comparison", None, None), ("Year of Publication", None, 2018), ("Year of Consideration", None, 2025),
                 ("Escalation per Year", None, 0.05), ("Total Escalation", None, 0.40)):
         nm.append(list(row))
-    for b in d.boq["bills"]:
-        s = wb.create_sheet(b["sheet"])
-        s.append(["Item", "Description", "Unit", "Quantity", "Rate (Rs.)", "Amount (Rs.)"])
-        for it in b["items"]:
-            s.append([it[k] for k in ("code", "desc", "unit", "qty", "rate", "amount")])
-        s.append([None, "Total carried to RECAP", None, None, None, b["total"]])
-        s.column_dimensions["B"].width = 60
-        for c in "DEF":
-            s.column_dimensions[c].width = 18
+    dprboq.write_sheets(wb, d.boq)
     r = d.rnd
     mb = wb.create_sheet("MB Earthwork")
     mb.append(["Chainage", "Description", "Area (sqm)", "Length (m)", "Volume (cum)"])

@@ -19,8 +19,20 @@ TACK = "Providing and applying tack coat with bitumen emulsion"
 PCC = "Plain cement concrete M15 in levelling course"
 
 
-def make(d) -> dict:
-    r = random.Random(f"boq::{d.cid}")
+def write_sheets(wb, boq: dict):
+    for b in boq["bills"]:
+        s = wb.create_sheet(b["sheet"])
+        s.append(["Item", "Description", "Unit", "Quantity", "Rate (Rs.)", "Amount (Rs.)"])
+        for it in b["items"]:
+            s.append([it[k] for k in ("code", "desc", "unit", "qty", "rate", "amount")])
+        s.append([None, "Total carried to RECAP", None, None, None, b["total"]])
+        s.column_dimensions["B"].width = 60
+        for c in "DEF":
+            s.column_dimensions[c].width = 18
+
+
+def make(d, seed: str | None = None) -> dict:
+    r = random.Random(seed or f"boq::{d.cid}")
     L, lanes = d.L, d.p["lanes"]
     w_open = 2 * (lanes / 2 * 3.5 + 2.0)
     flex = rigid = 0.0
