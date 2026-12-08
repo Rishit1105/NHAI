@@ -32,7 +32,7 @@ export default function Reports() {
       <header className="flex shrink-0 flex-wrap items-center gap-x-5 gap-y-2 pb-3">
         <div className="min-w-0">
           <h1 className="text-[19px] font-semibold tracking-[-0.01em] text-ink">Reports</h1>
-          <p className="text-[12.5px] text-ink-3">The conclusive report on every highway and the NH-753B DPR, with charts, ready to print, and the same data as an Excel workbook.</p>
+          <p className="text-[12.5px] text-ink-3">The conclusive report on every highway, with charts, ready to print, and the same data as an Excel workbook.</p>
         </div>
         <div className="ml-auto flex items-center gap-2">
           {r && <span className="hidden text-[11.5px] text-ink-4 md:inline">As of {r.generated}</span>}
@@ -63,7 +63,7 @@ function Body({ r }: { r: ReportSummary }) {
         <Kpi l="DPR findings" v={dpr ? `${dpr.total}` : '–'} u={dpr ? `${dpr.summary.by_severity.Critical ?? 0} critical · ${dpr.decided} test-checked` : 'no DPR reviewed'} />
       </dl>
 
-      <div className="mt-3 grid min-h-0 flex-1 gap-3 xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)_minmax(0,0.9fr)]">
+      <div className={`mt-3 grid min-h-0 flex-1 gap-3 ${dpr ? 'xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)_minmax(0,0.9fr)]' : 'xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]'}`}>
         {/* the corridors */}
         <div className="flex min-h-0 flex-col gap-3">
           <section className="panel flex min-h-0 flex-1 flex-col overflow-hidden">
