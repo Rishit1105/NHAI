@@ -792,7 +792,7 @@ def r_median(ctx, r):
     if not check(ctx, r, m["value"] >= 5.0):
         emit(ctx, r, "Advisory" if declared else "Critical",
              f"Median {m['value']} m vs 5.0 m minimum (open country)" + (" — declared deviation" if declared else ""),
-             f"Schedule B Cl. 1.2.1 adopts a {m['value']} m median (0.61 m NJCB + shyness), against the 5.0 m minimum raised median for open country in "
+             f"Schedule B Cl. 1.2.1 adopts a {m['value']} m median, against the 5.0 m minimum raised median for open country in "
              f"Table 2.2. " + ("Schedule D §2 records the NJCB median as a deviation from the Manual (social/environmental constraint); confirm approval by the competent authority."
                               if declared else "No corresponding deviation is recorded in Schedule D."),
              [_ev(m["ev"], "Median width", m["value"])] + ([_ev(d["ev"]) for d in ctx.get("schedule_d", "deviations", default=[])[:2]]),
@@ -1016,8 +1016,8 @@ def r_wb(ctx, r):
         unknown = [p for p in places if p.lower() not in gaz]
         if unknown and not check(ctx, r, False):
             emit(ctx, r, "Major", f"Out-of-project location '{f['places']}' in cost workbook",
-                 f"Sheet '{f['sheet']}' cell {f['cell']} reads '{f['text']}'. The place name(s) {', '.join(unknown)} do not occur in the project "
-                 f"gazetteer built from Schedule A (villages, towns, districts, rivers on NH-753B), indicating an item carried over from another project's estimate.",
+                 f"Sheet '{f['sheet']}' cell {f['cell']} reads '{f['text']}'. The place name(s) {', '.join(unknown)} do not occur in this "
+                 f"project's Schedules A and B, indicating an item carried over from another project's estimate.",
                  [{"doc": "cost_estimate", "doc_title": c.get("file"), "file": c.get("file"), "page": None, "sheet": f["sheet"], "cell": f["cell"],
                    "table": f"Workbook sheet '{f['sheet']}'", "row_text": f["text"], "boxes": []}],
                  extracted=f["text"], expected="items located on the project corridor",

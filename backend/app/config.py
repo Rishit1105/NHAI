@@ -8,7 +8,7 @@ CACHE = DATA / "cache"
 UPLOADS = DATA / "uploads"
 DB_PATH = DATA / "pramaan.db"
 
-# Official NHAI Hackathon sample DPR (NH-753B Sagbara–Netrang). Not redistributed.
+# Official NHAI Hackathon sample DPR (NH-753B). Not redistributed.
 SAMPLES = ROOT / "dpr-samples" / "extracted"
 
 for p in (DATA, CACHE, UPLOADS):

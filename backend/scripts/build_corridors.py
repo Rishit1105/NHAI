@@ -29,7 +29,7 @@ TILE_CACHE.mkdir(parents=True, exist_ok=True)
 UA = {"User-Agent": "pramaan-dpr-twin/0.1 (research prototype)"}
 
 CORRIDORS = [
-    {"id": "nh753b", "name": "NH-753B Sagbara – Dediapada – Netrang", "ref": "NH753B", "state": "Gujarat", "lanes": "2L → 4L + PS",
+    {"id": "nh753b", "name": "NH-753B (sample DPR)", "ref": "NH753B", "state": "Gujarat", "lanes": "2L → 4L + PS",
      "mode": "HAM", "stage": "DPR appraisal", "source": "design"},
     {"id": "ne1", "name": "NE-1 Ahmedabad – Vadodara Expressway", "ref": "NE1", "state": "Gujarat", "lanes": "4L/6L expressway",
      "mode": "—", "stage": "Widening (simulated)", "source": "osrm", "via": [(72.6526, 23.0040), (72.98, 22.62), (73.1460, 22.3600)]},
@@ -131,9 +131,9 @@ def ref_share(route, ref):
 
 
 def build_nh753b():
-    base = ROOT.parent / "dpr-samples" / "extracted" / "plan_profile" / "Plan & Profile & Alignment Data"
-    al = extract_alignment(base / "NH-753B Alignment R11.kmz")
-    cr = extract_curve_report(base / "Curve Reports NH-753B.xlsx")
+    base = next((ROOT.parent / "dpr-samples" / "extracted").rglob("*.kmz")).parent
+    al = extract_alignment(next(base.glob("*.kmz")))
+    cr = extract_curve_report(next(base.glob("*Curve*.xlsx")))
     pvis = [(v["pvi"], v["elev"]) for v in cr["vcr"] if v["pvi"] is not None and v["elev"] is not None]
     pts = al["points"]
 
@@ -147,7 +147,7 @@ def build_nh753b():
     for p in pts:
         out.append({"ch": p["ch"], "lon": p["lon"], "lat": p["lat"], "frl": round(frl(p["ch"]), 3),
                     "ground": round(elevation(p["lon"], p["lat"]), 2)})
-    return out, {"source": "Design alignment NH-753B Alignment R11.kmz + Vertical Profile Report (VCR)", "ref_share": 1.0,
+    return out, {"source": "Design alignment (KMZ) + Vertical Profile Report (VCR)", "ref_share": 1.0,
                  "ch_start": pts[0]["ch"], "ch_end": pts[-1]["ch"]}
 
 

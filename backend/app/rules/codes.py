@@ -1,7 +1,7 @@
 """Versioned reference knowledge base (IRC codes, MoRTH, NHAI/Ministry circulars, contract provisions).
 
 Values marked `verified_from` were read from the source text during development
-(IRC:SP:87-2019 full text; NH-753B Schedule B which quotes IRC:SP:84-2019 clauses verbatim).
+(IRC:SP:87-2019 full text; clauses of IRC:SP:84-2019 as quoted in a Schedule B).
 Each rule cites a clause id from this table so every observation is traceable to its requirement.
 """
 
@@ -67,23 +67,23 @@ CODES = {
                   "verified_from": "Schedule B Cl. 2.10"},
     # ---- Contract-internal provisions (Schedules) used as binding requirements
     "SCH-B-5.3.1": {"code": "Schedule B (Contract)", "clause": "Cl. 5.3.1", "title": "Minimum crust thickness — main carriageway",
-                    "text": "Flexible: Subgrade 500, GSB 200, Reinforced WMM 250, DBM 50, BC 50 mm (minimum). Rigid MCW: Subgrade 500, GSB 300, DLC 150, PQC 300 mm.",
-                    "verified_from": "NH-753B Schedule B p.25"},
+                    "text": "The project's own Schedule B fixes the least thickness of each pavement layer, flexible and rigid. The design may be thicker, not thinner.",
+                    "verified_from": "The Schedule B of the DPR under review"},
     "SCH-B-5.2": {"code": "Schedule B (Contract)", "clause": "Cl. 5.2.1–5.2.2", "title": "Pavement design inputs",
-                  "text": "Flexible pavement for minimum 20 years, subgrade CBR between 8% and 10%, design traffic minimum 75 MSA; stage construction not permitted.",
-                  "verified_from": "NH-753B Schedule B p.24–25"},
+                  "text": "The project's own Schedule B fixes the design life, the range of subgrade CBR and the least design traffic.",
+                  "verified_from": "The Schedule B of the DPR under review"},
     "SCH-B-2.3": {"code": "Schedule B (Contract)", "clause": "Cl. 2.3.1", "title": "Declared geometric deficiencies",
                   "text": "Stretches where improvement to prescribed standards is not possible are listed with the reduced design speed (≥ 80 km/h).",
-                  "verified_from": "NH-753B Schedule B p.5"},
+                  "verified_from": "The Schedule B of the DPR under review"},
     "SCH-B-2.8": {"code": "Schedule B (Contract)", "clause": "Cl. 2.8", "title": "Service / slip / connecting roads",
                   "text": "Service, slip and connecting roads at the locations and lengths specified (± 5% without Change of Scope); paved width as per TCS.",
-                  "verified_from": "NH-753B Schedule B p.7–10"},
+                  "verified_from": "The Schedule B of the DPR under review"},
     "SCH-CONSIST": {"code": "Model Concession / EPC Agreement", "clause": "Schedules A–D, Annexures", "title": "Internal consistency of contract schedules",
                     "text": "Schedules A, B, C, D and their annexures together define the scope; quantities, chainages and structure particulars must agree across schedules, drawings and the DPR, else they become sources of Change-of-Scope claims and disputes.",
                     "verified_from": "Schedule B Cl. 1 (provisions treated as minimum requirement)"},
     "NHAI-COST": {"code": "NHAI / MoRTH cost-estimate norms", "clause": "Abstract of cost (TPC build-up)", "title": "Cost build-up arithmetic",
                   "text": "Civil cost + 1% labour cess + utility shifting = (A); GST @18% on (A); IC & pre-operative 1% of (A); financing 1.5% on debt (70% of (A)); centages (contingency 1%, escalation 2.5% p.a., supervision 1%, O&M 2.5% with GST); pre-construction (forest, LA, environment). Labels must match the arithmetic actually used.",
-                  "verified_from": "NH-753B DPR §10 cost abstract (bases stated in the line items)"},
+                  "verified_from": "The cost abstract of the DPR under review (bases stated in its line items)"},
     "MORTH-CIRC-SR": {"code": "MoRTH Circular", "clause": "RW/NH-33044/33/2025-S&R(P&B) dt. 03.11.2025", "title": "Pavement type for service & slip roads",
                       "text": "Service roads / slip roads to be rigid pavement designed per circular criteria.",
                       "verified_from": "Schedule B Cl. 5.2.3 / Schedule D circular list item 13"},

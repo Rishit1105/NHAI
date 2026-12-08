@@ -16,7 +16,7 @@ from ..config import DATA, SAMPLES, UPLOADS
 
 CORR_DIR = DATA / "corridors"
 
-# Pavement build-up used for quantities (NH-753B uses Schedule B Cl. 5.3.1 minimum crust)
+# Pavement build-up used for quantities (a typical flexible crust, for illustration)
 LAYERS = [
     {"key": "clearing", "label": "Clearing & grubbing", "unit": "m²", "color": "#9a8f6a"},
     {"key": "embankment", "label": "Embankment / earthwork", "unit": "m³", "color": "#b08a5a"},
