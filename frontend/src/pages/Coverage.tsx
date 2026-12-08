@@ -8,7 +8,7 @@ import { PageHeader, Stat, openEvidence } from '@/components/Common'
 
 const STATUS: { key: CoverStatus; label: string; means: string; hex: string; mark?: string }[] = [
   { key: 'finding', label: 'Finding', means: 'An observation points at it', hex: '#e8710a' },
-  { key: 'checked', label: 'Checked', means: 'A rule used a value from it', hex: '#2c5c9a' },
+  { key: 'checked', label: 'Checked', means: 'A rule used a value from it', hex: '#1f5f94' },
   { key: 'extracted', label: 'Extracted, no rule', means: 'A value was taken, but no rule uses it', hex: '#9db8da' },
   { key: 'read', label: 'Read only', means: 'Text was read; no value was taken', hex: '#d3d9d3' },
   { key: 'failed', label: 'Could not read', means: 'It should have been read and was not', hex: '#b3261e', mark: '×' },
@@ -83,12 +83,12 @@ export default function Coverage() {
                 {docs.map(d => {
                   const all = d.lines || 1
                   return (
-                    <div key={d.file} className="border-b border-[#eceeea] px-4 py-3 last:border-0">
+                    <div key={d.file} className="border-b border-rule px-4 py-3 last:border-0">
                       <div className="flex items-baseline gap-2">
                         <span className="min-w-0 truncate text-[12.5px] font-semibold text-ink" title={d.file}>{d.role_label}</span>
                         <span className="ml-auto shrink-0 text-[11px] text-ink-3"><span className="num">{d.tiles.length}</span> {d.ext === 'pdf' ? 'pages' : d.ext === 'xlsx' ? 'sheets' : 'file'} · <span className="num">{Math.round((d.finding + d.checked) / all * 100)}%</span> used by a check</span>
                       </div>
-                      <div className="mt-1.5 flex h-[4px] overflow-hidden rounded-full bg-[#eceee9]" aria-hidden>
+                      <div className="mt-1.5 flex h-[4px] overflow-hidden rounded-full bg-rule" aria-hidden>
                         {LINES.map(k => <span key={k} style={{ width: `${d[k] / all * 100}%`, background: OF[k].hex }} />)}
                       </div>
                       <div className="mt-2 flex flex-wrap gap-[3px]">
@@ -166,7 +166,7 @@ function PagePanel({ file, page, onPage }: { file: string; page: number; onPage:
         </div>
       </div>
       {err ? <div className="p-5 text-[12.5px] text-crit">This page could not be opened.</div> : (
-        <div className="max-h-[72vh] overflow-auto bg-[#e3e7e2] p-3">
+        <div className="max-h-[72vh] overflow-auto bg-rule p-3">
           <div className="relative">
             <img src={src} alt={`${file}, page ${page}`} className="block w-full bg-white" style={ready ? { aspectRatio: `${ready.width} / ${ready.height}` } : undefined} />
             {ready && (

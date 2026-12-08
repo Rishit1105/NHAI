@@ -225,7 +225,7 @@ function FinishChart({ out }: { out: OverrunOut }) {
     <svg viewBox={`0 0 ${W} ${H}`} className="mt-2 w-full" role="img" aria-label={`Median finish ${f.median} months from sanction against ${plan} planned`}
       onMouseMove={e => { const r = (e.currentTarget as SVGSVGElement).getBoundingClientRect(); setHover(((e.clientX - r.left) / r.width * W - L) / (W - L - R) * maxM) }}
       onMouseLeave={() => setHover(null)}>
-      {[0, 0.25, 0.5, 0.75, 1].map(p => <g key={p}><line x1={L} x2={W - R} y1={y(p)} y2={y(p)} stroke="#eceee9" /><text x={L - 6} y={y(p) + 3.5} textAnchor="end" fontSize="10" fill="#8b95a0">{p * 100}%</text></g>)}
+      {[0, 0.25, 0.5, 0.75, 1].map(p => <g key={p}><line x1={L} x2={W - R} y1={y(p)} y2={y(p)} stroke="var(--color-rule)" /><text x={L - 6} y={y(p) + 3.5} textAnchor="end" fontSize="10" fill="#8b95a0">{p * 100}%</text></g>)}
       {ticks.map(m => <text key={m} x={x(m)} y={H - 10} textAnchor="middle" fontSize="10" fill="#8b95a0">{m}</text>)}
       <text x={W - R} y={H - 0} textAnchor="end" fontSize="9.5" fill="#8b95a0">months from sanction</text>
       <rect x={x(f.p10)} y={T} width={Math.max(0, x(f.p90) - x(f.p10))} height={H - T - B} fill="#e6edf6" opacity="0.7" />
@@ -233,13 +233,13 @@ function FinishChart({ out }: { out: OverrunOut }) {
       <text x={x(plan) + 4} y={T + 10} fontSize="10" fill="#18212d">planned</text>
       <line x1={x(plan + 12)} x2={x(plan + 12)} y1={T} y2={H - B} stroke="#b3261e" strokeDasharray="2 3" opacity="0.7" />
       <text x={x(plan + 12) + 4} y={T + 22} fontSize="10" fill="#b3261e">+12 months</text>
-      <motion.path d={d} fill="none" stroke="#2c5c9a" strokeWidth="2" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.7, ease: EASE }} key={d} />
-      <circle cx={x(f.median)} cy={y(0.5)} r="4.5" fill="#2c5c9a" stroke="#fff" strokeWidth="2" />
+      <motion.path d={d} fill="none" stroke="#1f5f94" strokeWidth="2" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.7, ease: EASE }} key={d} />
+      <circle cx={x(f.median)} cy={y(0.5)} r="4.5" fill="#1f5f94" stroke="#fff" strokeWidth="2" />
       <text x={x(f.median) + 7} y={y(0.5) + 14} fontSize="10.5" fill="#244d82" fontWeight="600">median {f.median.toFixed(0)} mo</text>
       {hp && (
         <g pointerEvents="none">
           <line x1={x(hp.month)} x2={x(hp.month)} y1={T} y2={H - B} stroke="#66717e" strokeWidth="1" />
-          <circle cx={x(hp.month)} cy={y(hp.p_done)} r="4" fill="#fff" stroke="#2c5c9a" strokeWidth="2" />
+          <circle cx={x(hp.month)} cy={y(hp.p_done)} r="4" fill="#fff" stroke="#1f5f94" strokeWidth="2" />
           <g transform={`translate(${Math.min(x(hp.month) + 8, W - 150)},${Math.max(y(hp.p_done) - 34, T)})`}>
             <rect width="140" height="28" rx="4" fill="#18212d" opacity="0.92" />
             <text x="8" y="12" fontSize="10" fill="#fff">month {hp.month} ({fmtD(hp.month - plan)} vs plan)</text>
@@ -260,7 +260,7 @@ function Drivers({ rows, unit }: { rows: { text: string; v: number; sub: string 
         <motion.li key={r.text} initial={{ opacity: 0, x: -4 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.03, duration: 0.25, ease: EASE }}
           className="grid grid-cols-[minmax(0,1fr)_110px_68px] items-center gap-2 text-[12px]">
           <span className="truncate text-ink-2" title={r.sub || r.text}>{r.text}</span>
-          <span className="relative h-2.5 rounded-full bg-[#f0f2ef]">
+          <span className="relative h-2.5 rounded-full bg-rule">
             <span className="absolute inset-y-0 left-1/2 w-px bg-rule-2" />
             <span className={`absolute inset-y-0 rounded-full ${r.v > 0 ? 'left-1/2 bg-crit/75' : 'right-1/2 bg-ok/75'}`} style={{ width: `${(Math.abs(r.v) / max) * 50}%` }} />
           </span>
@@ -294,7 +294,7 @@ function Trust({ info }: { info: OverrunInfo }) {
         <div className="flex items-end gap-1.5">
           {info.calibration.map((c, i) => (
             <div key={i} className="flex-1 text-center" title={`${c.n} projects: predicted ${Math.round(c.predicted * 100)}%, observed ${Math.round(c.observed * 100)}%`}>
-              <div className="relative mx-auto h-14 w-full rounded-sm bg-[#f0f2ef]">
+              <div className="relative mx-auto h-14 w-full rounded-sm bg-rule">
                 <div className="absolute inset-x-1 bottom-0 rounded-sm bg-reg/70" style={{ height: `${c.observed * 100}%` }} />
                 <div className="absolute inset-x-0 h-0.5 bg-ink" style={{ bottom: `${c.predicted * 100}%` }} />
               </div>
@@ -319,5 +319,5 @@ function Trust({ info }: { info: OverrunInfo }) {
 }
 
 function Row({ k, v, b }: { k: string; v: string; b: string }) {
-  return <tr className="border-b border-[#eceee9] last:border-0"><td className="py-1 pr-2 text-ink-3">{k}</td><td className="num py-1 pr-2 text-right font-semibold text-ink">{v}</td><td className="py-1 text-[11px] text-ink-4">{b}</td></tr>
+  return <tr className="border-b border-rule last:border-0"><td className="py-1 pr-2 text-ink-3">{k}</td><td className="num py-1 pr-2 text-right font-semibold text-ink">{v}</td><td className="py-1 text-[11px] text-ink-4">{b}</td></tr>
 }

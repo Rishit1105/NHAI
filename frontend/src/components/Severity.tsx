@@ -2,7 +2,7 @@ import type { Severity } from '@/lib/api'
 
 export const SEVERITIES: Severity[] = ['Critical', 'Major', 'Minor', 'Advisory']
 export const SEV_HEX: Record<Severity, string> = { Critical: '#b3261e', Major: '#e8710a', Minor: '#b88a00', Advisory: '#3d74b8' }
-export const SEV_TINT: Record<Severity, string> = { Critical: '#fbe9e7', Major: '#fdf0e3', Minor: '#fbf4dc', Advisory: '#e8f0fa' }
+export const SEV_TINT: Record<Severity, string> = { Critical: 'var(--color-crit-tint)', Major: 'var(--color-major-tint)', Minor: 'var(--color-minor-tint)', Advisory: 'var(--color-adv-tint)' }
 
 /** Shape is the secondary encoding: octagon, triangle, diamond, circle — severity never relies on colour alone. */
 export function SevGlyph({ s, size = 12 }: { s: Severity; size?: number }) {

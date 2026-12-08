@@ -1,0 +1,29 @@
+import { BadgeCheck, BookOpen, Box, ClipboardCheck, FileCheck2, FileSearch, FolderOpen, Grid3x3, HardHat, LayoutDashboard, Lightbulb, PencilRuler, Route, TrendingUp, type LucideIcon } from 'lucide-react'
+
+export interface NavItem { to: string; label: string; sub: string; icon: LucideIcon; match?: string[] }
+export const NAV: { title: string; items: NavItem[] }[] = [
+  { title: 'Appraise', items: [
+    { to: '/app', label: 'Overview', sub: 'The corridor at a glance', icon: LayoutDashboard },
+    { to: '/review', label: 'DPR review', sub: 'Run the five checks', icon: FileSearch },
+    { to: '/observations', label: 'Observations', sub: 'Findings and officer decisions', icon: ClipboardCheck },
+    { to: '/drawings', label: 'Drawings', sub: 'GADs and cross sections against the schedules', icon: PencilRuler },
+    { to: '/coverage', label: 'Coverage', sub: 'What was read and checked on every page', icon: Grid3x3 },
+  ] },
+  { title: 'Digital twins', items: [
+    { to: '/twins', label: 'Twins', sub: 'Bridge, pavement, flood, safety and 4D', icon: Box },
+    { to: '/progress', label: 'Live site', sub: 'Construction as it advances', icon: HardHat, match: ['/progress', '/part'] },
+    { to: '/corridors', label: 'Corridors', sub: 'Every corridor loaded', icon: Route },
+  ] },
+  { title: 'Decide', items: [
+    { to: '/forecast', label: 'Overrun forecast', sub: 'Likely delay and cost', icon: TrendingUp },
+    { to: '/advisor', label: 'Advisor', sub: 'Pavement design and repair', icon: Lightbulb, match: ['/advisor', '/story'] },
+    { to: '/reports', label: 'Reports', sub: 'Export the appraisal', icon: FolderOpen },
+  ] },
+  { title: 'Reference', items: [
+    { to: '/codes', label: 'Code library', sub: 'IRC and MoRTH clauses behind every rule', icon: BookOpen },
+    { to: '/accuracy', label: 'Accuracy', sub: 'How often the checks catch seeded errors', icon: BadgeCheck },
+    { to: '/submission', label: 'Submission', sub: 'Documents, and what NHAI asked for', icon: FileCheck2 },
+  ] },
+]
+export const isOn = (it: NavItem, path: string) => (it.match ?? [it.to]).some(p => path === p || path.startsWith(p + '/'))
+export const pageOf = (path: string) => NAV.flatMap(g => g.items.map(i => ({ group: g.title, ...i }))).find(i => isOn(i, path))

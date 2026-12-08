@@ -54,7 +54,7 @@ export default function Dashboard() {
                 <span className="num text-[30px] font-semibold leading-none tracking-[-0.02em] text-ink">{(st.physical * 100).toFixed(1)}%</span>
                 <span className="text-[12.5px] text-ink-3">built · plan {pct(st.planned)}</span>
               </div>
-              <div className="relative mt-3 h-2 overflow-hidden rounded-full bg-[#eceee9]">
+              <div className="relative mt-3 h-2 overflow-hidden rounded-full bg-rule">
                 <motion.div className="absolute inset-y-0 left-0 rounded-full bg-reg" animate={{ width: `${st.physical * 100}%` }} transition={{ duration: 0.8, ease: EASE }} />
                 <div className="absolute inset-y-[-2px] w-[2px] bg-ink" style={{ left: `${st.planned * 100}%` }} title="planned" />
               </div>

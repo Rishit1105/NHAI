@@ -126,7 +126,7 @@ export function Sahayak() {
         {!open && (
           <motion.button key="fab" initial={{ opacity: 0, scale: 0.9, y: 8 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.9, y: 8 }} transition={{ duration: 0.25, ease: EASE }}
             onClick={() => setOpen(true)} aria-label="Ask PRAMAAN Sahayak" title="Ask Sahayak"
-            className={`fixed z-40 flex h-11 items-center gap-2 rounded-full bg-reg text-[13.5px] font-semibold text-white shadow-[0_6px_20px_#2c5c9a40] transition-colors hover:bg-reg-2 ${compact ? 'bottom-4 right-3 w-11 justify-center' : 'bottom-5 right-5 pl-3.5 pr-4'}`}>
+            className={`fixed z-40 flex h-11 items-center gap-2 rounded-full bg-reg text-[13.5px] font-semibold text-white shadow-[0_6px_20px_#1f5f9440] transition-colors hover:bg-reg-2 ${compact ? 'bottom-4 right-3 w-11 justify-center' : 'bottom-5 right-5 pl-3.5 pr-4'}`}>
             <MessageCircle size={17} />{!compact && ' Ask Sahayak'}
           </motion.button>
         )}
@@ -173,7 +173,7 @@ export function Sahayak() {
             </div>
 
             <form className="border-t border-rule p-2.5" onSubmit={e => { e.preventDefault(); ask(text) }}>
-              <div className="flex items-end gap-2 rounded-[10px] border border-rule-2 bg-sheet px-2.5 py-1.5 focus-within:border-reg focus-within:shadow-[0_0_0_3px_#2c5c9a22]">
+              <div className="flex items-end gap-2 rounded-[3px] border border-rule-2 bg-sheet px-2.5 py-1.5 focus-within:border-reg focus-within:shadow-[0_0_0_3px_#1f5f9422]">
                 <textarea ref={input} rows={1} value={text} onChange={e => setText(e.target.value)} placeholder={lang === 'hi' ? 'अपना सवाल लिखें…' : lang === 'hinglish' ? 'Apna sawaal likhiye…' : 'Ask a question…'}
                   onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ask(text) } }}
                   className="max-h-[120px] min-h-[24px] flex-1 resize-none bg-transparent py-[3px] text-[13px] text-ink outline-none placeholder:text-ink-4" />

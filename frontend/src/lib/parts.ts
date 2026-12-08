@@ -44,7 +44,7 @@ export const STRUCT_NAME: Record<string, string> = {
   flyover: 'Flyover', box_culvert: 'Box culvert', pipe_culvert: 'Pipe culvert', rob: 'Road over bridge', rub: 'Road under bridge', interchange: 'Interchange',
 }
 export const STATUS_LABEL: Record<PartStatus, string> = { complete: 'Complete', in_progress: 'In progress', stalled: 'Work stopped', not_started: 'Not started' }
-export const STATUS_DOT: Record<PartStatus, string> = { complete: '#3f7d4e', in_progress: '#2c5c9a', stalled: '#b3261e', not_started: '#a3abb5' }
+export const STATUS_DOT: Record<PartStatus, string> = { complete: '#3f7d4e', in_progress: '#1f5f94', stalled: '#b3261e', not_started: '#a3abb5' }
 
 const cache = new WeakMap<object, Map<object | null, PartInfo[]>>()
 

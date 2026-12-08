@@ -54,7 +54,7 @@ function Body({ r }: { r: ReportSummary }) {
   const dpr = r.dpr
   return (
     <>
-      <dl className="grid shrink-0 grid-cols-2 gap-px overflow-hidden rounded-[10px] border border-rule bg-rule sm:grid-cols-3 lg:grid-cols-6">
+      <dl className="grid shrink-0 grid-cols-2 gap-px overflow-hidden rounded-[3px] border border-rule bg-rule sm:grid-cols-3 lg:grid-cols-6">
         <Kpi l="Corridors" v={`${r.corridors.length}`} u={`${Math.round(r.length_km)} km`} />
         <Kpi l="Built" v={`${(r.physical * 100).toFixed(1)}%`} u="length-weighted" />
         <Kpi l="Gap to plan" v={`${gap > 0 ? '+' : ''}${gap.toFixed(1)}`} u={`points · plan ${(r.planned * 100).toFixed(1)}%`} tone={gap < -4 ? 'text-crit' : undefined} />
@@ -131,7 +131,7 @@ function CorridorRow({ c, i }: { c: ReportCorridor; i: number }) {
   const rag = RAG_UI[c.rag]
   return (
     <button onClick={() => { setCorridor(c.id); nav('/progress') }} title={c.conclusion}
-      className="grid w-full grid-cols-[76px_minmax(0,1fr)_78px_64px_74px] items-center gap-3 border-b border-[#eceeea] px-4 py-2 text-left hover:bg-reg-wash">
+      className="grid w-full grid-cols-[76px_minmax(0,1fr)_78px_64px_74px] items-center gap-3 border-b border-rule px-4 py-2 text-left hover:bg-reg-wash">
       <div>
         <div className="text-[12.5px] font-semibold text-ink">{c.ref}</div>
         <div className="text-[10.5px] text-ink-4">{Math.round(c.length_km)} km · {c.mode || '–'}</div>
@@ -198,7 +198,7 @@ function Dpr({ dpr }: { dpr: NonNullable<ReportSummary['dpr']> }) {
           </tbody>
         </table>
         <div className="mt-3 text-[12px] font-semibold text-ink">Fix first</div>
-        <ul className="mt-1 divide-y divide-[#eceeea]">
+        <ul className="mt-1 divide-y divide-rule">
           {dpr.top.slice(0, 8).map(t => (
             <li key={t.id}>
               <Link to={`/advisor?obs=${t.id}`} className="group flex gap-2 py-1.5 no-underline">

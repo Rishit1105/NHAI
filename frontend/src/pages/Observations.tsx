@@ -73,7 +73,7 @@ export default function Observations() {
         <div ref={listRef} className="min-h-0 flex-1 overflow-y-auto">
           {list.map(o => (
             <button key={o.id} data-id={o.id} onClick={() => set('obs', o.id)}
-              className={`mb-margin relative block w-full border-b border-[#eceeea] py-2.5 pl-[62px] pr-4 text-left ${o.id === selId ? 'bg-reg-tint' : 'hover:bg-reg-wash'}`}>
+              className={`mb-margin relative block w-full border-b border-rule py-2.5 pl-[62px] pr-4 text-left ${o.id === selId ? 'bg-reg-tint' : 'hover:bg-reg-wash'}`}>
               <span className="absolute left-[18px] top-[13px]"><SevGlyph s={o.severity_final} size={11} /></span>
               <div className="flex items-center gap-2 text-[11px] text-ink-3">
                 <span className="font-semibold text-ink-2">{o.severity_final}</span>

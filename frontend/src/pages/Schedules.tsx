@@ -114,7 +114,7 @@ function Diagram({ sb, ts, a, b, obs }: { sb: any; ts: any; a: number; b: number
     { label: 'Service roads', items: sb.service_roads.map((s: any) => ({ f: s.from, t: s.to, label: `SR${s.sr}`, ev: s.ev, tone: '#7f9ec7', detail: <>Service road {s.sr} · LHS {s.lhs ?? '—'} · RHS {s.rhs ?? '—'} · {s.width} m · {s.tcs}</> })) },
     { label: 'Slip / connecting', items: [...sb.slip_roads, ...sb.connecting_roads].map((s: any) => ({ f: s.from, t: s.to, label: s.tcs ?? '', ev: s.ev, tone: '#9cb3d1', detail: <>Slip/connecting road {s.sr} · {s.total} m · {s.tcs}</> })) },
     { label: 'Separators', items: sb.separators.map((s: any) => ({ f: s.from, t: s.to, label: `S${s.sr}`, ev: s.ev, tone: '#a1a9b3', detail: <>Separator {s.sr} · LHS {s.lhs ?? '—'} · RHS {s.rhs ?? '—'}</> })) },
-    { label: 'Underpasses', items: [...sb.vup, ...sb.lvup, ...sb.pup].map((v: any) => ({ f: v.ch - 12, t: v.ch + 12, label: v.kind, ev: v.ev, tone: '#2c5c9a', detail: <>{v.kind} at {fmtCh(v.ch)} · {v.clear_span} × {v.vertical_clearance} m</> })) },
+    { label: 'Underpasses', items: [...sb.vup, ...sb.lvup, ...sb.pup].map((v: any) => ({ f: v.ch - 12, t: v.ch + 12, label: v.kind, ev: v.ev, tone: '#1f5f94', detail: <>{v.kind} at {fmtCh(v.ch)} · {v.clear_span} × {v.vertical_clearance} m</> })) },
     { label: 'Flyovers / bridges', items: [...sb.flyovers.map((f: any) => ({ ...f, kind: 'Flyover', total_length: f.span_sum })), ...sb.new_major_bridges.map((m: any) => ({ ...m, kind: 'Major bridge' }))].map((v: any) => ({ f: v.ch - v.total_length / 2, t: v.ch + v.total_length / 2, label: v.kind, ev: v.ev, tone: '#244d82', detail: <>{v.kind} at {fmtCh(v.ch)} · {v.total_length} m</> })) },
   ]
   const RH = 26
@@ -124,7 +124,7 @@ function Diagram({ sb, ts, a, b, obs }: { sb: any; ts: any; a: number; b: number
   return (
     <div ref={ref} className="relative">
       <svg viewBox={`0 0 ${W} ${H}`} className="block w-full" style={{ height: H }} preserveAspectRatio="none">
-        {ticks.map(t => <line key={t} x1={x(t)} x2={x(t)} y1={0} y2={H - 18} stroke="#eceee9" vectorEffect="non-scaling-stroke" />)}
+        {ticks.map(t => <line key={t} x1={x(t)} x2={x(t)} y1={0} y2={H - 18} stroke="var(--color-rule)" vectorEffect="non-scaling-stroke" />)}
         {rows.map((r, ri) => (
           <g key={r.label} transform={`translate(0 ${ri * RH})`}>
             {r.items.filter(i => vis(i.f, i.t)).map((i, k) => {

@@ -5,7 +5,7 @@ import { ToneMappingMode } from 'postprocessing'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import * as THREE from 'three'
-import { Pause, Play, Crosshair, Tags, MapPin, Users, ArrowRight } from 'lucide-react'
+import { Pause, Play, Crosshair, Tags, MapPin, Users, ArrowRight, Moon, Sun, Sunset } from 'lucide-react'
 import type { Overlay, Severity, StoryCam, TwinModel, TwinState } from '@/lib/api'
 import { ShotRig, StoryLayer, overlayAnchor } from './StoryLayer'
 import { useStore, useLiveTwin } from '@/lib/store'
@@ -199,10 +199,10 @@ function PartMarks({ cl, parts, a, b, surface, hi, current }: { cl: Centreline; 
     <group>
       <instancedMesh ref={ref} args={[undefined, undefined, 400]} castShadow>
         <boxGeometry args={[0.35, 3.2, 0.35]} />
-        <meshStandardMaterial color="#2c5c9a" emissive="#2c5c9a" emissiveIntensity={0.25} roughness={0.5} />
+        <meshStandardMaterial color="#1f5f94" emissive="#1f5f94" emissiveIntensity={0.25} roughness={0.5} />
       </instancedMesh>
       {current && <EdgeRails cl={cl} a={current.from} b={current.to} surface={surface} />}
-      {hp && hp.pid !== current?.pid && <SpanBand cl={cl} a={Math.max(a, hp.from)} b={Math.min(b, hp.to)} surface={surface} color="#2c5c9a" />}
+      {hp && hp.pid !== current?.pid && <SpanBand cl={cl} a={Math.max(a, hp.from)} b={Math.min(b, hp.to)} surface={surface} color="#1f5f94" />}
     </group>
   )
 }
@@ -259,9 +259,16 @@ function Rain({ on, center }: { on: boolean; center: THREE.Vector3 }) {
   return <lineSegments ref={ref} geometry={geo} frustumCulled={false}><lineBasicMaterial color="#d5dde4" transparent opacity={0.22} depthWrite={false} /></lineSegments>
 }
 
+export type Light = 'day' | 'dusk' | 'night'
+const LIGHT: Record<Light, { sky: string; alt: number; sun: string; power: number; amb: number; env: number }> = {
+  day: { sky: '#dde5ea', alt: 0.62, sun: '#fff0d9', power: 3.6, amb: 0.38, env: 0.6 },
+  dusk: { sky: '#d9b79c', alt: 0.16, sun: '#ffab66', power: 3.0, amb: 0.3, env: 0.42 },
+  night: { sky: '#1c2735', alt: 0.5, sun: '#9db8e8', power: 0.55, amb: 0.22, env: 0.12 },
+}
+
 export interface StoryProp { range: [number, number]; cam: StoryCam; overlays: Overlay[]; show: string[] }
 
-export function TwinView({ cid, className = '', part = null, story = null }: { cid: string; full?: boolean; className?: string; part?: PartInfo | null; story?: StoryProp | null }) {
+export function TwinView({ cid, className = '', part = null, story = null, hero = false, paused = false, light: fixedLight }: { cid: string; full?: boolean; className?: string; part?: PartInfo | null; story?: StoryProp | null; hero?: boolean; paused?: boolean; light?: Light }) {
   useLiveTwin(cid)
   const nav = useNavigate()
   const { geo, model, live, focus, loadTwin, setFocus, selectedObs, selectObs } = useStore()
@@ -409,10 +416,14 @@ export function TwinView({ cid, className = '', part = null, story = null }: { c
     return out
   }, [cl, m, show.labels, show.pins, a, b, pins, pinHover, selectedObs, parts, partHover, part, surface, nav, cid, story])
   const wrap = useRef<HTMLDivElement>(null)
-  const sun = useMemo(() => new THREE.Vector3(0.55, rain ? 0.22 : 0.62, 0.38).normalize(), [rain])
+  const [pickedLight, setLight] = useState<Light>('day')
+  const light = fixedLight ?? pickedLight
+  const L = LIGHT[light]
+  const haze = rain ? (light === 'night' ? '#1c2735' : '#b7c0c7') : L.sky
+  const sun = useMemo(() => new THREE.Vector3(0.55, rain ? 0.22 : L.alt, 0.38).normalize(), [rain, L])
 
   return (
-    <div ref={wrap} tabIndex={-1} className={`relative overflow-hidden bg-[#dfe6ea] outline-none ${story ? 'h-full w-full' : 'rounded-[10px] border border-rule'} ${className}`}
+    <div ref={wrap} tabIndex={-1} className={`relative overflow-hidden bg-rule outline-none ${story ? 'h-full w-full' : 'rounded-[3px] border border-rule'} ${className}`}
       onPointerDown={e => { if ((e.target as HTMLElement).tagName === 'CANVAS') { dragging.current = true; wrap.current?.focus({ preventScroll: true }) } }}
       onPointerUp={() => { dragging.current = false }} onPointerLeave={() => { dragging.current = false }}
       onKeyDown={e => {
@@ -428,21 +439,21 @@ export function TwinView({ cid, className = '', part = null, story = null }: { c
         else setFocus(cid, Math.min(cl.ch1, Math.max(cl.ch0, f + d * sign)))
       }}>
       {ready && (
-        <Canvas shadows dpr={lowQ ? 1 : [1, 1.25]} camera={{ position: initialCam, fov: 40, near: 1, far: 40000 }} gl={{ antialias: false, preserveDrawingBuffer: true, powerPreference: 'high-performance', toneMappingExposure: 1.0 }}
+        <Canvas frameloop={paused ? 'never' : 'always'} shadows dpr={lowQ ? 1 : [1, 1.25]} camera={{ position: initialCam, fov: 40, near: 1, far: 40000 }} gl={{ antialias: false, preserveDrawingBuffer: true, powerPreference: 'high-performance', toneMappingExposure: 1.0 }}
           onPointerMissed={() => selectObs(null)} onCreated={s => { (window as any).__three = s }}>
           <PerformanceMonitor onDecline={() => setLowQ(true)} flipflops={2} />
-          <fog attach="fog" args={[rain ? '#b7c0c7' : '#dde5ea', rain ? 700 : 1600, rain ? 4200 : 9500]} />
-          <color attach="background" args={[rain ? '#b7c0c7' : '#dde5ea']} />
-          <Sky distance={30000} sunPosition={[sun.x, sun.y, sun.z]} turbidity={rain ? 14 : 4.2} rayleigh={rain ? 1.6 : 0.9} mieCoefficient={0.0035} mieDirectionalG={0.82} />
-          <Environment resolution={128} frames={1} environmentIntensity={rain ? 0.55 : 0.6}>
+          <fog attach="fog" args={[haze, rain ? 700 : 1600, rain ? 4200 : 9500]} />
+          <color attach="background" args={[haze]} />
+          {light !== 'night' && <Sky distance={30000} sunPosition={[sun.x, sun.y, sun.z]} turbidity={rain ? 14 : 4.2} rayleigh={rain ? 1.6 : 0.9} mieCoefficient={0.0035} mieDirectionalG={0.82} />}
+          <Environment key={light} resolution={128} frames={1} environmentIntensity={rain ? Math.min(0.55, L.env) : L.env}>
             <Lightformer form="ring" intensity={1.6} color="#dbe7f5" scale={30} position={[0, 18, 0]} rotation={[Math.PI / 2, 0, 0]} />
             <Lightformer form="rect" intensity={rain ? 1.5 : 5} color="#fff1d8" scale={[10, 6, 1]} position={[sun.x * 20, sun.y * 20, sun.z * 20]} target={[0, 0, 0]} />
             <Lightformer form="rect" intensity={0.8} color="#b8c9dc" scale={[40, 6, 1]} position={[-16, 4, -10]} target={[0, 0, 0]} />
             <Lightformer form="rect" intensity={0.5} color="#a08a66" scale={[40, 40, 1]} position={[0, -12, 0]} rotation={[-Math.PI / 2, 0, 0]} />
           </Environment>
-          <hemisphereLight args={['#eef4fb', '#8d7d5e', rain ? 0.9 : 0.38]} />
+          <hemisphereLight args={['#eef4fb', '#8d7d5e', rain ? L.amb * 2.4 : L.amb]} />
           <primitive object={sunTarget} position={[target.x, target.y, target.z]} />
-          <directionalLight ref={l => { if (l) { l.shadow.camera.updateProjectionMatrix(); l.shadow.needsUpdate = true } }} position={[target.x + sun.x * 1600, target.y + sun.y * 1600, target.z + sun.z * 1600]} target={sunTarget} intensity={rain ? 1.0 : 3.6} color="#fff0d9"
+          <directionalLight ref={l => { if (l) { l.shadow.camera.updateProjectionMatrix(); l.shadow.needsUpdate = true } }} position={[target.x + sun.x * 1600, target.y + sun.y * 1600, target.z + sun.z * 1600]} target={sunTarget} intensity={rain ? L.power * 0.28 : L.power} color={L.sun}
             castShadow shadow-mapSize={lowQ ? [1536, 1536] : [2048, 2048]} shadow-camera-left={-420} shadow-camera-right={420} shadow-camera-top={420} shadow-camera-bottom={-420} shadow-camera-near={200} shadow-camera-far={3600} shadow-bias={-0.00025} shadow-normalBias={0.6} />
           <Terrain cl={cl!} box={[box![0] - 7000, box![1] - 7000, box![2] + 7000, box![3] + 7000]} zImg={13} zDem={11} seg={110} drop={4} hole={box!} />
           <group onDoubleClick={e => { e.stopPropagation(); const ch = cl!.nearest(e.point.x, e.point.z, camCh); if (part) setLocalCh(Math.min(b - 40, Math.max(a + 40, ch))); else { setFly(false); setFocus(cid, ch) } }}>
@@ -501,6 +512,7 @@ export function TwinView({ cid, className = '', part = null, story = null }: { c
           </button>
           <button className="btn btn-sm btn-ghost" title="Re-centre on focus chainage" onClick={() => { setFly(false); if (cl && controls.current) controls.current.object.position.copy(camOffset(cl, f, camDist)) }}><Crosshair size={14} /></button>
           <span className="mx-0.5 h-5 w-px bg-rule" />
+          <button className="btn btn-sm btn-ghost" title={`Light: ${light}. Click to change`} aria-label={`Light: ${light}. Change`} onClick={() => setLight(l => (l === 'day' ? 'dusk' : l === 'dusk' ? 'night' : 'day'))}>{light === 'day' ? <Sun size={14} /> : light === 'dusk' ? <Sunset size={14} /> : <Moon size={14} />}</button>
           <button className={`btn btn-sm ${show.pins ? 'btn-ghost text-reg' : 'btn-ghost text-ink-3'}`} title="Observation pins" onClick={() => setShow(s => ({ ...s, pins: !s.pins }))}><MapPin size={14} /></button>
           <button className={`btn btn-sm ${show.crews ? 'btn-ghost text-reg' : 'btn-ghost text-ink-3'}`} title="Crews & plant" onClick={() => setShow(s => ({ ...s, crews: !s.crews }))}><Users size={14} /></button>
           <button className={`btn btn-sm ${show.labels ? 'btn-ghost text-reg' : 'btn-ghost text-ink-3'}`} title="Part tags: every package and structure; click one to open its twin" onClick={() => setShow(s => ({ ...s, labels: !s.labels }))}><Tags size={14} /><span className="hidden sm:inline">Parts</span></button>
@@ -512,11 +524,11 @@ export function TwinView({ cid, className = '', part = null, story = null }: { c
           <div className="rounded-lg border border-rule bg-sheet/95 px-3 py-2 text-[12px] text-ink-2 shadow-sm">Loading terrain & imagery for {fmtCh(a)} – {fmtCh(b)}…</div>
         </div>
       )}
-      {!ready && <div className="absolute inset-0 grid place-items-center text-[12.5px] text-ink-3">Building corridor model…</div>}
+      {!ready && !hero && <div className="absolute inset-0 grid place-items-center text-[12.5px] text-ink-3">Building corridor model…</div>}
 
       <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col gap-2 p-3">
         {cl && !part && !story && <TravelBar cl={cl} parts={parts} f={f} a={a} b={b} onTravel={ch => { setFly(false); setFocus(cid, ch) }} />}
-        <div className="flex items-end justify-between gap-3">
+        <div className={`flex items-end justify-between gap-3 ${hero ? 'lg:pr-2' : ''}`}>
         {story ? <span /> : <LayerLegend />}
         <div className="pointer-events-auto flex flex-col items-end gap-1">
           <span className="sim-tag">Progress: simulated AI-MC feed{m && m.id !== 'nh753b' ? (m.layout_source?.includes('synthetic') ? ' · layout from synthetic DPR' : ' · layout parametric') : ''}</span>
@@ -573,10 +585,10 @@ function PartTag({ p, open, onEnter, onLeave, onOpen }: { p: PartInfo; open: boo
           <span className="block w-[208px] border-t border-rule px-2 pb-2 pt-1.5 text-[11.5px]">
             <span className="block font-semibold text-ink">{p.name}</span>
             <span className="ch block text-[10.5px] text-ink-3">{fmtCh(p.from)} – {fmtCh(p.to)}</span>
-            <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-[#e6e9e4]"><span className="block h-full rounded-full bg-reg" style={{ width: `${pc}%` }} /></span>
+            <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-rule"><span className="block h-full rounded-full bg-reg" style={{ width: `${pc}%` }} /></span>
             <span className="mt-1 flex justify-between text-[11px] text-ink-2"><span>{p.status === 'complete' ? 'Complete' : `Now: ${p.stage}`}</span>{p.working && <span className="text-reg">crew on site</span>}</span>
             {p.eta && p.status !== 'complete' && <span className="mt-0.5 block text-[11px] text-ink-2">Done in {fmtDays(p.eta.eta_days)} · {fmtDate(p.eta.eta)}</span>}
-            {p.issues.filter(i => i.status === 'open').slice(0, 2).map((i, k) => <span key={k} className={`mt-1 block rounded px-1.5 py-1 text-[10.5px] leading-snug ${i.type === 'stoppage' ? 'bg-crit-tint text-crit' : 'bg-[#fdf0e3] text-major-ink'}`}>{i.title}</span>)}
+            {p.issues.filter(i => i.status === 'open').slice(0, 2).map((i, k) => <span key={k} className={`mt-1 block rounded px-1.5 py-1 text-[10.5px] leading-snug ${i.type === 'stoppage' ? 'bg-crit-tint text-crit' : 'bg-major-tint text-major-ink'}`}>{i.title}</span>)}
             <span className="mt-1.5 flex items-center gap-1 font-semibold text-reg">Open part twin <ArrowRight size={12} /></span>
           </span>
         )}
@@ -611,7 +623,7 @@ function TravelBar({ cl, parts, f, a, b, onTravel }: { cl: Centreline; parts: Pa
         onPointerDown={e => { (e.target as HTMLElement).setPointerCapture(e.pointerId); move(e) }}
         onPointerMove={e => { if (drag !== null) move(e) }}
         onPointerUp={e => { onTravel(at(e)); setDrag(null) }}>
-        <div className="absolute inset-x-0 top-1/2 flex h-[6px] -translate-y-1/2 overflow-hidden rounded-full bg-[#e6e9e4]">
+        <div className="absolute inset-x-0 top-1/2 flex h-[6px] -translate-y-1/2 overflow-hidden rounded-full bg-rule">
           {roads.map(p => <span key={p.pid} className="absolute top-0 h-full" style={{ left: x(p.from), width: `${((p.to - p.from) / L) * 100}%`, background: STATUS_DOT[p.status], opacity: p.status === 'complete' ? 0.55 : 0.9 }} />)}
         </div>
         <div className="absolute top-0 h-full rounded border border-reg/50 bg-reg/10" style={{ left: x(Math.max(cl.ch0, a)), width: `${((Math.min(cl.ch1, b) - Math.max(cl.ch0, a)) / L) * 100}%` }} />

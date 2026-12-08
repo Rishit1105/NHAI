@@ -21,11 +21,11 @@ function RadiusChart({ hcr }: { hcr: H[] }) {
   const y = (r: number) => T + (1 - (Math.log10(Math.max(150, Math.min(20000, r))) - lo) / (hi - lo)) * (Hh - T - B)
   const { tip, setTip } = useTip()
   const ref = useRef<HTMLDivElement>(null)
-  const col = (r: number) => (r < 250 ? '#b3261e' : r < 400 ? '#e8710a' : '#2c5c9a')
+  const col = (r: number) => (r < 250 ? '#b3261e' : r < 400 ? '#e8710a' : '#1f5f94')
   return (
     <div ref={ref} className="relative">
       <svg viewBox={`0 0 ${W} ${Hh}`} className="block h-[250px] w-full" preserveAspectRatio="none">
-        {[200, 500, 1000, 2000, 5000, 10000].map(v => <g key={v}><line x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke="#eceee9" vectorEffect="non-scaling-stroke" /></g>)}
+        {[200, 500, 1000, 2000, 5000, 10000].map(v => <g key={v}><line x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke="var(--color-rule)" vectorEffect="non-scaling-stroke" /></g>)}
         <line x1={L} x2={W - R} y1={y(250)} y2={y(250)} stroke="#b3261e" strokeDasharray="6 4" vectorEffect="non-scaling-stroke" />
         <line x1={L} x2={W - R} y1={y(400)} y2={y(400)} stroke="#e8710a" strokeDasharray="6 4" vectorEffect="non-scaling-stroke" />
         {curves.map(h => (
@@ -56,12 +56,12 @@ function ProfileChart({ vcr }: { vcr: V[] }) {
   return (
     <div ref={ref} className="relative">
       <svg viewBox={`0 0 ${W} ${Hh}`} className="block h-[230px] w-full" preserveAspectRatio="none">
-        {ticks.map(v => <line key={v} x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke="#eceee9" vectorEffect="non-scaling-stroke" />)}
-        <path d={`M${x(pts[0].pvi)},${Hh - B} ` + pts.map(p => `L${x(p.pvi)},${y(p.elev)}`).join(' ') + ` L${x(pts[pts.length - 1].pvi)},${Hh - B}Z`} fill="#2c5c9a" opacity={0.06} />
+        {ticks.map(v => <line key={v} x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke="var(--color-rule)" vectorEffect="non-scaling-stroke" />)}
+        <path d={`M${x(pts[0].pvi)},${Hh - B} ` + pts.map(p => `L${x(p.pvi)},${y(p.elev)}`).join(' ') + ` L${x(pts[pts.length - 1].pvi)},${Hh - B}Z`} fill="#1f5f94" opacity={0.06} />
         {pts.slice(0, -1).map((p, i) => {
           const q = pts[i + 1]
           const g = Math.abs(((q.elev - p.elev) / (q.pvi - p.pvi)) * 100)
-          const c = g > 3.3 + 1e-6 ? '#b3261e' : g > 2.5 + 1e-6 ? '#e8710a' : '#2c5c9a'
+          const c = g > 3.3 + 1e-6 ? '#b3261e' : g > 2.5 + 1e-6 ? '#e8710a' : '#1f5f94'
           return <line key={i} x1={x(p.pvi)} y1={y(p.elev)} x2={x(q.pvi)} y2={y(q.elev)} stroke={c} strokeWidth={2} vectorEffect="non-scaling-stroke"
             onMouseEnter={e => { const r = ref.current!.getBoundingClientRect(); setTip({ x: e.clientX - r.left, y: e.clientY - r.top, html: <><b className="ch">{fmtCh(p.pvi)} → {fmtCh(q.pvi)}</b><br />grade {g.toFixed(2)}%<br />FRL {p.elev.toFixed(2)} → {q.elev.toFixed(2)} m</> }) }}
             onMouseLeave={() => setTip(null)} />

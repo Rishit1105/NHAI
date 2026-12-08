@@ -77,7 +77,7 @@ export default function Documents() {
             <div className="flex gap-1.5">{STAGES.map(s => <span key={s} className={`chip ${STAGES.indexOf(s) < STAGES.indexOf(job.stage) || job.status === 'done' ? 'border-ok/40 bg-ok-tint text-ok' : s === job.stage ? 'border-reg/40 bg-reg-tint text-reg' : ''}`}>{s}</span>)}</div>
             <div className="ml-auto truncate text-[12px] text-ink-3">{job.msg}</div>
           </div>
-          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#eceee9]"><div className="h-full rounded-full bg-reg transition-[width] duration-300" style={{ width: `${job.status === 'done' ? 100 : (STAGES.indexOf(job.stage) + job.frac) * 25}%` }} /></div>
+          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-rule"><div className="h-full rounded-full bg-reg transition-[width] duration-300" style={{ width: `${job.status === 'done' ? 100 : (STAGES.indexOf(job.stage) + job.frac) * 25}%` }} /></div>
           {job.summary && <div className="mt-2 text-[12px] text-ink-2">{job.summary.documents} documents · {job.summary.pages} pages · {int(job.summary.entities)} entities · {int(job.summary.checks)} checks · {job.summary.seconds}s</div>}
         </motion.section>
       )}
@@ -114,7 +114,7 @@ export default function Documents() {
         <div className="flex flex-col gap-4">
           <section className="panel">
             <div className="panel-head"><span className="panel-title">Key facts, with provenance</span></div>
-            <dl className="divide-y divide-[#eceeea]">
+            <dl className="divide-y divide-rule">
               {facts.map(([l, v, ev]) => (
                 <div key={l} className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 px-4 py-2 text-[12.5px]"><dt className="text-ink-3">{l}</dt><dd className="text-right font-medium text-ink"><Src ev={ev} title={l}>{v}</Src></dd></div>
               ))}
@@ -123,7 +123,7 @@ export default function Documents() {
           <section className="panel">
             <div className="panel-head"><span className="panel-title">Schedule B entities rebuilt</span></div>
             <div className="px-4 py-2">
-              {entities.map(([l, n]) => <div key={l} className="flex justify-between border-b border-[#eceeea] py-1.5 text-[12.5px] last:border-0"><span className="text-ink-2">{l}</span><span className="num font-semibold text-ink">{n}</span></div>)}
+              {entities.map(([l, n]) => <div key={l} className="flex justify-between border-b border-rule py-1.5 text-[12.5px] last:border-0"><span className="text-ink-2">{l}</span><span className="num font-semibold text-ink">{n}</span></div>)}
             </div>
           </section>
         </div>

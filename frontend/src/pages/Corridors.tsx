@@ -14,7 +14,7 @@ function Shape({ id }: { id: string }) {
   const k = Math.cos(((y0 + y1) / 2) * Math.PI / 180)
   const w = (x1 - x0) * k, h = y1 - y0, s = Math.max(w, h) || 1
   const d = pts.map((p, i) => `${i ? 'L' : 'M'}${(8 + (((p[1] - x0) * k) / s) * 104 + (104 - (w / s) * 104) / 2).toFixed(1)},${(6 + ((y1 - p[2]) / s) * 52 + (52 - (h / s) * 52) / 2).toFixed(1)}`).join('')
-  return <svg width="120" height="64" viewBox="0 0 120 64" className="rounded bg-sheet-2"><path d={d} fill="none" stroke="#2c5c9a" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" /></svg>
+  return <svg width="120" height="64" viewBox="0 0 120 64" className="rounded bg-sheet-2"><path d={d} fill="none" stroke="#1f5f94" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" /></svg>
 }
 
 export default function Corridors() {
@@ -37,7 +37,7 @@ export default function Corridors() {
                 <td><div>{c.lanes}</div><div className="text-[11.5px] text-ink-3">{c.mode} · {c.stage}</div></td>
                 <td className="r num">{(c.length_m / 1000).toFixed(1)} km</td>
                 <td>
-                  <div className="flex items-center gap-2"><div className="relative h-2 flex-1 overflow-hidden rounded-full bg-[#eceee9]"><div className="absolute inset-y-0 left-0 rounded-full bg-reg" style={{ width: `${c.physical * 100}%` }} /><div className="absolute inset-y-[-2px] w-[2px] bg-ink" style={{ left: `${c.planned * 100}%` }} title={`planned ${pct(c.planned)}`} /></div>
+                  <div className="flex items-center gap-2"><div className="relative h-2 flex-1 overflow-hidden rounded-full bg-rule"><div className="absolute inset-y-0 left-0 rounded-full bg-reg" style={{ width: `${c.physical * 100}%` }} /><div className="absolute inset-y-[-2px] w-[2px] bg-ink" style={{ left: `${c.planned * 100}%` }} title={`planned ${pct(c.planned)}`} /></div>
                     <span className="num w-12 text-right font-semibold text-ink">{pct(c.physical, 0)}</span></div>
                   <div className={`mt-0.5 text-[11px] ${c.physical < c.planned ? 'text-major-ink' : 'text-ok'}`}>{((c.physical - c.planned) * 100).toFixed(1)} pts vs plan {c.weather === 'Rain' && <CloudRain size={11} className="inline text-adv" />}</div>
                 </td>

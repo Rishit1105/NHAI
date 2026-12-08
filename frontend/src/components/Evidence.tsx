@@ -6,7 +6,7 @@ import { api, pageUrl, type Evidence, type Review, type Risk, type Tone } from '
 import { SEV_HEX, SEV_TINT } from './Severity'
 
 const EASE = [0.16, 1, 0.3, 1] as const
-const REF_HEX = '#2c5c9a'
+const REF_HEX = '#1f5f94'
 /** the risk note goes below the value unless the value is in the lower part of the page */
 const NOTE_BELOW = 0.62
 const TONE_TEXT: Record<Tone, string> = { good: 'text-ok', bad: 'text-crit', neutral: 'text-ink-2', info: 'text-reg' }
@@ -67,7 +67,7 @@ function Where({ e, children }: { e: Evidence; children?: ReactNode }) {
     <div className="flex shrink-0 flex-wrap items-center gap-x-2 gap-y-1 border-b border-rule bg-sheet px-3 py-1.5 text-[12px]">
       <span className="truncate font-semibold text-ink" title={e.doc_title}>{e.doc_title}</span>
       {e.table && <><span className="text-ink-4">›</span><span className="truncate text-ink-2">{e.table}</span></>}
-      {e.row_text && <span className="max-w-[46ch] truncate rounded bg-[#fff6d9] px-1.5 py-px font-mono text-[11px] text-ink-2" title={e.row_text}>{e.row_text}</span>}
+      {e.row_text && <span className="max-w-[46ch] truncate rounded bg-minor-tint px-1.5 py-px font-mono text-[11px] text-ink-2" title={e.row_text}>{e.row_text}</span>}
       <div className="ml-auto flex items-center gap-1">{children}</div>
     </div>
   )
@@ -161,7 +161,7 @@ function PageImage({ e, lens }: { e: Evidence; lens: Lens }) {
         <button className="btn btn-ghost btn-sm num min-w-[64px] justify-center text-[11.5px]" onClick={() => setZoom(1)} title="Fit the page to the width">{zoom === 1 ? 'Fit width' : `${Math.round(zoom * 100)}%`}</button>
         <button className="btn btn-ghost btn-sm !px-1.5" onClick={() => setZoom(z => Math.min(5, +(z * 1.25).toFixed(2)))} aria-label="Zoom in"><ZoomIn size={14} /></button>
       </Where>
-      <div ref={scRef} className={`min-h-0 flex-1 overflow-auto bg-[#e3e7e2] ${zoom > 1 ? 'cursor-grab active:cursor-grabbing' : ''}`} onPointerDown={pan}>
+      <div ref={scRef} className={`min-h-0 flex-1 overflow-auto bg-rule ${zoom > 1 ? 'cursor-grab active:cursor-grabbing' : ''}`} onPointerDown={pan}>
         <div className="w-max min-w-full px-6 py-5">
           {!loaded && <div className="mx-auto animate-pulse rounded bg-white/70" style={{ width: W, height: Math.min(H, 900) }} />}
           {url && (
@@ -211,19 +211,19 @@ function SheetWindow({ e, lens }: { e: Evidence; lens: Lens }) {
           {!w ? <div className="m-4 h-64 animate-pulse rounded bg-sheet-2" /> : (
             <table className="border-separate border-spacing-0 font-mono text-[11.5px]">
               <thead><tr>
-                <th className="sticky left-0 top-0 z-20 border-b border-r border-rule bg-[#eef1ed] px-2 py-1" />
-                {w.cols.map(c => <th key={c} className="sticky top-0 z-10 min-w-[84px] border-b border-r border-rule bg-[#eef1ed] px-2 py-1 text-center font-semibold text-ink-3">{c}</th>)}
+                <th className="sticky left-0 top-0 z-20 border-b border-r border-rule bg-rule px-2 py-1" />
+                {w.cols.map(c => <th key={c} className="sticky top-0 z-10 min-w-[84px] border-b border-r border-rule bg-rule px-2 py-1 text-center font-semibold text-ink-3">{c}</th>)}
               </tr></thead>
               <tbody>
                 {w.rows.map((r, ri) => (
                   <tr key={ri}>
-                    <td className="sticky left-0 z-10 border-b border-r border-rule bg-[#eef1ed] px-2 py-1 text-right text-ink-3">{w.origin[0] + ri}</td>
+                    <td className="sticky left-0 z-10 border-b border-r border-rule bg-rule px-2 py-1 text-right text-ink-3">{w.origin[0] + ri}</td>
                     {r.map((v, ci) => {
                       const ref = `${w.cols[ci]}${w.origin[0] + ri}`
                       const on = hl.has(ref)
                       const bad = typeof v === 'string' && v.startsWith('#')
                       return (
-                        <td key={ci} data-hl={on ? '' : undefined} className={`relative max-w-[260px] truncate border-b border-r border-[#eceeea] px-2 py-1 ${on ? 'font-semibold text-ink' : bad ? 'text-crit' : lens?.show ? 'text-ink-3' : 'text-ink-2'}`}
+                        <td key={ci} data-hl={on ? '' : undefined} className={`relative max-w-[260px] truncate border-b border-r border-rule px-2 py-1 ${on ? 'font-semibold text-ink' : bad ? 'text-crit' : lens?.show ? 'text-ink-3' : 'text-ink-2'}`}
                           style={on ? { background: tint, outline: `2px solid ${col}`, outlineOffset: -2 } : undefined} title={String(v)}>
                           {String(v)}
                           {on && lens?.show && <motion.span className="pointer-events-none absolute inset-0" style={{ outline: `2px solid ${col}` }} initial={{ opacity: 0.9, scale: 1 }} animate={{ opacity: 0, scale: 1.35 }} transition={{ duration: 1.3, repeat: 2, ease: 'easeOut' }} />}

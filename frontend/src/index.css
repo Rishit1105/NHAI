@@ -13,45 +13,58 @@
   --font-sans: "Public Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
 
-  /* government-paper ground, blue-black ink */
-  --color-paper: #f3f5f2;
-  --color-sheet: #ffffff;
-  --color-sheet-2: #f8f9f7;
-  --color-rule: #dfe3de;
-  --color-rule-2: #cbd1ca;
-  --color-ink: #18212d;
-  --color-ink-2: #3f4b5a;
-  --color-ink-3: #66717e;
-  --color-ink-4: #8b95a0;
+  /* survey paper, charcoal ink */
+  --color-paper: #e9e6dc;
+  --color-sheet: #f4f2eb;
+  --color-sheet-2: #edeae1;
+  --color-rule: #d5d0c2;
+  --color-rule-2: #b7b1a1;
+  --color-ink: #1b2125;
+  --color-ink-2: #3c4449;
+  --color-ink-3: #59615f;
+  --color-ink-4: #7d827d;
 
-  /* register blue: selection, links, primary */
-  --color-reg: #2c5c9a;
-  --color-reg-2: #244d82;
-  --color-reg-tint: #e6edf6;
-  --color-reg-wash: #f1f5fa;
+  /* survey blue: selection, links, primary */
+  --color-reg: #1f5f94;
+  --color-reg-2: #184c78;
+  --color-reg-tint: #d9e4ea;
+  --color-reg-wash: #e6eaea;
 
   /* MB printed margin ruling */
   --color-margin: #d4877d;
 
   /* stamp violet — officer decisions only */
-  --color-stamp: #5b3fa8;
-  --color-stamp-tint: #eee9f8;
+  --color-stamp: #5f3d9c;
+  --color-stamp-tint: #e5dff0;
 
   /* severity (status) — always paired with glyph + label */
   --color-crit: #b3261e;
-  --color-crit-tint: #fbe9e7;
-  --color-major: #e8710a;
+  --color-crit-tint: #f3dcd5;
+  --color-major: #d2600a;
   --color-major-ink: #a8500a;
-  --color-major-tint: #fdf0e3;
-  --color-minor: #b88a00;
-  --color-minor-tint: #fbf4dc;
+  --color-major-tint: #f5e3cc;
+  --color-minor: #8a6800;
+  --color-minor-tint: #f0e7c6;
   --color-adv: #3d74b8;
-  --color-adv-tint: #e8f0fa;
-  --color-ok: #1e8c6e;
-  --color-ok-tint: #e3f3ee;
+  --color-adv-tint: #dbe5ec;
+  --color-ok: #17705a;
+  --color-ok-tint: #d9e8dd;
+
+  /* saffron: the accent on dark grounds and the landing page */
+  --color-saf: #e2641a;
+  --color-saf-2: #f5b25c;
+  --color-night: #1b2125;
+  --color-night-2: #262d32;
+
+  /* a drawing sheet has square corners */
+  --radius-sm: 2px;
+  --radius-md: 2px;
+  --radius-lg: 3px;
+  --radius-xl: 3px;
+  --radius-2xl: 4px;
 
   /* chart series */
-  --color-s1: #2c5c9a;
+  --color-s1: #1f5f94;
   --color-s2: #d2782a;
   --color-s3: #1e8c6e;
 }
@@ -67,47 +80,47 @@
 html, body, #root { height: 100%; }
 body { margin: 0; overflow: hidden; }
 
-::selection { background: #cfdcef; color: var(--color-ink); }
-:focus-visible { outline: 2px solid var(--color-reg); outline-offset: 2px; border-radius: 4px; }
-a { color: var(--color-reg); text-underline-offset: 3px; }
+::selection { background: #cfdde6; color: var(--color-ink); }
+:focus-visible { outline: 2px solid var(--color-reg); outline-offset: 2px; border-radius: 2px; }
+@layer base { a { color: var(--color-reg); text-underline-offset: 3px; } }
 input, textarea, select { caret-color: var(--color-reg); }
 
-* { scrollbar-width: thin; scrollbar-color: #c3cac3 transparent; }
+* { scrollbar-width: thin; scrollbar-color: #b7b1a1 transparent; }
 *::-webkit-scrollbar { width: 10px; height: 10px; }
-*::-webkit-scrollbar-thumb { background: #c9cfc8; border-radius: 8px; border: 3px solid var(--color-paper); }
+*::-webkit-scrollbar-thumb { background: #b7b1a1; border-radius: 8px; border: 3px solid var(--color-paper); }
 *::-webkit-scrollbar-track { background: transparent; }
 
 .num { font-variant-numeric: tabular-nums; }
 .ch { font-family: var(--font-mono); font-size: 0.92em; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
 
 /* hairline panel — the book's page */
-.panel { background: var(--color-sheet); border: 1px solid var(--color-rule); border-radius: 10px; }
+.panel { background: var(--color-sheet); border: 1px solid var(--color-rule); border-radius: 3px; }
 .panel-head { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--color-rule); }
 .panel-title { font-size: 13.5px; font-weight: 650; color: var(--color-ink); letter-spacing: -0.005em; }
 
 /* MB ruled margin: the printed double rule down the page edge */
 .mb-margin { background-image: linear-gradient(to right, transparent 0 46px, var(--color-margin) 46px 47px, transparent 47px 50px, var(--color-margin) 50px 51px, transparent 51px); }
 
-.btn { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 7px; font-size: 13px; font-weight: 600;
+.btn { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 13px; border-radius: 2px; font-size: 13px; font-weight: 600;
   border: 1px solid var(--color-rule-2); background: var(--color-sheet); color: var(--color-ink); cursor: pointer;
   transition: background .15s, border-color .15s, color .15s, box-shadow .15s; white-space: nowrap; }
-.btn:hover { background: var(--color-sheet-2); border-color: #b6bdb5; }
+.btn:hover { background: var(--color-sheet-2); border-color: #8f8979; }
 .btn:disabled { opacity: .5; cursor: not-allowed; }
-.btn-primary { background: var(--color-reg); border-color: var(--color-reg); color: #fff; }
-.btn-primary:hover { background: var(--color-reg-2); border-color: var(--color-reg-2); }
+.btn-primary { background: var(--color-ink); border-color: var(--color-ink); color: var(--color-sheet); }
+.btn-primary:hover { background: #333c42; border-color: #333c42; }
 .btn-stamp { background: var(--color-stamp); border-color: var(--color-stamp); color: #fff; }
-.btn-stamp:hover { background: #4b3290; }
+.btn-stamp:hover { background: #7f2159; }
 .btn-ghost { border-color: transparent; background: transparent; }
 .btn-ghost:hover { background: var(--color-reg-wash); border-color: transparent; }
-.btn-sm { height: 26px; padding: 0 9px; font-size: 12px; border-radius: 6px; }
+.btn-sm { height: 26px; padding: 0 9px; font-size: 12px; border-radius: 2px; }
 
-.field { height: 32px; border: 1px solid var(--color-rule-2); border-radius: 7px; background: var(--color-sheet); padding: 0 10px; font-size: 13px; color: var(--color-ink); }
-.field:focus { outline: none; border-color: var(--color-reg); box-shadow: 0 0 0 3px #2c5c9a22; }
+.field { height: 32px; border: 1px solid var(--color-rule-2); border-radius: 2px; background: var(--color-sheet); padding: 0 10px; font-size: 13px; color: var(--color-ink); }
+.field:focus { outline: none; border-color: var(--color-reg); box-shadow: 0 0 0 3px #1f5f9422; }
 
 .tbl { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 12.5px; }
 .tbl th { position: sticky; top: 0; z-index: 1; background: var(--color-sheet-2); text-align: left; font-weight: 600; color: var(--color-ink-3);
   font-size: 11.5px; padding: 7px 10px; border-bottom: 1px solid var(--color-rule); white-space: nowrap; }
-.tbl td { padding: 7px 10px; border-bottom: 1px solid #eceeea; vertical-align: top; color: var(--color-ink-2); }
+.tbl td { padding: 7px 10px; border-bottom: 1px solid var(--color-rule); vertical-align: top; color: var(--color-ink-2); }
 .tbl tr:hover td { background: var(--color-reg-wash); }
 .tbl tr.sel td { background: var(--color-reg-tint); }
 .tbl td.r, .tbl th.r { text-align: right; }
@@ -122,3 +135,31 @@ input, textarea, select { caret-color: var(--color-reg); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+@layer base { h1 { letter-spacing: -0.022em; } }
+/* a plate: the flat label that floats over a 3-D sheet */
+.plate { background: color-mix(in srgb, var(--color-sheet) 95%, transparent); border: 1px solid var(--color-rule-2); border-radius: 2px; box-shadow: 0 2px 10px rgba(27,33,37,.10); }
+.seg { display: inline-flex; }
+.seg button { height: 34px; padding: 0 13px; font-size: 13px; font-weight: 550; color: var(--color-ink-2); white-space: nowrap; }
+.seg button[aria-pressed=true] { background: var(--color-ink); color: var(--color-sheet); }
+input[type=range] { accent-color: var(--color-saf); }
+
+/* ---- dark theme. Setting the tokens again restyles every component inside. */
+.dark {
+  color-scheme: dark; color: var(--color-ink);
+  --color-paper: #13181b; --color-sheet: #1b2125; --color-sheet-2: #22292e; --color-rule: #323b41; --color-rule-2: #4a555c;
+  --color-ink: #efece4; --color-ink-2: #c9c8c0; --color-ink-3: #a0a39f; --color-ink-4: #7d827d;
+  --color-reg: #85bde9; --color-reg-2: #a5cff0; --color-reg-tint: #1f3a4e; --color-reg-wash: #222f38;
+  --color-stamp: #c4aef0; --color-stamp-tint: #352a4c;
+  --color-crit: #ff8a7a; --color-crit-tint: #452019; --color-major: #ff9d4d; --color-major-ink: #ffb272; --color-major-tint: #40270f;
+  --color-minor: #e6bf3e; --color-minor-tint: #393011; --color-adv: #83b4f2; --color-adv-tint: #172c49; --color-ok: #56cfa8; --color-ok-tint: #10382e;
+  --color-s1: #85bde9;
+}
+.dark .btn-primary:hover { background: #d9d5c9; border-color: #d9d5c9; }
+.dark .bg-reg { background: #2d76b3; }
+.dark .btn-stamp { color: #2a0a1e; }
+.dark .sim-tag { color: #ffd88a; background: #33280f; border-color: #574519; }
+.dark ::selection { background: #2d5d85; color: #fff; }
+
+.skeleton { border-radius: 2px; background: linear-gradient(90deg, var(--color-rule) 25%, var(--color-sheet-2) 45%, var(--color-rule) 65%); background-size: 300% 100%; animation: shimmer 1.4s linear infinite; }
+@keyframes shimmer { from { background-position: 120% 0 } to { background-position: -60% 0 } }

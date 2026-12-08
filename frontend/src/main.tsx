@@ -2,8 +2,11 @@ import { StrictMode, lazy, Suspense } from 'react'
 import { createRoot } from 'react-dom/client'
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom'
 import './index.css'
+import { PageSkeleton } from './components/Skeleton'
 import { Shell } from './components/Shell'
 
+const Landing = lazy(() => import('./pages/Landing'))
+const Twins = lazy(() => import('./pages/Twins'))
 const Dashboard = lazy(() => import('./pages/Dashboard'))
 const Review = lazy(() => import('./pages/Review'))
 const Coverage = lazy(() => import('./pages/Coverage'))
@@ -21,11 +24,14 @@ const Submission = lazy(() => import('./pages/Submission'))
 const Story = lazy(() => import('./pages/Story'))
 import { RouteError } from './components/RouteError'
 
-const S = (C: React.ComponentType) => <Suspense fallback={<div className="p-8 text-[13px] text-ink-3">Loading…</div>}><C /></Suspense>
+const S = (C: React.ComponentType) => <Suspense fallback={<PageSkeleton />}><C /></Suspense>
 
 const router = createBrowserRouter([
-  { path: '/', element: <Shell />, errorElement: <RouteError />, children: [
-    { index: true, element: S(Dashboard) },
+  { path: '/', element: <Suspense fallback={<div className="h-full bg-night" />}><Landing /></Suspense>, errorElement: <RouteError /> },
+  { element: <Shell />, errorElement: <RouteError />, children: [
+    { path: 'app', element: S(Dashboard) },
+    { path: 'twins', element: S(Twins) },
+    { path: 'twins/:kind', element: S(Twins) },
     { path: 'review', element: S(Review) },
     { path: 'review/:step', element: S(Review) },
     // earlier deep links land on the matching review step with its full analysis open

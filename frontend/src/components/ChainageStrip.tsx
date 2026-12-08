@@ -52,12 +52,12 @@ export function ChainageStrip({ model, state, focus, half = 1600, onFocus, selec
         onMouseMove={e => { const r = ref.current!.getBoundingClientRect(); setHover({ x: e.clientX - r.left, ch: pick(e) }) }}
         onMouseLeave={() => setHover(null)}>
         {/* view window */}
-        <rect x={X(a)} y={4} width={Math.max(2, X(b) - X(a))} height={84} fill="#2c5c9a" opacity={0.08} />
-        <line x1={X(a)} x2={X(a)} y1={4} y2={88} stroke="#2c5c9a" strokeWidth={1.2} vectorEffect="non-scaling-stroke" />
-        <line x1={X(b)} x2={X(b)} y1={4} y2={88} stroke="#2c5c9a" strokeWidth={1.2} vectorEffect="non-scaling-stroke" />
+        <rect x={X(a)} y={4} width={Math.max(2, X(b) - X(a))} height={84} fill="#1f5f94" opacity={0.08} />
+        <line x1={X(a)} x2={X(a)} y1={4} y2={88} stroke="#1f5f94" strokeWidth={1.2} vectorEffect="non-scaling-stroke" />
+        <line x1={X(b)} x2={X(b)} y1={4} y2={88} stroke="#1f5f94" strokeWidth={1.2} vectorEffect="non-scaling-stroke" />
 
         {/* pavement bands at true extent */}
-        <rect x={PADL} y={rowY.prog - 6} width={W - PADL - PADR} height={12} fill="#eceee9" />
+        <rect x={PADL} y={rowY.prog - 6} width={W - PADL - PADR} height={12} fill="var(--color-rule)" />
         {bands.map(s => (
           <g key={s.id}>
             <rect x={X(s.from)} y={rowY.prog - 6} width={Math.max(0.3, X(s.to) - X(s.from))} height={12} fill={STAGE_COL[s.stage]} />
@@ -65,16 +65,16 @@ export function ChainageStrip({ model, state, focus, half = 1600, onFocus, selec
           </g>
         ))}
         {/* structures */}
-        <line x1={PADL} x2={W - PADR} y1={rowY.str} y2={rowY.str} stroke="#dfe3de" vectorEffect="non-scaling-stroke" />
+        <line x1={PADL} x2={W - PADR} y1={rowY.str} y2={rowY.str} stroke="var(--color-rule)" vectorEffect="non-scaling-stroke" />
         {model.structures.map(s => {
           const big = !s.kind.includes('culvert')
           const p = sp.get(s.id) ?? 0
           const w = Math.max(big ? 2.2 : 0.8, X(s.ch + s.length / 2) - X(s.ch - s.length / 2))
           return <rect key={s.id} x={X(s.ch) - w / 2} y={rowY.str - (big ? 6 : 3)} width={w} height={big ? 12 : 6} rx={0.6}
-            fill={p >= 1 ? '#2c5c9a' : p > 0 ? '#7f9ec7' : '#c3ccd6'} />
+            fill={p >= 1 ? '#1f5f94' : p > 0 ? '#7f9ec7' : '#c3ccd6'} />
         })}
         {/* observations at true extent */}
-        <line x1={PADL} x2={W - PADR} y1={rowY.obs} y2={rowY.obs} stroke="#dfe3de" vectorEffect="non-scaling-stroke" />
+        <line x1={PADL} x2={W - PADR} y1={rowY.obs} y2={rowY.obs} stroke="var(--color-rule)" vectorEffect="non-scaling-stroke" />
         {model.observations.map(o => {
           const col = SEV_HEX[o.severity_final as Severity]
           const sel = selected === o.id

@@ -72,7 +72,7 @@ export function AreaFindings({ area, rules, title = 'Findings in this area', max
         <Link to={`/observations${area ? `?area=${area}` : ''}`} className="ml-auto flex items-center gap-1 text-[12px] no-underline hover:underline">Open in register <ArrowUpRight size={13} /></Link></div>
       <div className="max-h-[520px] overflow-y-auto">
         {obs.slice(0, max).map(o => (
-          <Link key={o.id} to={`/observations?obs=${o.id}`} className="flex items-start gap-2.5 border-b border-[#eceeea] px-4 py-2 text-left no-underline last:border-0 hover:bg-reg-wash">
+          <Link key={o.id} to={`/observations?obs=${o.id}`} className="flex items-start gap-2.5 border-b border-rule px-4 py-2 text-left no-underline last:border-0 hover:bg-reg-wash">
             <span className="mt-1"><SevGlyph s={o.severity_final} size={10} /></span>
             <span className="min-w-0 flex-1">
               <span className="block text-[12.5px] font-medium leading-snug text-ink">{o.title}</span>

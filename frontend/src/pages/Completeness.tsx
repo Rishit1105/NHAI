@@ -88,7 +88,7 @@ export default function Completeness() {
         </section>
         <section className="panel">
           <div className="panel-head"><span className="panel-title">Package checklist</span><span className="ml-auto text-[11.5px] text-ink-3">classified from file name + content</span></div>
-          <ul className="divide-y divide-[#eceeea]">
+          <ul className="divide-y divide-rule">
             {EXPECTED.map(([l, r, g]) => {
               const ok = r.some(x => roles.has(x))
               return <li key={l} className="flex items-center gap-2.5 px-4 py-1.5 text-[12.5px]">

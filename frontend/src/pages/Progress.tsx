@@ -78,9 +78,9 @@ export default function Progress() {
             {tab === 'structures' && <div>
               <div className="px-4 py-2 text-[11.5px] text-ink-3">{structs.filter(s => (s.st?.overall ?? 0) >= 1).length} of {structs.length} complete · foundation, sub, super, finishing</div>
               {structs.map(s => (
-                <button key={s.id} onClick={() => setFocus(corridorId, s.ch)} className="flex w-full items-center gap-3 border-b border-[#eceeea] px-4 py-2 text-left text-[12px] hover:bg-reg-wash">
+                <button key={s.id} onClick={() => setFocus(corridorId, s.ch)} className="flex w-full items-center gap-3 border-b border-rule px-4 py-2 text-left text-[12px] hover:bg-reg-wash">
                   <span className="w-[92px] truncate text-ink">{s.label}</span><span className="ch w-[64px] text-ink-3">{fmtCh(s.ch)}</span>
-                  <span className="flex flex-1 gap-[2px]">{['Foundation', 'Substructure', 'Superstructure', 'Finishing'].map(g => <span key={g} title={`${g} ${pct(s.st?.p[g] ?? 0, 0)}`} className="h-2 flex-1 overflow-hidden rounded-sm bg-[#eceee9]"><span className="block h-full bg-reg transition-[width] duration-700" style={{ width: `${(s.st?.p[g] ?? 0) * 100}%` }} /></span>)}</span>
+                  <span className="flex flex-1 gap-[2px]">{['Foundation', 'Substructure', 'Superstructure', 'Finishing'].map(g => <span key={g} title={`${g} ${pct(s.st?.p[g] ?? 0, 0)}`} className="h-2 flex-1 overflow-hidden rounded-sm bg-rule"><span className="block h-full bg-reg transition-[width] duration-700" style={{ width: `${(s.st?.p[g] ?? 0) * 100}%` }} /></span>)}</span>
                   <span className="num w-9 text-right font-semibold text-ink">{pct(s.st?.overall ?? 0, 0)}</span>
                 </button>
               ))}
@@ -130,7 +130,7 @@ function PartsList({ cid, parts, f, onLocate }: { cid: string; parts: PartInfo[]
         {list.map(p => {
           const here = f >= p.from && f <= p.to
           return (
-            <li key={p.pid} className={`group flex items-center gap-2 border-b border-[#eceeea] pr-2 ${here ? 'bg-reg-wash/60' : ''}`}>
+            <li key={p.pid} className={`group flex items-center gap-2 border-b border-rule pr-2 ${here ? 'bg-reg-wash/60' : ''}`}>
               <button onClick={() => nav(`/part/${cid}/${p.pid}`)} className="flex min-w-0 flex-1 items-center gap-2.5 py-2 pl-4 text-left hover:bg-reg-wash" title={`Open ${p.code} twin`}>
                 <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: STATUS_DOT[p.status], boxShadow: p.working ? `0 0 0 3px ${STATUS_DOT[p.status]}33` : undefined }} title={STATUS_LABEL[p.status]} />
                 <span className="min-w-0 flex-1">
@@ -140,7 +140,7 @@ function PartsList({ cid, parts, f, onLocate }: { cid: string; parts: PartInfo[]
                   {p.delayed && <span className="ml-1.5 font-sans text-major-ink">· +{p.eta?.delay_days} d</span>}</span>
                 </span>
                 <span className="w-[64px] shrink-0">
-                  <span className="block h-1.5 overflow-hidden rounded-full bg-[#e6e9e4]"><span className="block h-full rounded-full transition-[width] duration-700" style={{ width: `${p.progress * 100}%`, background: p.status === 'complete' ? '#3f7d4e' : '#2c5c9a' }} /></span>
+                  <span className="block h-1.5 overflow-hidden rounded-full bg-rule"><span className="block h-full rounded-full transition-[width] duration-700" style={{ width: `${p.progress * 100}%`, background: p.status === 'complete' ? '#3f7d4e' : '#1f5f94' }} /></span>
                 </span>
                 <span className="num w-9 shrink-0 text-right text-[12px] font-semibold text-ink">{Math.round(p.progress * 100)}%</span>
               </button>

@@ -79,7 +79,7 @@ export default function Story() {
     </div>)
 
   return (
-    <div className="relative h-full overflow-hidden bg-[#dfe6ea]">
+    <div className="relative h-full overflow-hidden bg-rule">
       <div className="absolute inset-0"><TwinView cid={fix.cid} story={story} /></div>
 
       {/* what is being shown */}

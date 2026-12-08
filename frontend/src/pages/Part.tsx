@@ -66,7 +66,7 @@ export default function Part() {
               <div><div className="label">Work done</div><div className="num text-[30px] font-semibold leading-none text-ink">{pct(part.progress, 0)}</div></div>
               <div className="text-right text-[12px] text-ink-3">{part.status === 'complete' ? 'All layers complete' : <>Now building<div className="text-[13.5px] font-semibold text-ink">{part.stage}</div></>}</div>
             </div>
-            <div className="mt-2.5 h-2 overflow-hidden rounded-full bg-[#e6e9e4]"><motion.div className="h-full rounded-full bg-reg" initial={false} animate={{ width: `${part.progress * 100}%` }} transition={{ duration: 0.8, ease: EASE }} /></div>
+            <div className="mt-2.5 h-2 overflow-hidden rounded-full bg-rule"><motion.div className="h-full rounded-full bg-reg" initial={false} animate={{ width: `${part.progress * 100}%` }} transition={{ duration: 0.8, ease: EASE }} /></div>
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto">
             <StatusUpdate part={part} st={st} />
@@ -147,7 +147,7 @@ function RoadDetail({ part, m }: { part: PartInfo; m: TwinModel }) {
             <div key={l.key} className={`grid grid-cols-[96px_1fr_44px] items-center gap-2 rounded px-1 py-0.5 text-[12px] ${on ? 'bg-reg-wash' : ''}`}>
               <span className={`truncate ${on ? 'font-semibold text-reg' : 'text-ink'}`} title={l.label}>{l.label}</span>
               <span className="min-w-0">
-                <span className="block h-1.5 overflow-hidden rounded-full bg-[#e6e9e4]"><motion.span className="block h-full rounded-full" style={{ background: v >= 0.999 ? '#3f7d4e' : '#2c5c9a' }} initial={false} animate={{ width: `${v * 100}%` }} transition={{ duration: 0.6, ease: EASE }} /></span>
+                <span className="block h-1.5 overflow-hidden rounded-full bg-rule"><motion.span className="block h-full rounded-full" style={{ background: v >= 0.999 ? '#3f7d4e' : '#1f5f94' }} initial={false} animate={{ width: `${v * 100}%` }} transition={{ duration: 0.6, ease: EASE }} /></span>
                 {total > 0 && <span className="num mt-0.5 block text-[10.5px] text-ink-3">{int(total * v)} / {int(total)} {l.unit}</span>}
               </span>
               <span className="num text-right font-semibold text-ink">{Math.round(v * 100)}%</span>
@@ -175,7 +175,7 @@ function StructDetail({ part, m }: { part: PartInfo; m: TwinModel }) {
               <div key={g} className={`rounded-lg border px-2 py-2 ${on ? 'border-reg bg-reg-wash' : 'border-rule'}`}>
                 <div className={`truncate text-[11px] ${on ? 'font-semibold text-reg' : 'text-ink-3'}`} title={g}>{g}</div>
                 <div className="num text-[17px] font-semibold text-ink">{Math.round(v * 100)}%</div>
-                <div className="mt-1 h-1 overflow-hidden rounded-full bg-[#e6e9e4]"><motion.div className="h-full bg-reg" initial={false} animate={{ width: `${v * 100}%` }} transition={{ duration: 0.6, ease: EASE }} /></div>
+                <div className="mt-1 h-1 overflow-hidden rounded-full bg-rule"><motion.div className="h-full bg-reg" initial={false} animate={{ width: `${v * 100}%` }} transition={{ duration: 0.6, ease: EASE }} /></div>
               </div>
             )
           })}
@@ -277,7 +277,7 @@ function StatusUpdate({ part, st }: { part: PartInfo; st: TwinState | null }) {
       {open.length > 0 && (
         <ul className="mt-3 space-y-1.5">
           {open.map((i, k) => (
-            <li key={k} className={`rounded-lg border px-2.5 py-2 text-[12px] ${i.type === 'stoppage' ? 'border-crit/30 bg-[#fbe9e7]' : 'border-major/30 bg-[#fdf0e3]'}`}>
+            <li key={k} className={`rounded-lg border px-2.5 py-2 text-[12px] ${i.type === 'stoppage' ? 'border-crit/30 bg-crit-tint' : 'border-major/30 bg-major-tint'}`}>
               <div className="flex items-center gap-1.5 font-semibold text-ink"><AlertTriangle size={13} className={i.type === 'stoppage' ? 'text-crit' : 'text-major-ink'} />{i.type === 'stoppage' ? 'Stoppage' : 'Quality NCR'} · {i.category}<span className="ml-auto font-normal text-ink-3">{i.layer}</span></div>
               <div className="mt-0.5 leading-snug text-ink-2">{i.title}</div>
               <div className="mt-1 text-[11px] text-ink-3">since {fmtDate(i.since)}{i.clears ? ` · expected to clear ${fmtDate(i.clears)}` : ''} · {i.impact_days} days impact</div>

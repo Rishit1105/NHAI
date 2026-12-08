@@ -55,7 +55,7 @@ export default function Accuracy() {
                 {(b.mutations as any[]).map(r => (
                   <tr key={r.mutation}>
                     <td className="text-ink">{r.mutation}</td><td className="capitalize">{r.area}</td><td className="r num">{r.trials}</td>
-                    <td><div className="flex items-center gap-2"><div className="h-[6px] flex-1 overflow-hidden rounded-full bg-[#eceee9]"><div className="h-full rounded-full" style={{ width: `${r.recall * 100}%`, background: r.recall >= 0.99 ? '#1e8c6e' : r.recall > 0 ? '#e8710a' : '#b3261e' }} /></div><span className="num w-10 text-right font-semibold text-ink">{pct(r.recall, 0)}</span></div></td>
+                    <td><div className="flex items-center gap-2"><div className="h-[6px] flex-1 overflow-hidden rounded-full bg-rule"><div className="h-full rounded-full" style={{ width: `${r.recall * 100}%`, background: r.recall >= 0.99 ? '#1e8c6e' : r.recall > 0 ? '#e8710a' : '#b3261e' }} /></div><span className="num w-10 text-right font-semibold text-ink">{pct(r.recall, 0)}</span></div></td>
                     <td className="r num">{r.located}/{r.trials}</td>
                   </tr>
                 ))}
@@ -68,7 +68,7 @@ export default function Accuracy() {
               <div className="space-y-2.5 px-4 py-3">
                 {areas.map(([a, v]) => (
                   <div key={a}><div className="flex justify-between text-[12px]"><span className="capitalize text-ink-2">{a}</span><span className="num font-semibold text-ink">{pct(v.d / v.t, 0)}</span></div>
-                    <div className="mt-1 h-[6px] overflow-hidden rounded-full bg-[#eceee9]"><div className="h-full rounded-full bg-reg" style={{ width: `${(v.d / v.t) * 100}%` }} /></div></div>
+                    <div className="mt-1 h-[6px] overflow-hidden rounded-full bg-rule"><div className="h-full rounded-full bg-reg" style={{ width: `${(v.d / v.t) * 100}%` }} /></div></div>
                 ))}
               </div>
             </section>

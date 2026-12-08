@@ -199,14 +199,14 @@ function RuleBars({ area }: { area: string }) {
       {rules.map((r, i) => {
         const p = r.passed / Math.max(1, r.checks)
         return (
-          <li key={r.id} className="border-b border-[#eceeea] px-5 py-2 last:border-0" title={`${r.id} · ${r.clause.code} ${r.clause.clause}
+          <li key={r.id} className="border-b border-rule px-5 py-2 last:border-0" title={`${r.id} · ${r.clause.code} ${r.clause.clause}
 ${r.description}`}>
             <div className="flex items-baseline gap-2">
               <span className="min-w-0 flex-1 truncate text-[13px] text-ink">{r.title}</span>
               <span className="num shrink-0 text-[12px] text-ink-3">{r.passed}/{r.checks}</span>
             </div>
             <div className="mt-1.5 flex items-center gap-2.5">
-              <span className="relative h-[6px] flex-1 overflow-hidden rounded-full bg-[#eceee9]">
+              <span className="relative h-[6px] flex-1 overflow-hidden rounded-full bg-rule">
                 <motion.span className="absolute inset-y-0 left-0 rounded-full bg-reg" initial={{ width: 0 }} animate={{ width: `${p * 100}%` }} transition={{ duration: 0.7, delay: 0.08 + i * 0.035, ease: EASE }} />
               </span>
               <span className={`w-[76px] shrink-0 text-right text-[11.5px] ${r.observations ? 'font-semibold text-major-ink' : 'text-ok'}`}>{r.observations ? `${r.observations} finding${r.observations > 1 ? 's' : ''}` : 'all clear'}</span>
@@ -225,13 +225,13 @@ function TopFindings({ obs }: { obs: Observation[] }) {
   const counts = SEVERITIES.map(s => [s, obs.filter(o => o.severity_final === s).length] as const)
   return (
     <div>
-      <div className="flex gap-4 border-b border-[#eceeea] px-5 py-2.5 text-[12px] text-ink-2">
+      <div className="flex gap-4 border-b border-rule px-5 py-2.5 text-[12px] text-ink-2">
         {counts.map(([s, n]) => <span key={s} className="flex items-center gap-1.5"><SevGlyph s={s} size={10} />{s}<span className="num font-semibold text-ink">{n}</span></span>)}
       </div>
       {top.map((o, i) => (
         <motion.button key={o.id} initial={{ opacity: 0, x: 8 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.35, delay: 0.1 + i * 0.05, ease: EASE }}
           onClick={() => { selectObs(o.id); if (o.ch_from !== null) setFocus(corridorId, o.ch_from); nav(`/observations?obs=${o.id}`) }}
-          className="group flex w-full items-start gap-3 border-b border-[#eceeea] px-5 py-3 text-left last:border-0 hover:bg-reg-wash">
+          className="group flex w-full items-start gap-3 border-b border-rule px-5 py-3 text-left last:border-0 hover:bg-reg-wash">
           <span className="mt-[3px]"><SevGlyph s={o.severity_final} size={11} /></span>
           <span className="min-w-0 flex-1">
             <span className="line-clamp-2 block text-[13px] font-medium leading-snug text-ink">{o.title}</span>
@@ -252,7 +252,7 @@ function DocList() {
       {docs.map((d, i) => {
         const I = ICON[d.ext] ?? FileText
         return (
-          <motion.li key={d.file} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3, delay: i * 0.03 }} className="flex items-center gap-3 border-b border-[#eceeea] px-5 py-2.5 last:border-0">
+          <motion.li key={d.file} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3, delay: i * 0.03 }} className="flex items-center gap-3 border-b border-rule px-5 py-2.5 last:border-0">
             <I size={16} strokeWidth={1.7} className="shrink-0 text-reg" />
             <span className="min-w-0 flex-1">
               <span className="block truncate text-[13px] text-ink">{d.role_label}</span>
@@ -287,7 +287,7 @@ function Facts() {
       <p className="px-5 pt-3 text-[12px] text-ink-3">Click a value to open the page or cell it was read from.</p>
       <dl className="mt-1">
         {facts.map(([l, v, ev]) => (
-          <div key={l} className="flex items-baseline justify-between gap-4 border-b border-[#eceeea] px-5 py-2.5 last:border-0">
+          <div key={l} className="flex items-baseline justify-between gap-4 border-b border-rule px-5 py-2.5 last:border-0">
             <dt className="text-[12.5px] text-ink-3">{l}</dt>
             <dd className="text-right text-[13px] font-medium text-ink"><Src ev={ev} title={l}>{v}</Src></dd>
           </div>

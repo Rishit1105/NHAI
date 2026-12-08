@@ -98,7 +98,7 @@ export default function Drawings() {
                     const fs = findings.get(keyOf(s)) ?? []
                     return (
                       <button key={keyOf(s)} onClick={() => pick(s)} aria-pressed={s === cur}
-                        className={`flex w-full items-center gap-2.5 border-b border-[#eceeea] px-4 py-2 text-left hover:bg-reg-wash ${s === cur ? 'bg-reg-wash' : ''}`}>
+                        className={`flex w-full items-center gap-2.5 border-b border-rule px-4 py-2 text-left hover:bg-reg-wash ${s === cur ? 'bg-reg-wash' : ''}`}>
                         <span className="w-3 shrink-0">{fs[0] && <SevGlyph s={fs[0].severity_final} size={10} />}</span>
                         <span className="min-w-0 flex-1">
                           <span className="block truncate font-mono text-[12px] text-ink">{s.fields.drawing_no?.value ?? `Sheet ${s.page}`}</span>

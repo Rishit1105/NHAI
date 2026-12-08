@@ -90,7 +90,7 @@ export function FixAdvisor({ obsId, onPick }: { obsId: string | null; onPick: (i
 function PickRow({ o, on, story, onClick }: { o: Observation; on: boolean; story: boolean; onClick: () => void }) {
   return (
     <button data-id={o.id} onClick={onClick} aria-current={on || undefined}
-      className={`relative block w-full border-b border-[#eceeea] py-2.5 pl-9 pr-3 text-left ${on ? 'bg-reg-tint' : 'hover:bg-reg-wash'}`}>
+      className={`relative block w-full border-b border-rule py-2.5 pl-9 pr-3 text-left ${on ? 'bg-reg-tint' : 'hover:bg-reg-wash'}`}>
       <span className="absolute left-3.5 top-[13px]"><SevGlyph s={o.severity_final} size={10} /></span>
       <div className="flex items-center gap-2 text-[11px] text-ink-3">
         <span className="font-mono">{o.rule_id}</span>
@@ -206,7 +206,7 @@ function Matrix({ options }: { options: FixOption[] }) {
         ))}
       </div>
       {rows.map(r => (
-        <div key={r.label} className="grid border-b border-[#eceeea]" style={{ gridTemplateColumns: cols }}>
+        <div key={r.label} className="grid border-b border-rule" style={{ gridTemplateColumns: cols }}>
           <div className="px-4 py-2">
             <div className="font-medium text-ink">{r.label}</div>
             {r.note && <div className="mt-0.5 text-[11px] leading-snug text-ink-4">{r.note}</div>}
@@ -222,7 +222,7 @@ function Matrix({ options }: { options: FixOption[] }) {
           })}
         </div>
       ))}
-      <div className="grid border-b border-[#eceeea]" style={{ gridTemplateColumns: cols }}>
+      <div className="grid border-b border-rule" style={{ gridTemplateColumns: cols }}>
         <div className="px-4 py-2 font-medium text-ink">Indicative cost</div>
         <div className="num px-3 py-2 text-ink-3">—</div>
         {options.map(o => <div key={o.key} className={`num px-3 py-2 font-semibold text-ink ${col(o)}`}>{o.cost_cr > 0 ? `₹${o.cost_cr.toFixed(2)} Cr` : 'Nil'}</div>)}
