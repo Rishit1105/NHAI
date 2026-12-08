@@ -120,3 +120,10 @@ def test_cached_review_is_dropped_when_rules_change(monkeypatch):
     monkeypatch.setattr(model, "save_review", lambda cid, r: (saved.append(cid), model._REV.__setitem__(cid, r)))
     model._review_cache("nh44")
     assert saved == ["nh44"]
+
+
+def test_engine_alone_loads_every_rule():
+    import subprocess
+    import sys
+    out = subprocess.run([sys.executable, "-c", "from app.rules.engine import RULES; print(len(RULES))"], capture_output=True, text=True).stdout
+    assert out.strip() == "50"

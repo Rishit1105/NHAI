@@ -14,7 +14,6 @@ from .extract.reports import (extract_alignment, extract_cost_workbook, extract_
                               extract_pavement_report, extract_traffic_report)
 from .extract.schedules import extract_schedule_a, extract_schedule_b, extract_schedule_d, extract_tcs_schedule
 from .ingest.pdfdoc import load_pdf
-from .rules import boq as _boq_rules, drawings as _drawing_rules  # noqa: F401  (registers the CST-04+ and DRG rules)
 from .rules.engine import RULES, run_rules
 from .twin.model import is_synthetic
 

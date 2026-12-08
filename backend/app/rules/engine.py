@@ -1053,3 +1053,7 @@ def run_rules(data: dict, progress=None) -> dict:
             "summary": {"checks": sum(ctx.checks.values()), "passed": sum(ctx.passed.values()),
                         "by_severity": dict(Counter(o["severity"] for o in ctx.obs)),
                         "by_area": dict(Counter(o["area"] for o in ctx.obs))}}
+
+
+# the rest of the rules: loaded here so that no caller can run the engine with only some of them
+from . import boq, drawings  # noqa: E402,F401
