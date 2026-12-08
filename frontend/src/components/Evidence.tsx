@@ -207,7 +207,7 @@ function SheetWindow({ e, lens }: { e: Evidence; lens: Lens }) {
         <button className="btn btn-primary btn-sm ml-1" onClick={() => toCell(true)} disabled={!w}><Crosshair size={13} />Go to {(e.cell || '').split(',')[0]}</button>
       </Where>
       <div className="relative min-h-0 flex-1">
-        <div ref={scRef} className="absolute inset-0 overflow-auto bg-white">
+        <div ref={scRef} className="absolute inset-0 overflow-auto bg-sheet">
           {!w ? <div className="m-4 h-64 animate-pulse rounded bg-sheet-2" /> : (
             <table className="border-separate border-spacing-0 font-mono text-[11.5px]">
               <thead><tr>
@@ -223,7 +223,7 @@ function SheetWindow({ e, lens }: { e: Evidence; lens: Lens }) {
                       const on = hl.has(ref)
                       const bad = typeof v === 'string' && v.startsWith('#')
                       return (
-                        <td key={ci} data-hl={on ? '' : undefined} className={`relative max-w-[260px] truncate border-b border-r border-rule px-2 py-1 ${on ? 'font-semibold text-ink' : bad ? 'text-crit' : lens?.show ? 'text-ink-3' : 'text-ink-2'}`}
+                        <td key={ci} data-hl={on ? '' : undefined} className={`relative max-w-[260px] truncate border-b border-r border-rule px-2 py-1 ${on ? 'font-semibold text-[#1b2125]' : bad ? 'text-crit' : lens?.show ? 'text-ink-3' : 'text-ink-2'}`}
                           style={on ? { background: tint, outline: `2px solid ${col}`, outlineOffset: -2 } : undefined} title={String(v)}>
                           {String(v)}
                           {on && lens?.show && <motion.span className="pointer-events-none absolute inset-0" style={{ outline: `2px solid ${col}` }} initial={{ opacity: 0.9, scale: 1 }} animate={{ opacity: 0, scale: 1.35 }} transition={{ duration: 1.3, repeat: 2, ease: 'easeOut' }} />}
