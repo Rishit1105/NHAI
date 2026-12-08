@@ -435,50 +435,53 @@ LAYER_COL = {"BC": "#2e3033", "DBM": "#4a4c50", "WMM": "#958e80", "GSB": "#cdb88
 def fix_pavement(o, g, pj):
     have = float(o["extracted"])
     need = float(_num(o["expected"], [50])[0])
-    L = pj["layers"] or {"BC": have, "DBM": 50, "WMM": 250, "GSB": 200}
-    dbm = L.get("DBM", 50)
-    gran = L.get("WMM", 250) + L.get("GSB", 200)
+    name = o["title"].split()[0]   # the layer the finding is about: "DBM 80 mm in DPR < ..."
+    if name not in ("BC", "DBM", "WMM", "GSB"):
+        raise ValueError(f"no thickness model for {name}")
+    L = {"BC": 40, "DBM": 50, "WMM": 250, "GSB": 200, **(pj["layers"] or {}), name: have}
+    L1 = {**L, name: need}
+    bit, gran = (lambda x: x["BC"] + x["DBM"]), (lambda x: x["WMM"] + x["GSB"])
     msa, cbr = pj["msa"], pj["cbr"]
     out = []
-    for bc in (have, need):
-        et, ev, _, _ = response(bc + dbm, gran, 3000, cbr)
+    for x in (L, L1):
+        et, ev, _, _ = response(bit(x), gran(x), 3000, cbr)
         nf, nr = lives(et, ev, 3000, msa)
         out.append((nf, nr))
     width = 2 * 8.75
     area = pj["length_km"] * 1000 * width
-    cost = area * (need - have) / 1000 * RATE["BC"] / 1e7
+    cost = area * (need - have) / 1000 * RATE[name] / 1e7
     ch = g.clamp((g.ch0 + g.ch1) / 2)
-    stack0 = [{"name": k, "mm": v if k != "BC" else have, "color": LAYER_COL.get(k, "#aaa")} for k, v in L.items()]
-    stack1 = [{"name": k, "mm": v if k != "BC" else need, "color": LAYER_COL.get(k, "#aaa")} for k, v in L.items()]
+    stack0 = [{"name": k, "mm": v, "color": LAYER_COL.get(k, "#aaa")} for k, v in L.items()]
+    stack1 = [{"name": k, "mm": v, "color": LAYER_COL.get(k, "#aaa")} for k, v in L1.items()]
     gain = out[1][0] / out[0][0]
     ov = [
         {"id": "s0", "type": "stack", "ch": ch, "offset": -22, "layers": stack0, "title": "DPR Table 6-6", "tone": "bad"},
         {"id": "s1", "type": "stack", "ch": ch, "offset": 22, "layers": stack1, "title": "Schedule B minimum", "tone": "good"},
-        {"id": "mcw", "type": "band", "a": ch - 500, "b": ch + 500, "color": GREEN, "label": f"BC {need:.0f} mm on the whole main carriageway"},
-        {"id": "m", "type": "marker", "ch": ch, "offset": 0, "text": f"BC {have:.0f} mm → {need:.0f} mm", "tone": "info"},
+        {"id": "mcw", "type": "band", "a": ch - 500, "b": ch + 500, "color": GREEN, "label": f"{name} {need:.0f} mm on the whole main carriageway"},
+        {"id": "m", "type": "marker", "ch": ch, "offset": 0, "text": f"{name} {have:.0f} mm → {need:.0f} mm", "tone": "info"},
     ]
     steps = [
-        step("What the finding is about", f"The DPR lays {have:.0f} mm of bituminous concrete on the main carriageway; Schedule B fixes {need:.0f} mm as the minimum. It applies to the whole {pj['length_km']:.0f} km, shown here at {fmt_ch(ch)}.",
+        step("What the finding is about", f"The DPR lays {have:.0f} mm of {name} on the main carriageway; Schedule B fixes {need:.0f} mm as the minimum. It applies to the whole {pj['length_km']:.0f} km, shown here at {fmt_ch(ch)}.",
              shot(ch, "high", 0.9), [], [metric("Finding", o["severity_final"], "bad"), metric("Length", f"{pj['length_km']:.0f} km")]),
-        step("The layers, side by side", "Left: the DPR crust. Right: the same crust with the contractual BC thickness. Layer heights are exaggerated 25× so the difference can be seen.",
-             shot(ch, "close", 0.35), ["s0", "s1", "m"], [metric("BC", f"{have:.0f} → {need:.0f} mm"), metric("Total bituminous", f"{have + dbm:.0f} → {need + dbm:.0f} mm")]),
-        step("What it changes", f"With {need:.0f} mm, the predicted fatigue life rises {gain:.1f}× ({out[0][0]:.0f} → {out[1][0]:.0f} msa against {msa:.0f} msa needed), and the surface meets the contract.",
+        step("The layers, side by side", f"Left: the DPR crust. Right: the same crust with the contractual {name} thickness. Layer heights are exaggerated 25× so the difference can be seen.",
+             shot(ch, "close", 0.35), ["s0", "s1", "m"], [metric(name, f"{have:.0f} → {need:.0f} mm"), metric("Total bituminous", f"{bit(L):.0f} → {bit(L1):.0f} mm")]),
+        step("What it changes", f"With {need:.0f} mm, the predicted fatigue life rises {gain:.1f}× ({out[0][0]:.0f} → {out[1][0]:.0f} msa against {msa:.0f} msa needed), and the pavement meets the contract.",
              shot(ch, "close", 0.35), ["s0", "s1"], [metric("Fatigue life", f"×{gain:.1f}", "good"), metric("Design traffic", f"{msa:.0f} msa")]),
         step("What it costs", f"The extra {need - have:.0f} mm over about {area / 1e4:.0f} hectares of carriageway is about ₹{cost:.1f} Cr, {cost / (pj['civil_cr_km'] * pj['length_km']) * 100:.1f}% of the civil cost.",
              shot(ch, "oblique", 0.8), ["mcw", "m"], [metric("Extra cost", f"₹{cost:.1f} Cr", "bad"), metric("Share of civil cost", f"{cost / (pj['civil_cr_km'] * pj['length_km']) * 100:.1f}%")]),
     ]
     return {
-        "kind": "pavement", "located": True, "title": f"Raise BC to {need:.0f} mm on the main carriageway",
-        "summary": f"The DPR crust has {have:.0f} mm BC, thinner than the {need:.0f} mm Schedule B minimum; quantities and cost are understated.",
-        "numbers": [metric("BC in DPR", f"{have:.0f} mm", "bad"), metric("Required", f"≥ {need:.0f} mm"), metric("Fatigue life", f"×{gain:.1f}", "good"), metric("Extra cost", f"₹{cost:.1f} Cr")],
-        "options": [option("raise", f"Raise BC to {need:.0f} mm", "Contract-compliant", round(cost, 1),
+        "kind": "pavement", "located": True, "title": f"Raise {name} to {need:.0f} mm on the main carriageway",
+        "summary": f"The DPR crust has {have:.0f} mm {name}, thinner than the {need:.0f} mm Schedule B minimum; quantities and cost are understated.",
+        "numbers": [metric(f"{name} in DPR", f"{have:.0f} mm", "bad"), metric("Required", f"≥ {need:.0f} mm"), metric("Fatigue life", f"×{gain:.1f}", "good"), metric("Extra cost", f"₹{cost:.1f} Cr")],
+        "options": [option("raise", f"Raise {name} to {need:.0f} mm", "Contract-compliant", round(cost, 1),
                            [eff("Fatigue life", f"{out[0][0]:.0f} msa", f"{out[1][0]:.0f} msa", "good"), eff("Rutting life", f"{out[0][1]:.0f} msa", f"{out[1][1]:.0f} msa", "good"), eff("Cost", "—", f"+₹{cost:.1f} Cr", "bad")],
-                           ["Meets Schedule B, longer surface life", "BOQ and cost become consistent"], ["Small cost increase"], True),
-                    option("amend", "Amend Schedule B to 40 mm", "Needs justification", 0.0, [eff("Fatigue life", f"{out[0][0]:.0f} msa", f"{out[0][0]:.0f} msa", "bad")],
-                           ["No cost change"], ["Weaker surface; contract amendment needs approval and a design justification"])],
+                           ["Meets Schedule B, longer pavement life", "BOQ and cost become consistent"], ["Small cost increase"], True),
+                    option("amend", f"Amend Schedule B to {have:.0f} mm", "Needs justification", 0.0, [eff("Fatigue life", f"{out[0][0]:.0f} msa", f"{out[0][0]:.0f} msa", "bad")],
+                           ["No cost change"], ["Weaker pavement; contract amendment needs approval and a design justification"])],
         "recommendation": {"key": "raise", "why": f"The contract already fixes {need:.0f} mm and the cost is small against a {gain:.1f}× fatigue life."},
         "basis": ["Other layers as in DPR Table 6-6.", f"Strains by Odemark–Boussinesq, lives by IRC:37-2018 at 90% reliability, design traffic {msa:.0f} msa, CBR {cbr:.0f}%.",
-                  f"Cost: carriageway 2 × 8.75 m × {pj['length_km']:.0f} km at ₹{RATE['BC']}/m³ BC (indicative)."],
+                  f"Cost: carriageway 2 × 8.75 m × {pj['length_km']:.0f} km at ₹{RATE[name]}/m³ {name} (indicative)."],
         "story": {"ch": ch, "range": [ch - 600, ch + 600], "overlays": ov, "steps": steps},
     }
 
