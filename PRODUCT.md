@@ -30,7 +30,7 @@ Every observation is traceable to a highlighted region of a real page or a workb
 
 ## Operating Context
 
-- Source material: the NH-753B (Sagbara–Dediapada–Netrang, Gujarat) sample DPR supplied for the hackathon (509 pages, 13 documents). It is confidential: it must not be published or sent to external services.
+- Source material: the NH-753B sample DPR supplied for the hackathon. It is confidential: it must not be published or sent to external services.
 - Codes: IRC:SP:84 / SP:87 Section 2 tables, IRC:5, IRC:SP:23, IRC:37, IRC:73, MoRTH circulars, Schedule B of the concession agreement.
 - Officers assist; they are not replaced. Every machine finding is marked "pending review".
 

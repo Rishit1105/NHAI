@@ -111,7 +111,7 @@ export function Shell() {
             </div>
           )}
           <select className="field w-[min(300px,46vw)] min-w-0 font-semibold" value={corridorId} onChange={e => setCorridor(e.target.value)} aria-label="Corridor">
-            {(corridors.length ? corridors : [{ id: 'nh753b', name: 'NH-753B Sagbara – Dediapada – Netrang' } as any]).map(x => <option key={x.id} value={x.id}>{x.name}</option>)}
+            {(corridors.length ? corridors : [{ id: 'nh753b', name: 'Loading…' } as any]).map(x => <option key={x.id} value={x.id}>{x.name}</option>)}
           </select>
           <div className="hidden h-7 w-7 shrink-0 place-items-center rounded-full bg-stamp-tint text-[11px] font-bold text-stamp sm:grid" title="Reviewing Officer · PIU Technical">RO</div>
         </div>

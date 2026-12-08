@@ -13,9 +13,9 @@ export default function Schedules() {
   const [sb, setSb] = useState<any>(null)
   const [ts, setTs] = useState<any>(null)
   const review = useStore(s => s.review)
-  useEffect(() => { api.extracted('schedule_b').then(setSb); api.extracted('tcs_schedule').then(setTs) }, [])
-  const [a, setA] = useState(116670)
-  const ch0 = sb?.extent.from ?? 116670, ch1 = sb?.extent.to ?? 172900
+  useEffect(() => { api.extracted<any>('schedule_b').then(s => { setSb(s); setA(s?.extent?.from ?? 0) }); api.extracted('tcs_schedule').then(setTs) }, [])
+  const [a, setA] = useState(0)
+  const ch0 = sb?.extent.from ?? 0, ch1 = sb?.extent.to ?? SPAN
   const b = Math.min(ch1, a + SPAN)
 
   const tsMap = useMemo(() => new Map((ts?.tcs ?? []).map((t: any) => [t.sr, t])), [ts])

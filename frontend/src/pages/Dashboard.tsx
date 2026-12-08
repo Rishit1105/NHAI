@@ -25,7 +25,7 @@ export default function Dashboard() {
     <div className="mx-auto max-w-[1680px] px-4 pb-6 pt-4 sm:px-6">
       <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
         <div className="max-w-[760px]">
-          <h1 className="text-balance text-[22px] font-semibold leading-tight tracking-[-0.015em] text-ink">{c?.name ?? 'NH-753B Sagbara – Dediapada – Netrang'}</h1>
+          <h1 className="text-balance text-[22px] font-semibold leading-tight tracking-[-0.015em] text-ink">{c?.name ?? 'No corridor loaded'}</h1>
           <p className="mt-1 text-[13.5px] leading-relaxed text-ink-3">
             PRAMAAN reads a highway DPR, checks it against IRC, MoRTH and the contract schedules, and then follows the corridor as it is built.
             {!is753 && ' This corridor follows its real OpenStreetMap alignment; its DPR is a synthetic package generated for demonstration.'}

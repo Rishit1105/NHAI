@@ -84,7 +84,7 @@ export default function Completeness() {
             <thead><tr><th>Source</th><th>Chainage</th><th className="r">Length (km)</th></tr></thead>
             <tbody>{lens.map(([l, v, r, ev]) => <tr key={l}><td className="text-ink">{l}</td><td className="ch">{r}</td><td className="r num"><Src ev={ev}>{v.toFixed(3)}</Src></td></tr>)}</tbody>
           </table>
-          <div className="border-t border-rule px-4 py-2 text-[11.5px] text-ink-3">Existing and design chainages differ by design (6.4 km realignment, 1.6 km Dediapada bypass). PRAMAAN compares like with like and flags the residual differences.</div>
+          <div className="border-t border-rule px-4 py-2 text-[11.5px] text-ink-3">Existing and design chainages differ where the road is realigned or bypassed. PRAMAAN compares like with like and flags the residual differences.</div>
         </section>
         <section className="panel">
           <div className="panel-head"><span className="panel-title">Package checklist</span><span className="ml-auto text-[11.5px] text-ink-3">classified from file name + content</span></div>
