@@ -27,6 +27,9 @@ WHY = {
     "TEC-08": ("Road safety", [
         "A narrow median leaves less room for a crash barrier and recovery, so head-on cross-median crashes become more likely.",
         "It also limits future widening without new land."]),
+    "DRG": ("Build from the wrong sheet", [
+        "The contractor builds from the drawing but is paid from the schedule; where they differ, one of them becomes a claim.",
+        "Quantities, land and the cost estimate follow whichever document was used, so the error spreads."]),
     "TEC-10": ("Pavement life and money", [
         "A thinner bituminous layer than the contract asks for strains more under each axle, so it cracks and ruts years earlier.",
         "The authority pays for repeated overlays, and the concessionaire builds less than the contract specifies."]),

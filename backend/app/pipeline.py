@@ -8,10 +8,12 @@ from pathlib import Path
 import pymupdf
 
 from .config import DOC_ROLES, SAMPLES
+from .drawings import read_drawings
 from .extract.reports import (extract_alignment, extract_cost_workbook, extract_curve_report, extract_dpr_main,
                               extract_pavement_report, extract_traffic_report)
 from .extract.schedules import extract_schedule_a, extract_schedule_b, extract_schedule_d, extract_tcs_schedule
 from .ingest.pdfdoc import load_pdf
+from .rules import drawings as _drawing_rules  # noqa: F401  (registers the DRG rules)
 from .rules.engine import RULES, run_rules
 from .twin.model import is_synthetic
 
@@ -20,12 +22,13 @@ NAME_RULES = [
     (r"schedule[\s_-]*d\b", "schedule_d"), (r"tcs\s*schedule", "tcs_schedule"), (r"\btcs\b", "tcs_drawings"),
     (r"main\s*report|draft\s*dpr", "dpr_main"), (r"pavement", "pavement_report"), (r"traffic", "traffic_report"),
     (r"cost\s*estimate|boq|abstract", "cost_estimate"), (r"curve\s*report", "curve_report"),
-    (r"alignment.*\.(kmz|kml)$|\.(kmz|kml)$", "alignment_kml"), (r"patsc.*\.pptx$|\.pptx$", "patsc_ppt"),
+    (r"alignment.*\.(kmz|kml)$|\.(kmz|kml)$", "alignment_kml"), (r"\bgads?\b|general\s*arrangement|\bdrawings?\b", "gad_drawings"), (r"patsc.*\.pptx$|\.pptx$", "patsc_ppt"),
 ]
 CONTENT_RULES = [
     (r"SCHEDULE\s*-\s*A\b.*SITE OF THE PROJECT", "schedule_a"), (r"SCHEDULE\s*[–-]\s*B\b", "schedule_b"),
     (r"Schedule-C\s*\(Project Facilities\)", "schedule_c"), (r"SCHEDULE\s*[–-]\s*D", "schedule_d"),
     (r"DETAILED PROJECT REPORT", "dpr_main"), (r"Pavement Design", "pavement_report"), (r"Traffic Survey", "traffic_report"),
+    (r"General Arrangement Drawing", "gad_drawings"),
 ]
 
 
@@ -104,6 +107,11 @@ def run_review(folder: Path | None = None, progress=None, files: list[dict] | No
                       "tcs_schedule": extract_tcs_schedule, "dpr_main": extract_dpr_main, "pavement_report": extract_pavement_report,
                       "traffic_report": extract_traffic_report}[role]
                 data[role] = fn(doc)
+            elif role in ("gad_drawings", "tcs_drawings"):
+                got, old = read_drawings(path, role), data.get(role)
+                if old:     # a drawings volume often comes as several files
+                    got = {"sheets": old["sheets"] + got["sheets"], "index": old["index"] + got["index"], "ocr_note": old["ocr_note"] or got["ocr_note"]}
+                data[role] = got
             elif role == "cost_estimate":
                 data[role] = extract_cost_workbook(path)
             elif role == "curve_report":

@@ -21,6 +21,7 @@ DOC_ROLES = {
     "schedule_c": "Schedule C — Project Facilities",
     "schedule_d": "Schedule D — Specifications & Standards",
     "tcs_schedule": "Typical Cross Section Schedule",
+    "gad_drawings": "General Arrangement Drawings (GAD)",
     "tcs_drawings": "Typical Cross Section Drawings",
     "dpr_main": "DPR Main Report",
     "pavement_report": "Pavement Design Report",
