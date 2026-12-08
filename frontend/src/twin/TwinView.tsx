@@ -268,7 +268,7 @@ const LIGHT: Record<Light, { sky: string; alt: number; sun: string; power: numbe
 
 export interface StoryProp { range: [number, number]; cam: StoryCam; overlays: Overlay[]; show: string[] }
 
-export function TwinView({ cid, className = '', part = null, story = null, hero = false, paused = false, light: fixedLight }: { cid: string; full?: boolean; className?: string; part?: PartInfo | null; story?: StoryProp | null; hero?: boolean; paused?: boolean; light?: Light }) {
+export function TwinView({ cid, className = '', full = false, part = null, story = null, hero = false, paused = false, light: fixedLight }: { cid: string; full?: boolean; className?: string; part?: PartInfo | null; story?: StoryProp | null; hero?: boolean; paused?: boolean; light?: Light }) {
   useLiveTwin(cid)
   const nav = useNavigate()
   const { geo, model, live, focus, loadTwin, setFocus, selectedObs, selectObs } = useStore()
@@ -423,7 +423,7 @@ export function TwinView({ cid, className = '', part = null, story = null, hero 
   const sun = useMemo(() => new THREE.Vector3(0.55, rain ? 0.22 : L.alt, 0.38).normalize(), [rain, L])
 
   return (
-    <div ref={wrap} tabIndex={-1} className={`relative overflow-hidden bg-rule outline-none ${story ? 'h-full w-full' : 'rounded-[3px] border border-rule'} ${className}`}
+    <div ref={wrap} tabIndex={-1} className={`relative overflow-hidden bg-rule outline-none ${story || full ? 'h-full w-full' : 'rounded-[3px] border border-rule'} ${className}`}
       onPointerDown={e => { if ((e.target as HTMLElement).tagName === 'CANVAS') { dragging.current = true; wrap.current?.focus({ preventScroll: true }) } }}
       onPointerUp={() => { dragging.current = false }} onPointerLeave={() => { dragging.current = false }}
       onKeyDown={e => {
@@ -498,14 +498,14 @@ export function TwinView({ cid, className = '', part = null, story = null, hero 
 
       {/* HUD */}
       {!story && <div className="pointer-events-none absolute inset-x-0 top-0 flex flex-col-reverse items-start justify-between gap-2 p-3 sm:flex-row sm:gap-3">
-        <div className="pointer-events-auto rounded-lg border border-rule bg-sheet/92 px-3 py-2 shadow-[0_2px_10px_rgba(24,33,45,0.08)] backdrop-blur-[2px]">
+        {full ? <span /> : <div className="pointer-events-auto rounded-lg border border-rule bg-sheet/92 px-3 py-2 shadow-[0_2px_10px_rgba(24,33,45,0.08)] backdrop-blur-[2px]">
           <div className="text-[13px] font-semibold text-ink">{part ? <>{part.code} <span className="font-normal text-ink-2">· {part.name}</span></> : m?.meta.name ?? '…'}</div>
           <div className="mt-0.5 flex items-center gap-2 text-[11.5px] text-ink-3">
             <span className="whitespace-nowrap">In view</span><span className="ch text-ink-2">{fmtCh(Math.max(a, cl?.ch0 ?? a))}</span><span>→</span><span className="ch text-ink-2">{fmtCh(Math.min(b, cl?.ch1 ?? b))}</span>
             <span className="text-rule-2">|</span><span>at <span className="ch text-reg">{fmtCh(camCh)}</span></span>
           </div>
           <div className="mt-1 hidden text-[10.5px] text-ink-3 md:block">Drag to travel · right-drag to turn · scroll to zoom · double-click to jump · W / S keys</div>
-        </div>
+        </div>}
         <div className="pointer-events-auto flex items-center gap-1 rounded-lg border border-rule bg-sheet/92 p-1 shadow-[0_2px_10px_rgba(24,33,45,0.08)]">
           <button className={`btn btn-sm ${fly ? 'btn-primary' : 'btn-ghost'}`} onClick={() => setFly(v => !v)} title="Fly along the alignment">
             {fly ? <Pause size={14} /> : <Play size={14} />} <span className="hidden sm:inline">{fly ? 'Pause' : part ? 'Fly through' : 'Fly along'}</span>

@@ -8,6 +8,7 @@ import { fmtCh, pct, int } from '@/lib/fmt'
 import { TwinView } from '@/twin/TwinView'
 import { ChainageStrip } from '@/components/ChainageStrip'
 import { motion } from 'motion/react'
+import { H1 } from '@/components/Common'
 import { SCurve } from '@/components/Charts'
 
 const SPEEDS: [number, string][] = [[0, 'Paused'], [0.08, '1 day / 12 s'], [0.5, '1 day / 2 s'], [2, '2 days / s']]
@@ -28,21 +29,24 @@ export default function Progress() {
   const parts = useMemo(() => (m ? buildParts(m, st ?? null) : []), [m, st])
   const TABS = [['parts', 'Parts'], ['programme', 'Programme'], ['structures', 'Structures']] as const
   return (
-    <div className="mx-auto max-w-[1680px] px-4 pb-6 pt-4 sm:px-6">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-        <div className="max-w-[820px]">
-          <h1 className="text-[22px] font-semibold tracking-[-0.015em] text-ink">Live site</h1>
-          <p className="mt-0.5 text-[13px] leading-relaxed text-ink-3">Each 500 m package advances layer by layer and every structure climbs through its four stages, as the AI-MC feed in Schedule B Annex-I would report. <span className="sim-tag">feed simulated</span></p>
+    <div className="flex min-h-full flex-col xl:h-full xl:min-h-[640px] xl:flex-row">
+      <div className="flex min-w-0 flex-col xl:flex-1">
+        <div className="relative h-[62vh] xl:h-auto xl:min-h-0 xl:flex-1">
+          <TwinView cid={corridorId} full />
+          <div className="plate absolute left-4 top-14 p-4 sm:top-4">
+            <h1 className={`${H1} !text-[30px]`}>Live site</h1>
+            <label className="mt-3 flex items-center gap-2 text-[13px] text-ink-2">Clock
+              <select className="field" value={speed} onChange={e => { const v = +e.target.value; setSpeed(v); api.speed(v) }} aria-label="Simulation speed">{SPEEDS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
+          </div>
         </div>
-        <label className="flex shrink-0 items-center gap-2"><span className="label">Clock</span>
-          <select className="field" value={speed} onChange={e => { const v = +e.target.value; setSpeed(v); api.speed(v) }} aria-label="Simulation speed">{SPEEDS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
+        <div className="shrink-0 border-t border-rule-2 bg-sheet px-4 pb-2 pt-3">{m && <ChainageStrip model={m} state={st ?? null} focus={f} onFocus={ch => setFocus(corridorId, ch)} selected={selectedObs} onSelect={selectObs} />}</div>
       </div>
-      <div className="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_380px]">
-        <div className="min-w-0">
-          <TwinView cid={corridorId} full className="h-[calc(100vh-290px)] min-h-[520px]" />
-          <div className="mt-3 rounded-xl border border-rule bg-sheet px-3 pb-2 pt-3">{m && <ChainageStrip model={m} state={st ?? null} focus={f} onFocus={ch => setFocus(corridorId, ch)} selected={selectedObs} onSelect={selectObs} />}</div>
-        </div>
-        <section className="flex min-h-0 flex-col rounded-xl border border-rule bg-sheet xl:h-[calc(100vh-290px+148px)] xl:min-h-[668px]">
+        <section className="flex shrink-0 flex-col border-l border-rule-2 bg-sheet xl:min-h-0 xl:w-[380px]">
+          {st && <div className="px-4 pb-4 pt-5">
+            <div className="flex items-baseline gap-2"><span className="num text-[46px] font-semibold leading-none tracking-[-0.045em] text-ink">{pct(st.physical)}</span><span className="text-[14px] text-ink-2">built, {pct(st.planned)} planned</span></div>
+            <div className="relative mt-4 h-1.5 bg-rule"><div className="absolute inset-y-0 left-0 bg-saf transition-[width] duration-700" style={{ width: `${st.physical * 100}%` }} /><div className="absolute -inset-y-1 w-[2px] bg-ink" style={{ left: `${st.planned * 100}%` }} /></div>
+            <div className="mt-2.5 text-[13px] text-ink-2">Road <b className="num text-ink">{pct(st.road)}</b>, structures <b className="num text-ink">{pct(st.structures)}</b></div>
+          </div>}
           <div className="flex border-b border-rule px-2">
             {TABS.map(([k, l]) => (
               <button key={k} onClick={() => setTab(k)} className={`relative px-3 py-3 text-[13px] ${tab === k ? 'font-semibold text-ink' : 'text-ink-2 hover:text-ink'}`}>
@@ -50,11 +54,6 @@ export default function Progress() {
               </button>
             ))}
           </div>
-          {st && <div className="grid grid-cols-3 border-b border-rule">
-            {[['Road', st.road], ['Structures', st.structures], ['Overall', st.physical]].map(([l, v]) => (
-              <div key={l as string} className="border-r border-rule px-4 py-3 last:border-0"><div className="label">{l}</div><div className="num mt-0.5 text-[19px] font-semibold text-ink">{pct(v as number)}</div></div>
-            ))}
-          </div>}
           <div className="min-h-0 flex-1 overflow-y-auto">
             {tab === 'programme' && <div className="px-4 py-4">
               <div className="flex items-baseline justify-between"><span className="text-[13px] font-semibold text-ink">Planned vs actual</span><span className="text-[11.5px] text-ink-3">day {Math.floor(st?.day ?? 0)} of {st?.programme_days ?? '—'}</span></div>
@@ -87,7 +86,6 @@ export default function Progress() {
             </div>}
           </div>
         </section>
-      </div>
     </div>
   )
 }
