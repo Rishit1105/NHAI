@@ -173,7 +173,7 @@ flowchart LR
 | Backend | Python 3.11+, FastAPI, Uvicorn, PyMuPDF, openpyxl, SQLite |
 | Frontend | React 19, TypeScript, Vite, Tailwind CSS 4, Zustand, Motion, React Router 7 |
 | 3-D | three.js, React Three Fiber, drei, CC0 PBR textures from Poly Haven |
-| LLM | Ollama with `qwen2.5:7b` (falls back to `qwen2.5:3b`) and `nomic-embed-text` embeddings |
+| LLM | Ollama with `qwen2.5:7b` (falls back to `qwen2.5:1.5b`) and `nomic-embed-text` embeddings |
 
 ---
 
@@ -211,14 +211,14 @@ Open **http://localhost:5173**. The Vite dev server proxies `/api` and `/ws` to 
 ### 4 · Local LLM for Sahayak (optional)
 
 ```bash
-ollama pull qwen2.5:7b          # about 4.7 GB; or qwen2.5:3b (1.9 GB) for slower machines
+ollama pull qwen2.5:7b          # about 4.7 GB; or qwen2.5:1.5b (about 1 GB) for slower machines
 ollama pull nomic-embed-text    # about 270 MB, used for retrieval
 ```
 
 Restart the backend after pulling. Sahayak picks the largest installed model it knows, or you can force one:
 
 ```bash
-PRAMAAN_CHAT_MODEL=qwen2.5:3b python -m uvicorn app.main:app --app-dir backend --port 8000
+PRAMAAN_CHAT_MODEL=qwen2.5:1.5b python -m uvicorn app.main:app --app-dir backend --port 8000
 ```
 
 Without Ollama, Sahayak still answers every status, issue, review and Advisor question from the data. Only free-form explanations need the model.

@@ -5,7 +5,7 @@ Accuracy comes from grounding, not from the model's memory:
   2. exact live facts are pulled from the twin simulator, the DPR review and the decision-support model;
   3. background knowledge is retrieved from a curated highway-engineering base and the IRC/MoRTH clause library
      (keyword scoring, plus local embeddings from Ollama `nomic-embed-text` when available);
-  4. a local LLM (Ollama, `qwen2.5:7b` when installed, else `qwen2.5:3b`) writes the answer in the user's language using only that context.
+  4. a local LLM (Ollama, `qwen2.5:7b` when installed, else `qwen2.5:1.5b`) writes the answer in the user's language using only that context.
 Everything runs on this machine: no DPR content leaves it. If Ollama is not running, a template answer is built
 directly from the facts.
 """
@@ -28,7 +28,7 @@ from .twin.sim import HUB, LAYER_KEYS, fmt
 OLLAMA = os.environ.get("OLLAMA_URL", DEFAULT)
 if not is_local(OLLAMA):          # answers quote the DPR, which must not leave this machine
     OLLAMA = DEFAULT
-PREFERRED = ("qwen2.5:7b", "qwen2.5:3b")
+PREFERRED = ("qwen2.5:7b", "qwen2.5:1.5b")   # Apache-2.0 sizes; qwen2.5:3b is research-only
 
 
 def pick_model() -> str:
