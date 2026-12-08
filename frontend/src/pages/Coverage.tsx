@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { ChevronLeft, ChevronRight, X } from 'lucide-react'
 import { api, pageUrl, type CoverageDoc, type CoverageItem, type CoveragePage, type CoverStatus, type Evidence } from '@/lib/api'
 import { useStore } from '@/lib/store'
 import { int } from '@/lib/fmt'
-import { PageHeader, Stat, openEvidence } from '@/components/Common'
+import { Figures, PageHeader, Stat, openEvidence } from '@/components/Common'
 
 const STATUS: { key: CoverStatus; label: string; means: string; hex: string; mark?: string }[] = [
   { key: 'finding', label: 'Finding', means: 'An observation points at it', hex: '#e8710a' },
@@ -55,23 +55,21 @@ export default function Coverage() {
 
   return (
     <div className="mx-auto max-w-[1680px] px-4 py-5 sm:px-6">
-      <PageHeader title="Coverage">
-        Every page and sheet in the package, coloured by what PRAMAAN did with it. Statuses are recorded while the checks run, so a grey page is one no check has looked at.
-      </PageHeader>
+      <PageHeader title={data ? <>{part(used)} of the package was used by a check</> : 'Coverage'}>Every page and sheet, coloured by what PRAMAAN did with it. Select one to see its lines.</PageHeader>
       {err ? <div className="panel p-6 text-[13px] text-ink-2">Coverage is not available for this package: {err}</div>
         : !data ? <div className="panel h-[520px] animate-pulse bg-sheet-2" /> : (
           <>
-            <div className="panel mb-4 grid grid-cols-2 divide-x divide-rule lg:grid-cols-5">
-              <Stat label="Pages and sheets" value={int(tiles.length)} sub={`${docs.length} documents`} />
+            <Figures>
+              <Stat label="Pages and sheets" value={int(tiles.length)} sub={`in ${docs.length} documents`} />
               <Stat label="Opened and read" value={`${tiles.length - count('failed') - count('unread')} / ${tiles.length}`} sub={count('failed') + count('unread') ? `${count('failed') + count('unread')} need an officer` : 'none left unread'} />
-              <Stat label="Lines and rows used by a check" value={part(used)} sub={`${int(used)} of ${int(lines)}`} />
-              <Stat label="Extracted, no rule uses it" value={part(sum(['extracted']))} sub={`${int(sum(['extracted']))} lines and rows`} />
-              <Stat label="Needs a look" value={data.queue.length} sub="listed below" />
-            </div>
+              <Stat label="Lines and rows checked" value={int(used)} sub={`of ${int(lines)}`} />
+              <Stat label="Read but not checked" value={part(sum(['extracted']))} sub="a value was taken, but no rule uses it" />
+              <Stat label="Needs a look" value={data.queue.length} sub="listed at the end" />
+            </Figures>
 
-            <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,620px)]">
-              <section className="panel overflow-hidden">
-                <div className="flex flex-wrap items-center gap-1.5 border-b border-rule px-4 py-2.5">
+            <div className={`grid items-start gap-6 ${open ? 'xl:grid-cols-[minmax(0,1fr)_minmax(0,600px)]' : ''}`}>
+              <section className="min-w-0">
+                <div className="sticky top-0 z-10 flex flex-wrap items-center gap-1.5 border-b border-rule-2 bg-paper py-2.5">
                   {STATUS.filter(s => count(s.key) > 0).map(s => (
                     <button key={s.key} onClick={() => setOnly(only === s.key ? null : s.key)} aria-pressed={only === s.key} title={s.means}
                       className={`flex items-center gap-1.5 rounded-md border px-2 py-1 text-[11.5px] ${only === s.key ? 'border-reg bg-reg-wash font-semibold text-ink' : 'border-transparent text-ink-2 hover:bg-reg-wash'}`}>
@@ -83,21 +81,21 @@ export default function Coverage() {
                 {docs.map(d => {
                   const all = d.lines || 1
                   return (
-                    <div key={d.file} className="border-b border-rule px-4 py-3 last:border-0">
-                      <div className="flex items-baseline gap-2">
-                        <span className="min-w-0 truncate text-[12.5px] font-semibold text-ink" title={d.file}>{d.role_label}</span>
-                        <span className="ml-auto shrink-0 text-[11px] text-ink-3"><span className="num">{d.tiles.length}</span> {d.ext === 'pdf' ? 'pages' : d.ext === 'xlsx' ? 'sheets' : 'file'} · <span className="num">{Math.round((d.finding + d.checked) / all * 100)}%</span> used by a check</span>
-                      </div>
-                      <div className="mt-1.5 flex h-[4px] overflow-hidden rounded-full bg-rule" aria-hidden>
+                    <div key={d.file} className={`grid gap-x-8 gap-y-2 border-b border-rule-2 py-4 ${open ? '' : 'md:grid-cols-[250px_minmax(0,1fr)]'}`}>
+                      <div>
+                        <div className="text-[15px] font-semibold leading-snug text-ink" title={d.file}>{d.role_label}</div>
+                        <div className="mt-0.5 text-[12.5px] text-ink-3"><span className="num">{d.tiles.length}</span> {d.ext === 'pdf' ? 'pages' : d.ext === 'xlsx' ? 'sheets' : 'file'} · <span className="num">{Math.round((d.finding + d.checked) / all * 100)}%</span> used by a check</div>
+                      <div className="mt-2 flex h-[4px] bg-rule" aria-hidden>
                         {LINES.map(k => <span key={k} style={{ width: `${d[k] / all * 100}%`, background: OF[k].hex }} />)}
                       </div>
-                      <div className="mt-2 flex flex-wrap gap-[3px]">
+                      </div>
+                      <div className="flex flex-wrap content-start gap-1">
                         {d.tiles.map(t => {
                           const s = OF[t.status], sel = open?.file === d.file && open.page === t.key
                           const tip = `${t.label}: ${s.label.toLowerCase()}${t.note ? `. ${t.note}` : t.units ? `. ${t.finding + t.checked} of ${t.units} ${d.ext === 'pdf' ? 'lines' : 'rows'} used by a check` : ''}`
                           return (
                             <button key={t.key} onClick={() => show(d, t.key)} title={tip} aria-label={tip} disabled={d.ext !== 'pdf' && d.ext !== 'xlsx'}
-                              className={`grid h-[22px] w-[18px] place-items-center rounded-[3px] border text-[11px] font-bold text-white transition-transform hover:scale-110 disabled:hover:scale-100 ${sel ? 'border-ink ring-2 ring-ink' : 'border-ink/10'}`}
+                              className={`grid ${open ? 'h-[28px] w-[22px]' : 'h-[38px] w-[29px]'} place-items-center rounded-[2px] border text-[11px] font-bold text-white transition-transform hover:scale-110 disabled:hover:scale-100 ${sel ? 'border-ink ring-2 ring-ink' : 'border-ink/10'}`}
                               style={{ background: s.hex, opacity: only && only !== t.status ? 0.15 : 1 }}>{s.mark}</button>
                           )
                         })}
@@ -106,20 +104,11 @@ export default function Coverage() {
                   )
                 })}
               </section>
-              <div className="xl:sticky xl:top-4">
-                {open ? <PagePanel {...open} onPage={p => setSp({ file: open.file, page: String(p) }, { replace: true })} /> : (
-                  <section className="panel px-5 py-6">
-                    <div className="text-[13.5px] font-semibold text-ink">Select a page to see its lines</div>
-                    <ul className="mt-3 space-y-2">
-                      {STATUS.filter(s => s.key !== 'blank').map(s => <li key={s.key} className="flex items-baseline gap-2.5 text-[12.5px]"><span className="h-2.5 w-2.5 shrink-0 rounded-[3px]" style={{ background: s.hex }} /><span className="w-[130px] shrink-0 font-medium text-ink">{s.label}</span><span className="text-ink-3">{s.means}</span></li>)}
-                    </ul>
-                    {idle.length > 0 && <p className="mt-4 border-t border-rule pt-3 text-[12.5px] leading-relaxed text-ink-2"><b className="font-semibold text-ink">Read, but not used by any check:</b> {idle.map(d => d.role_label).join(', ')}.</p>}
-                  </section>
-                )}
-              </div>
+              {open && <div className="xl:sticky xl:top-4"><PagePanel {...open} onPage={p => setSp({ file: open.file, page: String(p) }, { replace: true })} onClose={() => setSp({}, { replace: true })} /></div>}
             </div>
+            {idle.length > 0 && <p className="mt-4 text-[13.5px] text-ink-2"><b className="font-semibold text-ink">Read, but not used by any check:</b> {idle.map(d => d.role_label).join(', ')}.</p>}
 
-            <section className="panel mt-4 overflow-hidden">
+            <section className="panel mt-7 overflow-hidden">
               <div className="panel-head"><span className="panel-title">Needs a look</span><span className="num ml-1 text-[12px] text-ink-3">{data.queue.length}</span>
                 <span className="ml-2 text-[11.5px] text-ink-3">what PRAMAAN could not read, or is unsure of</span></div>
               {data.queue.length === 0 ? <div className="px-4 py-5 text-[12.5px] text-ink-3">Everything was read, and no reading is in doubt.</div> : (
@@ -142,7 +131,7 @@ export default function Coverage() {
   )
 }
 
-function PagePanel({ file, page, onPage }: { file: string; page: number; onPage: (p: number) => void }) {
+function PagePanel({ file, page, onPage, onClose }: { file: string; page: number; onPage: (p: number) => void; onClose: () => void }) {
   const [v, setV] = useState<CoveragePage | null>(null)
   const [err, setErr] = useState(false)
   const [hover, setHover] = useState<number | null>(null)
@@ -163,6 +152,7 @@ function PagePanel({ file, page, onPage }: { file: string; page: number; onPage:
           <button className="btn btn-ghost btn-sm !px-1.5" disabled={page <= 1} onClick={() => onPage(page - 1)} aria-label="Previous page"><ChevronLeft size={15} /></button>
           <span className="num whitespace-nowrap">{page} of {ready?.pages ?? '…'}</span>
           <button className="btn btn-ghost btn-sm !px-1.5" disabled={!ready || page >= ready.pages} onClick={() => onPage(page + 1)} aria-label="Next page"><ChevronRight size={15} /></button>
+          <button className="btn btn-ghost btn-sm !px-1.5" onClick={onClose} aria-label="Close this page"><X size={15} /></button>
         </div>
       </div>
       {err ? <div className="p-5 text-[12.5px] text-crit">This page could not be opened.</div> : (
