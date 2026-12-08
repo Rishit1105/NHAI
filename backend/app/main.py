@@ -480,6 +480,27 @@ def fix_one(obs_id: str):
         raise HTTPException(404, "observation not found")
 
 
+# ------------------------------------------------------------------------------------ memo text for a finding
+from . import writer  # noqa: E402
+
+
+def _obs(obs_id: str) -> dict:
+    try:
+        return next(o for o in _review_cache(find_obs(obs_id))["observations"] if o["id"] == obs_id)
+    except KeyError:
+        raise HTTPException(404, "observation not found")
+
+
+@app.get("/api/draft/{obs_id}")
+def get_draft(obs_id: str):
+    return writer.draft(_obs(obs_id))
+
+
+@app.post("/api/draft/{obs_id}")
+def write_draft(obs_id: str):
+    return writer.write(_obs(obs_id))
+
+
 # ------------------------------------------------------------------------------------ assistant (local LLM, grounded)
 from . import chat as chatbot  # noqa: E402
 

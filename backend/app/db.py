@@ -26,6 +26,8 @@ def init():
             id INTEGER PRIMARY KEY AUTOINCREMENT, ts REAL, obs_id TEXT, action TEXT, officer TEXT, detail TEXT);
         CREATE TABLE IF NOT EXISTS jobs (
             id TEXT PRIMARY KEY, created REAL, status TEXT, name TEXT, summary TEXT);
+        CREATE TABLE IF NOT EXISTS draft (
+            obs_id TEXT PRIMARY KEY, hash TEXT, model TEXT, text TEXT, ts REAL);
         """)
 
 
@@ -57,3 +59,15 @@ def audit(limit=200, obs_id=None):
 def log(action: str, detail: dict, officer="system"):
     with _lock, _conn() as c:
         c.execute("INSERT INTO audit(ts,obs_id,action,officer,detail) VALUES(?,?,?,?,?)", (time.time(), None, action, officer, json.dumps(detail)))
+
+
+def get_draft(obs_id: str, hash_: str) -> dict | None:
+    """a saved draft, unless the finding has changed since it was written"""
+    with _lock, _conn() as c:
+        r = c.execute("SELECT * FROM draft WHERE obs_id=? AND hash=?", (obs_id, hash_)).fetchone()
+        return dict(r) if r else None
+
+
+def set_draft(obs_id: str, hash_: str, model: str, text: str, ts: float):
+    with _lock, _conn() as c:
+        c.execute("INSERT OR REPLACE INTO draft(obs_id,hash,model,text,ts) VALUES(?,?,?,?,?)", (obs_id, hash_, model, text, ts))
