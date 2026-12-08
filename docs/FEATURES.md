@@ -1,6 +1,6 @@
 # Features
 
-**12 of 89 done** · 4 in progress · 73 not started
+**17 of 89 done** · 5 in progress · 67 not started
 
 Verified: tested and checked in the app. Done: built and working, with the limit noted. Drawings and BOQs have only been tested on documents PRAMAAN generated.
 
@@ -28,12 +28,12 @@ Verified: tested and checked in the app. Done: built and working, with the limit
 | 18 | Codes: circular upload and re-check | Not started |  |
 | 19 | Codes: knowledge graph | Not started |  |
 | 20 | Codes: wider IRC coverage | Not started |  |
-| 21 | Docs: concept note | Not started |  |
-| 22 | Docs: technical documentation | Not started |  |
-| 23 | Docs: accuracy assessment | Not started |  |
-| 24 | Docs: sample outputs | Not started |  |
-| 25 | Docs: demo script | Not started |  |
-| 26 | Docs: in-app Submission page | Not started |  |
+| 21 | Docs: concept note | Done | 3 pages |
+| 22 | Docs: technical documentation | Done | 8 pages |
+| 23 | Docs: accuracy assessment | In progress | Planted errors only; no real DPR and no hand-checked set yet |
+| 24 | Docs: sample outputs | Done | Synthetic DPRs only |
+| 25 | Docs: demo script | Done | Script written; video not recorded |
+| 26 | Docs: in-app Submission page | Done | Checked in the app |
 
 ## Phase 2 · Landing page and polish
 
