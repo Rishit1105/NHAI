@@ -1,6 +1,6 @@
 # Features
 
-**35 of 89 done** · 6 in progress · 48 not started
+**36 of 89 done** · 6 in progress · 47 not started
 
 Verified: tested and checked in the app. Done: built and working, with the limit noted. Drawings and BOQs have only been tested on documents PRAMAAN generated.
 
@@ -61,7 +61,7 @@ Verified: tested and checked in the app. Done: built and working, with the limit
 
 | # | Feature | Status | Note |
 |---|---|---|---|
-| 44 | DPR revision tracker | Not started |  |
+| 44 | DPR revision tracker | Verified | Synthetic revisions only; no real resubmission seen yet |
 | 45 | Consultant quality index | Not started |  |
 | 46 | Screen: forest and environment | Not started |  |
 | 47 | Screen: drainage adequacy | Not started |  |
