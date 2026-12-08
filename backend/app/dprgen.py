@@ -16,6 +16,7 @@ arithmetic, inconsistent schedules...). Every page is stamped as synthetic. Noth
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 import random
@@ -27,6 +28,7 @@ import openpyxl
 import pymupdf
 
 from .config import DATA
+from .dprdraw import write_drawings
 
 OUT = DATA / "synthetic_dpr"
 CORR = DATA / "corridors"
@@ -979,6 +981,17 @@ def write_alignment(d: Design, path: Path):
         z.writestr("doc.kml", kml)
 
 
+def version() -> str:
+    """fingerprint of the generator, so a package made by older code is made again"""
+    app = Path(__file__).resolve().parent
+    return hashlib.sha1(b"".join((app / f).read_bytes() for f in ("dprgen.py", "dprdraw.py"))).hexdigest()[:12]
+
+
+def is_current(cid: str) -> bool:
+    f = OUT / cid / "generator.txt"
+    return f.exists() and f.read_text("utf-8") == version()
+
+
 def generate(cid: str) -> Path:
     d = Design(cid)
     folder = OUT / cid
@@ -996,9 +1009,11 @@ def generate(cid: str) -> Path:
     write_traffic_report(d, folder / f"Traffic Survey Report ({tag}) SYNTHETIC.pdf")
     write_cost_workbook(d, folder / f"Cost Estimate BOQ ({tag}) SYNTHETIC.xlsx")
     write_curve_report(d, folder / f"Curve Report ({tag}) SYNTHETIC.xlsx")
+    write_drawings(d, folder, STAMP)
     write_alignment(d, folder / f"Design Alignment ({tag}) SYNTHETIC.kmz")
     (folder / "README.txt").write_text(f"{STAMP}\nCorridor: {d.name}\nSeeded defects: {', '.join(sorted(d.defects))}\n", "utf-8")
     (folder / "seeded_defects.json").write_text(json.dumps(sorted(d.defects)), "utf-8")
+    (folder / "generator.txt").write_text(version(), "utf-8")
     return folder
 
 
