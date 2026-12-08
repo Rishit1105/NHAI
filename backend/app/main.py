@@ -19,7 +19,7 @@ from pydantic import BaseModel
 from . import db
 from .benchmark import VERSION as BENCH_VERSION, run as run_benchmark
 from .config import CACHE, UPLOADS
-from . import coverage, privacy, submission
+from . import coverage, privacy, revisions, submission
 from .evidence import find_file, render_page, sheet_window
 from .pipeline import discover, run_review
 from . import portfolio_report
@@ -224,6 +224,29 @@ def get_coverage_page(file: str, page: int, cid: str = "nh753b"):
 @app.get("/api/documents")
 def documents(cid: str = "nh753b"):
     return current_review(cid)["package"]["documents"]
+
+
+# ------------------------------------------------------------------------------------ DPR revisions
+def _compare(old: str, new: str) -> dict:
+    if old == new:
+        raise HTTPException(400, "choose two different versions")
+    return revisions.compare(old, new, db.get_reviews())
+
+
+@app.get("/api/revisions")
+def revision_list(cid: str = "nh753b"):
+    return revisions.versions(cid)
+
+
+@app.get("/api/revisions/compare")
+def revision_compare(old: str, new: str):
+    return _compare(old, new)
+
+
+@app.get("/api/revisions/sheet.csv")
+def revision_sheet(old: str, new: str):
+    return Response(revisions.to_csv(_compare(old, new)), media_type="text/csv; charset=utf-8",
+                    headers={"Content-Disposition": 'attachment; filename="pramaan-compliance.csv"'})
 
 
 # ------------------------------------------------------------------------------------ pipeline jobs
