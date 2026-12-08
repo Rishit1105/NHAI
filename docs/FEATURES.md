@@ -1,6 +1,6 @@
 # Features
 
-**36 of 89 done** · 6 in progress · 47 not started
+**37 of 89 done** · 6 in progress · 46 not started
 
 Verified: tested and checked in the app. Done: built and working, with the limit noted. Drawings and BOQs have only been tested on documents PRAMAAN generated.
 
@@ -69,7 +69,7 @@ Verified: tested and checked in the app. Done: built and working, with the limit
 | 49 | Screen: seismic zone | Not started |  |
 | 50 | Screen: railway and utility crossings | Not started |  |
 | 51 | Screen: heritage | Not started |  |
-| 52 | Road safety audit | Not started |  |
+| 52 | Road safety audit | Done | Design-stage screen; uses Schedule A land use, not OSM settlements |
 | 53 | Sustainability | Not started |  |
 | 54 | Land acquisition estimator | Not started |  |
 | 55 | Ask the DPR | Not started |  |
