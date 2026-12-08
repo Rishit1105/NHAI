@@ -3,6 +3,8 @@ import { Link, useNavigate } from 'react-router-dom'
 import { motion } from 'motion/react'
 import { ArrowUpRight, Download, FileText, RefreshCw } from 'lucide-react'
 import { api, type Rag, type ReportCorridor, type ReportSummary, type Severity } from '@/lib/api'
+import { H1, Stat } from '@/components/Common'
+import { pct } from '@/lib/fmt'
 import { useStore } from '@/lib/store'
 import { SEVERITIES, SEV_HEX, SEV_TINT, SevGlyph } from '@/components/Severity'
 
@@ -28,11 +30,11 @@ export default function Reports() {
   useEffect(load, [reviewChecks])
 
   return (
-    <div className="mx-auto flex h-full max-w-[1440px] flex-col overflow-hidden px-5 pb-4 pt-3.5 lg:px-8">
-      <header className="flex shrink-0 flex-wrap items-center gap-x-5 gap-y-2 pb-3">
+    <div className="mx-auto flex min-h-full max-w-[1440px] flex-col px-5 pb-6 xl:h-full xl:min-h-[820px] pt-3.5 lg:px-8">
+      <header className="flex shrink-0 flex-wrap items-center items-end gap-x-5 gap-y-3 pb-5 pt-4">
         <div className="min-w-0">
-          <h1 className="text-[19px] font-semibold tracking-[-0.01em] text-ink">Reports</h1>
-          <p className="text-[12.5px] text-ink-3">The conclusive report on every highway, with charts, ready to print, and the same data as an Excel workbook.</p>
+          <h1 className={H1}>Reports</h1>
+          <p className="mt-2 text-[14.5px] text-ink-2">Every corridor in one printable report, or as an Excel workbook.</p>
         </div>
         <div className="ml-auto flex items-center gap-2">
           {r && <span className="hidden text-[11.5px] text-ink-4 md:inline">As of {r.generated}</span>}
@@ -54,14 +56,14 @@ function Body({ r }: { r: ReportSummary }) {
   const dpr = r.dpr
   return (
     <>
-      <dl className="grid shrink-0 grid-cols-2 gap-px overflow-hidden rounded-[3px] border border-rule bg-rule sm:grid-cols-3 lg:grid-cols-6">
-        <Kpi l="Corridors" v={`${r.corridors.length}`} u={`${Math.round(r.length_km)} km`} />
-        <Kpi l="Built" v={`${(r.physical * 100).toFixed(1)}%`} u="length-weighted" />
-        <Kpi l="Gap to plan" v={`${gap > 0 ? '+' : ''}${gap.toFixed(1)}`} u={`points · plan ${(r.planned * 100).toFixed(1)}%`} tone={gap < -4 ? 'text-crit' : undefined} />
-        <Kpi l="At risk" v={`${r.rag.red ?? 0}`} u={`${r.rag.amber ?? 0} watch · ${r.rag.green ?? 0} on track`} tone="text-crit" />
-        <Kpi l="Open issues" v={`${r.issues_open}`} u={`${r.stopped} parts stopped`} />
-        <Kpi l="DPR findings" v={dpr ? `${dpr.total}` : '–'} u={dpr ? `${dpr.summary.by_severity.Critical ?? 0} critical · ${dpr.decided} test-checked` : 'no DPR reviewed'} />
-      </dl>
+      <div className="figs mb-5 shrink-0">
+        <Stat label="Corridors" value={r.corridors.length} sub={`${Math.round(r.length_km)} km`} />
+        <Stat label="Built" value={pct(r.physical)} sub={`${pct(r.planned)} planned`} />
+        <Stat label="Gap to plan" value={`${gap > 0 ? '+' : ''}${gap.toFixed(1)}`} sub="points" />
+        <Stat label="At risk" value={r.rag.red ?? 0} sub={`${r.rag.amber ?? 0} to watch, ${r.rag.green ?? 0} on track`} />
+        <Stat label="Open issues" value={r.issues_open} sub={`${r.stopped} parts stopped`} />
+        {dpr && <Stat label="DPR findings" value={dpr.total} sub={`${dpr.summary.by_severity.Critical ?? 0} critical, ${dpr.decided} decided`} />}
+      </div>
 
       <div className={`mt-3 grid min-h-0 flex-1 gap-3 ${dpr ? 'xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)_minmax(0,0.9fr)]' : 'xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]'}`}>
         {/* the corridors */}
@@ -112,16 +114,6 @@ function Body({ r }: { r: ReportSummary }) {
         </div>
       </div>
     </>
-  )
-}
-
-function Kpi({ l, v, u, tone }: { l: string; v: string; u: string; tone?: string }) {
-  return (
-    <div className="bg-sheet px-4 py-2.5">
-      <dt className="label">{l}</dt>
-      <dd className={`num mt-0.5 text-[20px] font-semibold tracking-[-0.01em] ${tone ?? 'text-ink'}`}>{v}</dd>
-      <dd className="text-[11px] text-ink-4">{u}</dd>
-    </div>
   )
 }
 
@@ -192,7 +184,7 @@ function Dpr({ dpr }: { dpr: NonNullable<ReportSummary['dpr']> }) {
               <tr key={a}><td className="py-[2px] pr-2 text-ink-2">{l}</td>
                 {SEVERITIES.map(s => { const v = dpr.matrix[a][s], dark = v / mx > 0.55; return (
                   <td key={s} className="p-[2px]"><div className="num grid h-[24px] place-items-center rounded-[4px] font-semibold"
-                    style={{ background: v ? (dark ? SEV_HEX[s as Severity] : SEV_TINT[s as Severity]) : '#fafbf9', color: v ? (dark ? '#fff' : '#18212d') : '#8b95a0' }}>{v || '–'}</div></td>) })}
+                    style={{ background: v ? (dark ? SEV_HEX[s as Severity] : SEV_TINT[s as Severity]) : 'transparent', color: v ? (dark ? '#fff' : '#18212d') : '#8b95a0' }}>{v || '–'}</div></td>) })}
               </tr>
             ))}
           </tbody>

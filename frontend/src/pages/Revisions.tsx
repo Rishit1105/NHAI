@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowRight, Download, Upload } from 'lucide-react'
 import { type Evidence, type Severity } from '@/lib/api'
+import { H1 } from '@/components/Common'
 import { useStore } from '@/lib/store'
 import { fmtRange } from '@/lib/fmt'
 import { SevGlyph } from '@/components/Severity'
@@ -87,7 +88,7 @@ export default function Revisions() {
   return (
     <div className="flex min-h-full flex-col px-4 py-5 sm:px-6 lg:h-full">
       <header className="flex flex-wrap items-end gap-x-6 gap-y-3">
-        <div className="min-w-[260px] flex-1"><h1 className="text-[22px] font-semibold tracking-[-0.02em] text-ink">DPR revisions</h1><p className="mt-0.5 text-[13px] text-ink-3">What changed between two versions, and which findings were really fixed.</p></div>
+        <div className="min-w-[260px] flex-1"><h1 className={H1}>DPR revisions</h1><p className="mt-0.5 text-[13px] text-ink-3">What changed between two versions, and which findings were really fixed.</p></div>
         <div className="flex flex-wrap items-center gap-2">
           {pair && list && <>
             <select className="field max-w-[230px]" aria-label="Earlier version" value={pair.old} onChange={e => choose('old', e.target.value)}>{list.map(v => <option key={v.id} value={v.id}>{v.label}</option>)}</select>

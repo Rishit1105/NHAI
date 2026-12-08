@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
-import { ArrowLeft, Check, ChevronDown, Info, Lightbulb, RotateCcw } from 'lucide-react'
+import { ArrowLeft, Check, ChevronDown, Info, RotateCcw } from 'lucide-react'
 import { api, type AdvisorInput, type AdvisorOut, type PavLayer, type TwinState } from '@/lib/api'
+import { H1 } from '@/components/Common'
 import { useStore, usePortfolioPoll } from '@/lib/store'
 import { buildParts, STATUS_LABEL } from '@/lib/parts'
 import { pct } from '@/lib/fmt'
@@ -69,15 +70,15 @@ export default function Advisor() {
   const obs = q.get('obs')
 
   return (
-    <div className="mx-auto flex h-full max-w-[1440px] flex-col overflow-hidden px-5 pb-4 pt-3.5 lg:px-8">
-      <header className="flex shrink-0 flex-wrap items-center gap-x-5 gap-y-2 pb-3">
+    <div className="mx-auto flex h-full max-w-[1440px] flex-col overflow-hidden px-5 pb-4 pt-6 lg:px-8">
+      <header className="flex shrink-0 flex-wrap items-center gap-x-6 gap-y-2 pb-5">
         {part && mode === 'design' && <Link to={`/part/${cid}/${part.pid}`} className="inline-flex items-center gap-1 text-[12px] text-ink-3 no-underline hover:text-ink"><ArrowLeft size={13} />{part.code}</Link>}
-        <h1 className="flex items-center gap-2 text-[19px] font-semibold tracking-[-0.01em] text-ink"><Lightbulb size={18} className="text-reg" />Advisor</h1>
-        <div className="grid grid-cols-2 gap-1 rounded-[9px] bg-sheet-2 p-1" role="tablist" aria-label="What the advisor does">
+        <h1 className={H1}>Advisor</h1>
+        <div className="grid grid-cols-2 gap-1 rounded-[2px] bg-sheet-2 p-1" role="tablist" aria-label="What the advisor does">
           {([['fix', 'Fix a DPR finding'], ['design', 'Design or repair a stretch']] as const).map(([k, l]) => (
             <button key={k} role="tab" aria-selected={mode === k} onClick={() => setQ(k === 'fix' ? { mode: 'fix' } : {})}
-              className={`relative rounded-[7px] px-3 py-1.5 text-[12.5px] font-semibold transition-colors ${mode === k ? 'text-ink' : 'text-ink-3 hover:text-ink'}`}>
-              {mode === k && <motion.span layoutId="adv-mode" className="absolute inset-0 rounded-[7px] border border-rule bg-sheet shadow-[0_1px_2px_#0000000f]" transition={{ type: 'spring', stiffness: 520, damping: 40 }} />}
+              className={`relative rounded-[2px] px-3 py-1.5 text-[12.5px] font-semibold transition-colors ${mode === k ? 'text-ink' : 'text-ink-3 hover:text-ink'}`}>
+              {mode === k && <motion.span layoutId="adv-mode" className="absolute inset-0 rounded-[2px] border border-rule bg-sheet shadow-[0_1px_2px_#0000000f]" transition={{ type: 'spring', stiffness: 520, damping: 40 }} />}
               <span className="relative">{l}</span>
             </button>
           ))}
@@ -131,11 +132,11 @@ function Inputs({ x, set, reset, dirty }: { x: AdvisorInput; set: <K extends key
   return (
     <>
       <div className="border-b border-rule p-3">
-        <div className="grid grid-cols-3 gap-1 rounded-[9px] bg-sheet-2 p-1" role="radiogroup" aria-label="What do you want to do">
+        <div className="grid grid-cols-3 gap-1 rounded-[2px] bg-sheet-2 p-1" role="radiogroup" aria-label="What do you want to do">
           {PURPOSE.map(p => (
             <button key={p.k} role="radio" aria-checked={x.purpose === p.k} onClick={() => set('purpose', p.k)} title={p.sub}
-              className={`relative rounded-[7px] px-2 py-1.5 text-[12.5px] font-semibold transition-colors ${x.purpose === p.k ? 'text-ink' : 'text-ink-3 hover:text-ink'}`}>
-              {x.purpose === p.k && <motion.span layoutId="purpose-pill" className="absolute inset-0 rounded-[7px] border border-rule bg-sheet shadow-[0_1px_2px_#0000000f]" transition={{ type: 'spring', stiffness: 520, damping: 40 }} />}
+              className={`relative rounded-[2px] px-2 py-1.5 text-[12.5px] font-semibold transition-colors ${x.purpose === p.k ? 'text-ink' : 'text-ink-3 hover:text-ink'}`}>
+              {x.purpose === p.k && <motion.span layoutId="purpose-pill" className="absolute inset-0 rounded-[2px] border border-rule bg-sheet shadow-[0_1px_2px_#0000000f]" transition={{ type: 'spring', stiffness: 520, damping: 40 }} />}
               <span className="relative">{p.label}</span>
             </button>
           ))}
