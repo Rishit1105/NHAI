@@ -69,7 +69,7 @@ function Block({ layers, apart, wear, thin }: { layers: { k: string; name: strin
     y += h
     const size = 10 + (rev.length - 1 - i) * 0.9
     return <group key={l.k} position={[0, base + h / 2, 0]}>
-      <mesh castShadow receiveShadow><boxGeometry args={[size, h, size]} /><meshStandardMaterial color={l.col} roughness={0.95} emissive={thin.includes(l.k) ? '#b3261e' : '#000'} emissiveIntensity={0.55} /></mesh>
+      <mesh castShadow receiveShadow><boxGeometry args={[size, h, size]} /><meshStandardMaterial color={l.col} roughness={0.95} emissive={thin.includes(l.k) ? '#7a1710' : '#000'} emissiveIntensity={0.28} /></mesh>
       {i === rev.length - 1 && <group position={[0, h / 2 + 0.03, 0]}>
         {[-3.6, -0.6, 2.4].map(x => <mesh key={x} position={[x, 0, 0]}><boxGeometry args={[1.5, 0.015, 0.16]} /><meshBasicMaterial color="#efece4" /></mesh>)}
         {cracks.slice(0, Math.round(wear * cracks.length)).map((g, k) => <lineSegments key={k} geometry={g}><lineBasicMaterial color="#a79f8f" /></lineSegments>)}

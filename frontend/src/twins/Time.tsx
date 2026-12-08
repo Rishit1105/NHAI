@@ -27,10 +27,10 @@ export default function Time({ cid, geo, model }: { cid: string; geo: Geometry; 
   if (!T || !rb) return <div className="skeleton m-6 h-96" />
   const f = T.frames[k]
   const done = f.road.filter(v => v >= 0.99).length, doing = f.road.filter(v => v > 0.01 && v < 0.99).length
-  const late = model.stretches.map((s, i) => ({ s, p: f.road[i] })).filter(x => x.p < 0.99).sort((a, b) => a.p - b.p)
+  const late = model.stretches.map((s, i) => ({ s, p: f.road[i] })).filter(x => x.p > 0.01 && x.p < 0.99).sort((a, b) => a.p - b.p)
   return <Frame
     scene={<>
-      <Stage label={`The corridor on ${fmtDate(f.date)}, ${pct(f.built, 0)} of the road built`} cam={[0, 140, 250]}>
+      <Stage label={`The corridor on ${fmtDate(f.date)}, ${pct(f.built, 0)} of the road built`} cam={[0, 150, 250]}>
         <Sheet />
         <Band rb={rb} color={() => '#6d695d'} colorKey="plain" width={1} wall={false} />
         <Bars rb={rb} model={model} f={f} />
@@ -47,9 +47,9 @@ export default function Time({ cid, geo, model }: { cid: string; geo: Geometry; 
       <div className="flex items-baseline gap-2"><span className="font-mono text-[42px] leading-none tracking-[-0.05em] text-ink">{pct(f.built, 0)}</span><span className="text-[13px] text-ink-3">of the road built</span></div>
       <p className={`mt-2 text-[13px] font-medium ${f.built + 0.005 < f.planned ? 'text-crit' : 'text-ok'}`}>{f.built + 0.005 < f.planned ? `${((f.planned - f.built) * 100).toFixed(0)} points behind plan` : 'On or ahead of plan'}</p>
       <dl className="mt-3"><Fact k="Day">{f.day} of {T.end}</Fact><Fact k="Packages complete">{done} of {f.road.length}</Fact><Fact k="Packages being built">{doing}</Fact><Fact k="Structures complete">{f.structures.filter(v => v >= 0.99).length} of {f.structures.length}</Fact></dl>
-      <h2 className="mt-6 text-[15px] font-semibold text-ink">Furthest from done</h2>
+      <h2 className="mt-6 text-[15px] font-semibold text-ink">Being built, least done first</h2>
       {late.slice(0, 8).map(({ s, p }) => <div key={s.id} className="flex items-center gap-3 border-b border-rule py-2 text-[13px]"><span className="ch flex-1 text-ink">{fmtCh(s.from)} – {fmtCh(s.to)}</span><span className="h-1.5 w-20 bg-rule"><span className="block h-full bg-saf" style={{ width: `${p * 100}%` }} /></span><span className="num w-9 text-right font-semibold">{pct(p, 0)}</span></div>)}
-      {!late.length && <p className="mt-1 text-[13px] text-ink-3">Every package is complete.</p>}
+      {!late.length && <p className="mt-1 text-[13px] text-ink-3">No package is being built on this date.</p>}
       <Basis><span className="sim-tag">Simulated</span> The programme and progress are simulated, not a site record. Structures come from {model.layout_source.includes('synthetic') ? 'the synthetic DPR' : 'the corridor model'}.</Basis>
     </div>} />
 }

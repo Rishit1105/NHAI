@@ -58,12 +58,15 @@ export function useRibbon(g: Geometry | undefined, size = 200) {
     if (!g) return null
     const k = Math.cos((g.origin[1] * Math.PI) / 180)
     const p = g.points.map(q => ({ ch: q[0], x: (q[1] - g.origin[0]) * k, z: -(q[2] - g.origin[1]), frl: q[3], ground: q[4] }))
-    const xs = p.map(q => q.x), zs = p.map(q => q.z), hs = p.map(q => q.frl)
-    const w = Math.max(...xs) - Math.min(...xs), d = Math.max(...zs) - Math.min(...zs), s = size / Math.max(w, d)
-    const cx = (Math.max(...xs) + Math.min(...xs)) / 2, cz = (Math.max(...zs) + Math.min(...zs)) / 2, h0 = Math.min(...hs), hk = 12 / Math.max(8, Math.max(...hs) - h0)
-    // lay the long side across the screen
-    const turn = d > w
-    const pts: RibbonPt[] = p.map(q => { const X = (q.x - cx) * s, Z = (q.z - cz) * s; return { ch: q.ch, x: turn ? Z : X, z: turn ? -X : Z, y: 1 + (q.frl - h0) * hk, nx: 0, nz: 1, frl: q.frl, ground: q.ground } })
+    // turn the corridor so its longest direction runs across the screen
+    const mean = (f: (q: typeof p[number]) => number) => p.reduce((a, q) => a + f(q), 0) / p.length
+    const mx = mean(q => q.x), mz = mean(q => q.z)
+    const th = 0.5 * Math.atan2(2 * mean(q => (q.x - mx) * (q.z - mz)), mean(q => (q.x - mx) ** 2) - mean(q => (q.z - mz) ** 2)), co = Math.cos(th), si = Math.sin(th)
+    const r = p.map(q => ({ x: (q.x - mx) * co + (q.z - mz) * si, z: -(q.x - mx) * si + (q.z - mz) * co }))
+    const lim = (v: number[]) => v.reduce((a, n) => [Math.min(a[0], n), Math.max(a[1], n)], [Infinity, -Infinity])
+    const [x0, x1] = lim(r.map(q => q.x)), [z0, z1] = lim(r.map(q => q.z)), [h0, h1] = lim(p.map(q => q.frl))
+    const s = size / Math.max(x1 - x0, z1 - z0), hk = 12 / Math.max(8, h1 - h0)
+    const pts: RibbonPt[] = p.map((q, i) => ({ ch: q.ch, x: (r[i].x - (x0 + x1) / 2) * s, z: (r[i].z - (z0 + z1) / 2) * s, y: 1 + (q.frl - h0) * hk, nx: 0, nz: 1, frl: q.frl, ground: q.ground }))
     pts.forEach((q, i) => { const a = pts[Math.max(0, i - 2)], b = pts[Math.min(pts.length - 1, i + 2)], L = Math.hypot(b.x - a.x, b.z - a.z) || 1; q.nx = -(b.z - a.z) / L; q.nz = (b.x - a.x) / L })
     const ch0 = pts[0].ch, ch1 = pts[pts.length - 1].ch
     const at = (ch: number) => pts[Math.max(0, Math.min(pts.length - 1, Math.round(((ch - ch0) / (ch1 - ch0)) * (pts.length - 1))))]
