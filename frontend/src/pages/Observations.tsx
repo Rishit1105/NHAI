@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { Check, X, PencilLine, RotateCcw, MapPin, Search, Bot, Play, Scale, Wrench, Info, History, FileText } from 'lucide-react'
 import { api, type Fix, type Observation, type Severity } from '@/lib/api'
 import { useUi } from '@/lib/ui'
+import { H1 } from '@/components/Common'
 import { useStore } from '@/lib/store'
 import { fmtRange, ago } from '@/lib/fmt'
 import { SEVERITIES, SevBadge, SevGlyph } from '@/components/Severity'
@@ -45,14 +46,15 @@ export default function Observations() {
   })
 
   if (!review) return <div className="p-8 text-[13px] text-ink-3">Loading the observation register…</div>
+  const decided = review.observations.filter(o => o.status !== 'pending_review').length
 
   return (
-    <div className="grid h-full min-h-0 grid-cols-[340px_minmax(0,1fr)]">
+    <div className="grid h-full min-h-0 grid-cols-[360px_minmax(0,1fr)]">
       {/* register list */}
       <section className="flex min-h-0 flex-col border-r border-rule bg-sheet">
         <div className="border-b border-rule px-4 pb-3 pt-4">
-          <h1 className="text-[17px] font-semibold text-ink">Observation register</h1>
-          <p className="mt-0.5 text-[11.5px] text-ink-3">Machine-generated findings with evidence, each waiting for your test-check.</p>
+          <div className="flex items-baseline justify-between"><h1 className={`${H1} !text-[28px]`}>Observations</h1><span className="num text-[13px] text-ink-3">{decided} of {review.observations.length} decided</span></div>
+          <div className="mt-2.5 h-1 bg-rule"><div className="h-full bg-stamp transition-[width] duration-500" style={{ width: `${decided / Math.max(1, review.observations.length) * 100}%` }} /></div>
           <div className="relative mt-3"><Search size={14} className="absolute left-2.5 top-[9px] text-ink-3" />
             <input className="field w-full !pl-8" placeholder="Search title, rule, document…" value={q} onChange={e => setQ(e.target.value)} aria-label="Search observations" /></div>
           <div className="mt-2 grid grid-cols-2 gap-2">
@@ -74,19 +76,12 @@ export default function Observations() {
         <div ref={listRef} className="min-h-0 flex-1 overflow-y-auto">
           {list.map(o => (
             <button key={o.id} data-id={o.id} onClick={() => set('obs', o.id)}
-              className={`mb-margin relative block w-full border-b border-rule py-2.5 pl-[62px] pr-4 text-left ${o.id === selId ? 'bg-reg-tint' : 'hover:bg-reg-wash'}`}>
-              <span className="absolute left-[18px] top-[13px]"><SevGlyph s={o.severity_final} size={11} /></span>
-              <div className="flex items-center gap-2 text-[11px] text-ink-3">
-                <span className="font-semibold text-ink-2">{o.severity_final}</span>
-                <span className="font-mono">{o.rule_id}</span>
-                <span className="ch ml-auto">{o.ch_from !== null ? fmtRange(o.ch_from, o.ch_to) : ''}</span>
-              </div>
-              <div className="mt-0.5 text-[12.5px] font-medium leading-snug text-ink">{o.title}</div>
-              <div className="mt-1 flex items-center gap-2 text-[11px]">
-                {o.status === 'pending_review'
-                  ? <span className="flex items-center gap-1 text-ink-3"><Bot size={12} /> awaiting test-check</span>
-                  : <span className="font-semibold text-stamp">{o.status === 'rejected' ? 'Not accepted' : o.status === 'modified' ? 'Modified' : 'Accepted'} · {o.review?.officer}</span>}
-                <span className="ml-auto truncate text-ink-3">{o.evidence[0]?.doc_title}</span>
+              className={`relative block w-full border-b border-rule py-3 pl-11 pr-4 text-left ${o.id === selId ? 'bg-paper shadow-[inset_3px_0_0_var(--color-saf)]' : 'hover:bg-reg-wash'}`}>
+              <span className="absolute left-[18px] top-[15px]"><SevGlyph s={o.severity_final} size={11} /></span>
+              <div className="text-[13.5px] font-semibold leading-snug text-ink">{o.title}</div>
+              <div className="mt-1 flex items-center gap-2 text-[12px] text-ink-3">
+                <span className="ch">{o.ch_from !== null ? fmtRange(o.ch_from, o.ch_to) : o.evidence[0]?.doc_title}</span>
+                {o.status !== 'pending_review' && <span className="ml-auto font-semibold text-stamp">{o.status === 'rejected' ? 'Not accepted' : o.status === 'modified' ? 'Modified' : 'Accepted'}</span>}
               </div>
             </button>
           ))}
@@ -166,24 +161,25 @@ function Workspace({ o, onSaved, onTwin }: { o: Observation; onSaved: (r: any) =
   return (
     <div className="flex h-full min-h-0 flex-col">
       {/* what was found */}
-      <header className="shrink-0 border-b border-rule bg-sheet px-4 pb-2.5 pt-2.5">
-        <div className="flex items-center gap-2 text-[11.5px] text-ink-3">
-          <SevBadge s={o.severity_final} />
-          {o.severity !== o.severity_final && <span>machine: {o.severity}</span>}
-          <span className="font-mono text-ink-2">{o.rule_id}</span>
-          <span className="truncate">{o.area_label}</span>
-          {o.ch_from !== null && <button onClick={onTwin} title="Show this place on the twin" className="ch inline-flex shrink-0 items-center gap-0.5 text-ink hover:text-reg"><MapPin size={11} />{fmtRange(o.ch_from, o.ch_to)}</button>}
-          <div className="ml-auto flex shrink-0 items-center gap-2">
-            {has(o.extracted) && <span>DPR <b className="num text-crit">{String(o.extracted)}</b></span>}
-            {has(o.expected) && <span>needs <b className="num text-ink">{String(o.expected)}</b></span>}
-            <span className="num">{Math.round(o.confidence * 100)}% sure</span>
+      <header className="shrink-0 border-b border-rule bg-sheet px-5 pb-3 pt-4">
+        <div className="flex flex-wrap items-start gap-x-8 gap-y-2">
+          <div className="min-w-0 flex-[1_1_420px]">
+            <div className="flex items-center gap-2.5 text-[12.5px] text-ink-3">
+              <SevBadge s={o.severity_final} />
+              {o.severity !== o.severity_final && <span>machine: {o.severity}</span>}
+              <span className="font-mono text-ink-2">{o.rule_id}</span>
+              {o.ch_from !== null && <button onClick={onTwin} title="Show this place on the twin" className="ch inline-flex shrink-0 items-center gap-0.5 text-ink hover:text-reg"><MapPin size={12} />{fmtRange(o.ch_from, o.ch_to)}</button>}
+              <span className="num">{Math.round(o.confidence * 100)}% sure</span>
+            </div>
+            <h2 className="mt-1.5 text-[21px] font-semibold leading-tight tracking-[-0.025em] text-ink">{o.title}</h2>
+            <p className="mt-1 line-clamp-2 max-w-[90ch] text-[13px] text-ink-2" title={o.observation}>{o.observation}</p>
           </div>
+          {(has(o.extracted) || has(o.expected)) && <dl className="flex shrink-0 gap-6 pt-0.5">
+            {has(o.extracted) && <div className="max-w-[200px]"><dt className="text-[12px] text-ink-3">In the DPR</dt><dd className={`num mt-0.5 line-clamp-2 font-semibold leading-tight tracking-[-0.03em] text-crit ${String(o.extracted).length > 10 ? 'text-[15px]' : 'text-[26px]'}`} title={String(o.extracted)}>{String(o.extracted)}</dd></div>}
+            {has(o.expected) && <div className="max-w-[200px]"><dt className="text-[12px] text-ink-3">Required</dt><dd className={`num mt-0.5 line-clamp-2 font-semibold leading-tight tracking-[-0.03em] text-ink ${String(o.expected).length > 10 ? 'text-[15px]' : 'text-[26px]'}`} title={String(o.expected)}>{String(o.expected)}</dd></div>}
+          </dl>}
         </div>
-        <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1.5">
-          <div className="min-w-0 flex-[1_1_380px]">
-            <h2 className="truncate text-[15.5px] font-semibold leading-snug text-ink" title={o.title}>{o.title}</h2>
-            <p className="truncate text-[12px] text-ink-2" title={o.observation}>{o.observation}</p>
-          </div>
+        <div className="mt-2.5 flex flex-wrap items-center">
           <div className="flex shrink-0 items-center gap-1.5">
             <button className={`btn btn-sm ${panel === 'details' ? '!border-reg/40 !bg-reg-wash' : ''}`} onClick={() => toggle('details')} aria-pressed={panel === 'details'}><Info size={13} />Details</button>
             <button className={`btn btn-sm ${panel === 'memo' ? '!border-reg/40 !bg-reg-wash' : ''}`} onClick={() => toggle('memo')} aria-pressed={panel === 'memo'}><FileText size={13} />Memo text</button>
