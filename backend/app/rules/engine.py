@@ -384,6 +384,8 @@ def r_recon(ctx, r):
         best = min(marks, key=lambda m: abs(m[0] - gap[0]) + abs(m[1] - gap[1]), default=None)
         if not best:
             continue
+        if best[0] > gap[1] + 500 or best[1] < gap[0] - 500:
+            continue  # nothing related nearby: SCH-02 already reports an unexplained gap
         d0, d1 = best[0] - gap[0], best[1] - gap[1]
         if not check(ctx, r, abs(d0) < 1 and abs(d1) < 1):
             emit(ctx, r, "Minor", f"Reconstruction break {fmt_ch(gap[0])}–{fmt_ch(gap[1])} ≠ {best[2]} extent",
@@ -889,6 +891,7 @@ def r_width(ctx, r):
 @rule("CST-01", "Cost abstract arithmetic", "cost", "NHAI-COST",
       "Sum of sub-estimates = total civil cost; each centage/build-up line equals its stated basis; labels match the arithmetic.")
 def r_cost(ctx, r):
+    escalation_noted = False
     for role, label, subs_key, tot_key in (("dpr_main", "DPR §10", "cost_subestimates", "cost_totals"),
                                            ("cost_estimate", "Cost workbook RECAP (HAM)", "subestimates", "totals")):
         subs = ctx.get(role, subs_key, default={})
@@ -919,7 +922,8 @@ def r_cost(ctx, r):
                      f"'{T[k]['label']}' is stated as {inr(v)}; applying the stated basis ({basis}) gives {inr(calc)} — a difference of "
                      f"{inr(v - calc)} ({(v - calc) / calc * 100:+.2f}%).", [_ev(T[k]["ev"], T[k]["label"], v)] + ([_ev(T["A"]["ev"], "(A)", A)] if A and k != "A" else []),
                      extracted=round(v), expected=round(calc), action="Correct the computation or restate the basis used (e.g. debt share).")
-        if "esc" in T and A:
+        if "esc" in T and A and not escalation_noted:  # once per package: the report and the workbook repeat the line
+            escalation_noted = True
             yrs = T["esc"]["amount"] / (A * 0.025)
             check(ctx, r, False)
             emit(ctx, r, "Advisory", f"{label}: price escalation implies {yrs:.2f} years at 2.5% p.a.",
