@@ -19,7 +19,7 @@ from pydantic import BaseModel
 from . import db
 from .benchmark import VERSION as BENCH_VERSION, run as run_benchmark
 from .config import CACHE, UPLOADS
-from . import coverage, privacy, revisions, safety, submission
+from . import ask as ask_dpr, consultants, coverage, land, privacy, revisions, safety, submission
 from .evidence import find_file, render_page, sheet_window
 from .pipeline import discover, run_review
 from . import portfolio_report
@@ -27,7 +27,7 @@ from .rules.codes import CODES
 from .rules.engine import RULES
 from .boq_score import score as score_boq
 from .drawings.score import score as score_drawings
-from .twin.model import NoDpr, build_model, engine_version, geometry, has_dpr, is_synthetic, list_corridors, package_folder, save_review, upload_ids, _review_cache
+from .twin.model import NoDpr, build_model, engine_version, geometry, has_dpr, is_synthetic, list_corridors, load_corridor, package_folder, save_review, upload_ids, _review_cache
 from .twin import lab
 from .twin.sim import HUB
 
@@ -246,6 +246,47 @@ def get_safety(cid: str = "nh753b"):
 def get_safety_sheet(cid: str = "nh753b"):
     return Response(safety.to_csv(_safety(cid)), media_type="text/csv; charset=utf-8",
                     headers={"Content-Disposition": "attachment; filename=PRAMAAN_road_safety_issues.csv"})
+
+
+@app.get("/api/ask")
+def get_ask(q: str = Query("", max_length=300), cid: str = "nh753b"):
+    """lines of the DPR that answer a question; nothing leaves this machine and no model writes the reply"""
+    try:
+        r = current_review(cid)
+    except KeyError:
+        raise HTTPException(404, "no DPR for this corridor")
+    return {**ask_dpr.ask(cid, q, r), "cid": cid, "synthetic": is_synthetic(cid)}
+
+
+def _land(cid: str, slope: float, margin: float) -> dict:
+    try:
+        r = current_review(cid)
+    except KeyError:
+        raise HTTPException(404, "no DPR for this corridor")
+    try:
+        points = load_corridor(cid)["points"]
+    except FileNotFoundError:
+        points = []       # an uploaded DPR has no ground profile
+    d = land.estimate(r["extracted"], points, slope, margin)
+    if d is None:
+        raise HTTPException(404, "Schedule A gives no right of way, so there is nothing to estimate from")
+    return {**d, "cid": cid, "synthetic": is_synthetic(cid)}
+
+
+@app.get("/api/land")
+def get_land(cid: str = "nh753b", slope: float = Query(2.0, ge=1, le=4), margin: float = Query(3.0, ge=0, le=15)):
+    return _land(cid, slope, margin)
+
+
+@app.get("/api/land/sheet.csv")
+def get_land_sheet(cid: str = "nh753b", slope: float = Query(2.0, ge=1, le=4), margin: float = Query(3.0, ge=0, le=15)):
+    return Response(land.to_csv(_land(cid, slope, margin)), media_type="text/csv; charset=utf-8",
+                    headers={"Content-Disposition": "attachment; filename=PRAMAAN_land_estimate.csv"})
+
+
+@app.get("/api/consultants")
+def get_consultants():
+    return consultants.scorecard(db.get_reviews())
 
 
 # ------------------------------------------------------------------------------------ DPR revisions
