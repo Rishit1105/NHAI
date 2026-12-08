@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { ChevronDown, Info, RotateCcw } from 'lucide-react'
 import { api, type OverrunInfo, type OverrunInput, type OverrunOut } from '@/lib/api'
 import { useStore } from '@/lib/store'
-import { PageHeader } from '@/components/Common'
+import { PageHeader, Stat } from '@/components/Common'
 
 const EASE = [0.16, 1, 0.3, 1] as const
 const FLAGS: { k: keyof OverrunInput; label: string }[] = [
@@ -53,18 +53,16 @@ export default function Forecast() {
   const set = <K extends keyof OverrunInput>(k: K, v: OverrunInput[K]) => setX(p => (p ? { ...p, [k]: v } : p))
   const changed = useMemo(() => base && x ? (Object.keys(x) as (keyof OverrunInput)[]).filter(k => x[k] !== base.inputs[k]) : [], [x, base])
   const corridor = corridors.find(c => c.id === corridorId)
+  const late = out ? Math.round(out.delay_months.median) : 0
 
   return (
-    <div className="mx-auto flex h-full max-w-[1480px] flex-col px-6 py-5">
-      <PageHeader title="Overrun forecast">
-        Two in five highway projects finish late and one in five costs more than sanctioned, and audits trace much of it to the DPR. This model learned from {info ? info.n_projects.toLocaleString('en-IN') : '…'} NHAI, MoRTH and NHIDCL projects tracked month by month in MoSPI's monitoring reports. It reads the DPR's own figures and gives the finish date and cost risk before the project is sanctioned, with the reasons.
-      </PageHeader>
-
+    <div className="mx-auto max-w-[1480px] px-5 py-6 sm:px-8">
+      <PageHeader title={out ? <>Expected to finish <span className={late > 3 ? 'text-crit' : late > 0 ? 'text-major-ink' : 'text-ok'}>{Math.abs(late) < 1 ? 'on time' : `${Math.abs(late).toFixed(0)} months ${late > 0 ? 'late' : 'early'}`}</span></> : 'Overrun forecast'}>Learned from {info ? info.n_projects.toLocaleString('en-IN') : '…'} real highway projects in MoSPI's monthly reports, using only what the DPR states.</PageHeader>
       {err && <div className="mb-3 rounded-md border border-crit/30 bg-crit-tint px-3 py-2 text-[12.5px] text-crit">{err}</div>}
 
-      <div className="grid min-h-0 flex-1 gap-4 lg:grid-cols-[360px_1fr]">
+      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
         {/* ---------------------------------------------------------------- inputs */}
-        <section className="panel flex min-h-0 flex-col overflow-hidden">
+        <section className="panel overflow-hidden lg:sticky lg:top-4 lg:order-2">
           <div className="flex items-center justify-between border-b border-rule px-4 py-2.5">
             <div>
               <div className="text-[13px] font-semibold text-ink">Project, as the DPR states it</div>
@@ -120,32 +118,29 @@ export default function Forecast() {
         </section>
 
         {/* ---------------------------------------------------------------- forecast */}
-        <section className="flex min-h-0 flex-col gap-4 overflow-y-auto">
+        <section className="flex min-w-0 flex-col gap-6 lg:order-1">
           {out ? (
             <>
-              <div className={`panel grid grid-cols-2 gap-px overflow-hidden bg-rule p-0 transition-opacity md:grid-cols-4 ${busy ? 'opacity-70' : ''}`}>
-                <Kpi l="Expected delay" v={`${out.delay_months.median > 0 ? '+' : ''}${out.delay_months.median.toFixed(0)}`} u="months"
-                  sub={`80% band ${fmtD(out.delay_months.p10)} to ${fmtD(out.delay_months.p90)} months`} tone={out.delay_months.median > 12 ? 'text-crit' : out.delay_months.median > 3 ? 'text-major-ink' : 'text-ok'} />
-                <Kpi l="Chance of slipping 12+ months" v={`${Math.round(out.p_delay_over_12m * 100)}`} u="%"
-                  sub={<span className={`rounded border px-1.5 py-px text-[11px] font-semibold ${RISK_TONE[out.risk]}`}>{out.risk} risk</span>} />
-                <Kpi l="Chance of finishing on time" v={`${Math.round(out.p_on_time * 100)}`} u="%" sub={`planned ${out.planned_months.toFixed(0)} months from sanction`} />
-                <Kpi l="Chance of a cost revision > 5%" v={`${Math.round(out.p_cost_overrun * 100)}`} u="%"
-                  sub={`expected escalation ${out.expected_cost_overrun_pct.toFixed(1)}%`} tone={out.p_cost_overrun > 0.4 ? 'text-major-ink' : undefined} />
+              <div className={`figs transition-opacity ${busy ? 'opacity-60' : ''}`}>
+                <Stat label="Likely range" value={`${fmtD(out.delay_months.p10)} to ${fmtD(out.delay_months.p90)}`} sub="months, 8 times in 10" />
+                <Stat label="Chance of finishing on time" value={`${Math.round(out.p_on_time * 100)}%`} sub={`planned for ${out.planned_months.toFixed(0)} months`} />
+                <Stat label="Chance of a year late" value={`${Math.round(out.p_delay_over_12m * 100)}%`} sub={<span className={`border px-1.5 py-px font-semibold ${RISK_TONE[out.risk]}`}>{out.risk} risk</span>} />
+                <Stat label="Chance of costing 5% more" value={`${Math.round(out.p_cost_overrun * 100)}%`} sub={`${out.expected_cost_overrun_pct.toFixed(1)}% expected rise`} />
               </div>
 
-              <div className="grid gap-4 xl:grid-cols-[1.25fr_1fr]">
-                <div className="panel px-4 py-3">
-                  <div className="text-[13px] font-semibold text-ink">When will it be finished?</div>
+              <div className="grid gap-7">
+                <div>
+                  <div className="text-[18px] font-semibold tracking-[-0.02em] text-ink">When will it be finished?</div>
                   <div className="text-[11.5px] text-ink-3">Share of comparable projects completed, by months from sanction.</div>
                   <FinishChart out={out} />
                 </div>
-                <div className="panel px-4 py-3">
-                  <div className="text-[13px] font-semibold text-ink">Why: what moves the finish date</div>
+                <div className="border-t border-rule-2 pt-5">
+                  <div className="text-[18px] font-semibold tracking-[-0.02em] text-ink">What moves the finish date</div>
                   <div className="text-[11.5px] text-ink-3">Months added (red) or saved (green) against a typical project, one input at a time.</div>
                   <Drivers rows={out.drivers.slice(0, 7).map(d => ({ text: d.text, v: d.months ?? 0, sub: d.p_late_pts ? `${d.p_late_pts > 0 ? '+' : ''}${d.p_late_pts} pts risk of 12+ months` : '' }))} unit="mo" />
                   {out.cost_drivers.length > 0 && (
                     <>
-                      <div className="mt-4 text-[13px] font-semibold text-ink">What moves the cost risk</div>
+                      <div className="mt-6 text-[18px] font-semibold tracking-[-0.02em] text-ink">What moves the cost risk</div>
                       <Drivers rows={out.cost_drivers.slice(0, 4).map(d => ({ text: d.text, v: d.pts ?? 0, sub: '' }))} unit="pts" />
                     </>
                   )}
@@ -199,20 +194,9 @@ function Num({ label, unit, v, on, src }: { label: string; unit: string; v: numb
   )
 }
 
-function Kpi({ l, v, u, sub, tone }: { l: string; v: string; u: string; sub?: React.ReactNode; tone?: string }) {
-  return (
-    <div className="bg-sheet px-4 py-3">
-      <div className="text-[11.5px] text-ink-3">{l}</div>
-      <motion.div key={v} initial={{ opacity: 0.4, y: 3 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EASE }}
-        className={`num mt-0.5 text-[26px] font-semibold leading-none tracking-[-0.02em] ${tone ?? 'text-ink'}`}>{v}<span className="ml-1 text-[13px] font-medium text-ink-3">{u}</span></motion.div>
-      {sub && <div className="mt-1.5 text-[11.5px] text-ink-3">{sub}</div>}
-    </div>
-  )
-}
-
 function FinishChart({ out }: { out: OverrunOut }) {
   const [hover, setHover] = useState<number | null>(null)
-  const W = 560, H = 220, L = 34, R = 12, T = 12, B = 28
+  const W = 860, H = 270, L = 34, R = 12, T = 12, B = 28
   const pts = out.curve
   const maxM = Math.max(pts[pts.length - 1]?.month ?? 60, out.planned_months + 24)
   const x = (m: number) => L + (m / maxM) * (W - L - R)
@@ -225,21 +209,21 @@ function FinishChart({ out }: { out: OverrunOut }) {
     <svg viewBox={`0 0 ${W} ${H}`} className="mt-2 w-full" role="img" aria-label={`Median finish ${f.median} months from sanction against ${plan} planned`}
       onMouseMove={e => { const r = (e.currentTarget as SVGSVGElement).getBoundingClientRect(); setHover(((e.clientX - r.left) / r.width * W - L) / (W - L - R) * maxM) }}
       onMouseLeave={() => setHover(null)}>
-      {[0, 0.25, 0.5, 0.75, 1].map(p => <g key={p}><line x1={L} x2={W - R} y1={y(p)} y2={y(p)} stroke="var(--color-rule)" /><text x={L - 6} y={y(p) + 3.5} textAnchor="end" fontSize="10" fill="#8b95a0">{p * 100}%</text></g>)}
-      {ticks.map(m => <text key={m} x={x(m)} y={H - 10} textAnchor="middle" fontSize="10" fill="#8b95a0">{m}</text>)}
-      <text x={W - R} y={H - 0} textAnchor="end" fontSize="9.5" fill="#8b95a0">months from sanction</text>
-      <rect x={x(f.p10)} y={T} width={Math.max(0, x(f.p90) - x(f.p10))} height={H - T - B} fill="#e6edf6" opacity="0.7" />
-      <line x1={x(plan)} x2={x(plan)} y1={T} y2={H - B} stroke="#18212d" strokeDasharray="3 3" />
-      <text x={x(plan) + 4} y={T + 10} fontSize="10" fill="#18212d">planned</text>
-      <line x1={x(plan + 12)} x2={x(plan + 12)} y1={T} y2={H - B} stroke="#b3261e" strokeDasharray="2 3" opacity="0.7" />
-      <text x={x(plan + 12) + 4} y={T + 22} fontSize="10" fill="#b3261e">+12 months</text>
-      <motion.path d={d} fill="none" stroke="#1f5f94" strokeWidth="2" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.7, ease: EASE }} key={d} />
-      <circle cx={x(f.median)} cy={y(0.5)} r="4.5" fill="#1f5f94" stroke="#fff" strokeWidth="2" />
-      <text x={x(f.median) + 7} y={y(0.5) + 14} fontSize="10.5" fill="#244d82" fontWeight="600">median {f.median.toFixed(0)} mo</text>
+      {[0, 0.25, 0.5, 0.75, 1].map(p => <g key={p}><line x1={L} x2={W - R} y1={y(p)} y2={y(p)} stroke="var(--color-rule)" /><text x={L - 6} y={y(p) + 3.5} textAnchor="end" fontSize="10" fill="var(--color-ink-3)">{p * 100}%</text></g>)}
+      {ticks.map(m => <text key={m} x={x(m)} y={H - 10} textAnchor="middle" fontSize="10" fill="var(--color-ink-3)">{m}</text>)}
+      <text x={W - R} y={H - 0} textAnchor="end" fontSize="9.5" fill="var(--color-ink-3)">months from sanction</text>
+      <rect x={x(f.p10)} y={T} width={Math.max(0, x(f.p90) - x(f.p10))} height={H - T - B} fill="var(--color-reg)" opacity="0.1" />
+      <line x1={x(plan)} x2={x(plan)} y1={T} y2={H - B} stroke="var(--color-ink)" strokeDasharray="3 3" />
+      <text x={x(plan) + 4} y={T + 10} fontSize="11.5" fill="var(--color-ink)">planned</text>
+      <line x1={x(plan + 12)} x2={x(plan + 12)} y1={T} y2={H - B} stroke="var(--color-crit)" strokeDasharray="2 3" opacity="0.7" />
+      <text x={x(plan + 12) + 4} y={T + 22} fontSize="11.5" fill="var(--color-crit)">+12 months</text>
+      <motion.path d={d} fill="none" stroke="var(--color-reg)" strokeWidth="2" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.7, ease: EASE }} key={d} />
+      <circle cx={x(f.median)} cy={y(0.5)} r="4.5" fill="var(--color-reg)" stroke="var(--color-paper)" strokeWidth="2" />
+      <text x={x(f.median) + 7} y={y(0.5) + 14} fontSize="10.5" fill="var(--color-reg)" fontWeight="600">median {f.median.toFixed(0)} mo</text>
       {hp && (
         <g pointerEvents="none">
           <line x1={x(hp.month)} x2={x(hp.month)} y1={T} y2={H - B} stroke="#66717e" strokeWidth="1" />
-          <circle cx={x(hp.month)} cy={y(hp.p_done)} r="4" fill="#fff" stroke="#1f5f94" strokeWidth="2" />
+          <circle cx={x(hp.month)} cy={y(hp.p_done)} r="4" fill="#fff" stroke="var(--color-reg)" strokeWidth="2" />
           <g transform={`translate(${Math.min(x(hp.month) + 8, W - 150)},${Math.max(y(hp.p_done) - 34, T)})`}>
             <rect width="140" height="28" rx="4" fill="#18212d" opacity="0.92" />
             <text x="8" y="12" fontSize="10" fill="#fff">month {hp.month} ({fmtD(hp.month - plan)} vs plan)</text>
@@ -258,7 +242,7 @@ function Drivers({ rows, unit }: { rows: { text: string; v: number; sub: string 
     <ul className="mt-2 space-y-1.5">
       {rows.map((r, i) => (
         <motion.li key={r.text} initial={{ opacity: 0, x: -4 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.03, duration: 0.25, ease: EASE }}
-          className="grid grid-cols-[minmax(0,1fr)_110px_68px] items-center gap-2 text-[12px]">
+          className="grid grid-cols-[minmax(0,1fr)_minmax(90px,34%)_72px] items-center gap-4 text-[13.5px]">
           <span className="truncate text-ink-2" title={r.sub || r.text}>{r.text}</span>
           <span className="relative h-2.5 rounded-full bg-rule">
             <span className="absolute inset-y-0 left-1/2 w-px bg-rule-2" />
