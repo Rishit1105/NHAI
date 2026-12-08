@@ -114,3 +114,10 @@ def test_similar_wording():
     assert _same_words("RCC lined drain", "RCC lined drain (incl. all labour)")
     assert not _same_words("RCC M30 in slab", "RCC M35 in slab")
     assert not _same_words("Granular sub-base, main carriageway", "Granular sub-base, service roads")
+
+
+def test_gap_reads_numbers_with_commas():
+    from app.risk import explain
+    r = _review_cache("nh16")
+    o = next(o for o in r["observations"] if o["title"].startswith("Median kerb"))
+    assert explain(r, o["id"], "nh16")["gap"].startswith("29,893 m")

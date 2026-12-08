@@ -59,7 +59,7 @@ WHY = {
 def _num(x) -> float | None:
     if isinstance(x, (int, float)):
         return float(x)
-    m = re.search(r"-?\d+(?:\.\d+)?", str(x or ""))
+    m = re.search(r"-?\d+(?:\.\d+)?", re.sub(r"(?<=\d),(?=\d)", "", str(x or "")))     # 69,749 is one number
     return float(m.group()) if m else None
 
 
