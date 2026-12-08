@@ -17,6 +17,7 @@ const Reports = lazy(() => import('./pages/Reports'))
 const Part = lazy(() => import('./pages/Part'))
 const Advisor = lazy(() => import('./pages/Advisor'))
 const Forecast = lazy(() => import('./pages/Forecast'))
+const Submission = lazy(() => import('./pages/Submission'))
 const Story = lazy(() => import('./pages/Story'))
 import { RouteError } from './components/RouteError'
 
@@ -37,6 +38,7 @@ const router = createBrowserRouter([
     { path: 'drawings', element: S(Drawings) },
     { path: 'observations', element: S(Observations) },
     { path: 'codes', element: S(Codes) },
+    { path: 'submission', element: S(Submission) },
     { path: 'accuracy', element: S(Accuracy) },
     { path: 'progress', element: S(Progress) },
     { path: 'corridors', element: S(Corridors) },

@@ -13,13 +13,13 @@ from pathlib import Path
 import requests
 from fastapi import FastAPI, File, HTTPException, Query, UploadFile, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import HTMLResponse, JSONResponse, Response, StreamingResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response, StreamingResponse
 from pydantic import BaseModel
 
 from . import db
 from .benchmark import VERSION as BENCH_VERSION, run as run_benchmark
 from .config import CACHE, UPLOADS
-from . import coverage
+from . import coverage, submission
 from .evidence import find_file, render_page, sheet_window
 from .pipeline import discover, run_review
 from . import portfolio_report
@@ -352,6 +352,20 @@ def report_xlsx():
 def report_page():
     rv = _review_or_none()
     return portfolio_report.render_html(portfolio_report.build(rv), rv)
+
+
+# ------------------------------------------------------------------------------------ submission documents
+@app.get("/api/submission")
+def get_submission():
+    return submission.summary()
+
+
+@app.get("/api/submission/{key}")
+def submission_file(key: str):
+    p = submission.path(key)
+    if not p:
+        raise HTTPException(404, "no such document")
+    return FileResponse(p, filename=p.name, content_disposition_type="inline" if p.suffix in (".pdf", ".json") else "attachment")
 
 
 # ------------------------------------------------------------------------------------ digital twin

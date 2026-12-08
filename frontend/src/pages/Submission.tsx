@@ -1,0 +1,73 @@
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { ArrowUpRight, Check, CircleDashed, FileText } from 'lucide-react'
+import { api, type Submission as Data } from '@/lib/api'
+import { PageHeader, Stat } from '@/components/Common'
+
+const REPO = 'https://github.com/Rishit1105/NHAI'
+const size = (b: number) => b > 1e6 ? `${(b / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1e3))} kB`
+
+export default function Submission() {
+  const [d, setD] = useState<Data | null>(null)
+  const [err, setErr] = useState(false)
+  useEffect(() => { api.submission().then(setD).catch(() => setErr(true)) }, [])
+  if (!d) return <div className="p-8 text-[13px] text-ink-3">{err ? 'The submission could not be loaded. Is the backend running?' : 'Loading…'}</div>
+  const done = d.matrix.filter(m => m.status === 'done').length
+  const groups = [...new Set(d.matrix.map(m => m.group))]
+  const n = d.numbers
+
+  return (
+    <div className="mx-auto max-w-[1280px] px-6 py-5">
+      <PageHeader title="Submission">The five deliverables NHAI asked for, and how PRAMAAN meets each requirement.</PageHeader>
+
+      {n && (
+        <div className="panel mb-4 grid grid-cols-2 divide-x divide-rule sm:grid-cols-4">
+          <Stat label="Requirements met" value={`${done} / ${d.matrix.length}`} sub={`${d.matrix.length - done} met in part`} />
+          <Stat label="Findings" value={n.findings} sub={`on ${n.dprs} generated DPRs, all with evidence`} />
+          <Stat label="Planted errors caught" value={n.recall} sub={`of ${n.trials}; see the accuracy assessment`} />
+          <Stat label="Speed" value={`${n.per100} s`} sub="per 100 pages, on a laptop" />
+        </div>
+      )}
+
+      <section className="panel mb-4 overflow-hidden">
+        <div className="panel-head"><span className="panel-title">Deliverables</span></div>
+        <ul className="divide-y divide-rule">
+          {d.deliverables.map(x => (
+            <li key={x.no} className="grid gap-x-6 gap-y-2 px-4 py-3 md:grid-cols-[200px_1fr]">
+              <div className="flex items-baseline gap-2 text-[13px] font-semibold text-ink"><span className="num text-ink-4">{x.no}</span>{x.title}</div>
+              <div className="flex flex-wrap gap-2">
+                {x.no === 2 && <Link to="/observations" className="btn btn-sm">Open the prototype</Link>}
+                {x.no === 5 && <a className="btn btn-sm" href={REPO} target="_blank" rel="noreferrer">GitHub repository<ArrowUpRight size={13} /></a>}
+                {d.files.filter(f => f.deliverable === x.no).map(f => f.size
+                  ? <a key={f.key} className="btn btn-sm" href={`/api/submission/${f.key}`} target="_blank" rel="noreferrer" title={f.about}><FileText size={13} />{f.title}<span className="font-normal text-ink-3">{f.type} · {size(f.size)}</span></a>
+                  : <span key={f.key} className="text-[12px] text-ink-3">{f.title}: not built yet. Run <code className="font-mono">backend/scripts/build_docs.py</code></span>)}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="panel overflow-hidden">
+        <div className="panel-head"><span className="panel-title">What NHAI asked for</span></div>
+        <div className="overflow-x-auto">
+          <table className="tbl min-w-[860px]">
+            <thead><tr><th className="w-[25%]">Requirement</th><th className="w-[90px]">Status</th><th>How it is met</th><th className="w-[27%]">What is short</th></tr></thead>
+            {groups.map(g => (
+              <tbody key={g}>
+                <tr><th colSpan={4} scope="rowgroup" className="!bg-sheet-2 text-left text-[11.5px] font-semibold text-ink-3">{g}</th></tr>
+                {d.matrix.filter(m => m.group === g).map(m => (
+                  <tr key={m.requirement}>
+                    <td><Link to={m.page} className="font-medium text-ink hover:text-reg hover:underline">{m.requirement}</Link></td>
+                    <td><span className={`inline-flex items-center gap-1 font-semibold ${m.status === 'done' ? 'text-ok' : 'text-ink-2'}`}>{m.status === 'done' ? <Check size={13} /> : <CircleDashed size={13} />}{m.status === 'done' ? 'Met' : 'In part'}</span></td>
+                    <td className="!whitespace-normal text-ink-2">{m.met}</td>
+                    <td className="!whitespace-normal text-ink-2">{m.short}</td>
+                  </tr>
+                ))}
+              </tbody>
+            ))}
+          </table>
+        </div>
+      </section>
+    </div>
+  )
+}

@@ -21,6 +21,7 @@ const MORE = [
   { to: '/drawings', label: 'Drawings', sub: 'GADs and cross sections against the schedules' },
   { to: '/codes', label: 'Code library', sub: 'IRC / MoRTH clauses behind every rule' },
   { to: '/accuracy', label: 'Accuracy', sub: 'How often the checks catch seeded errors' },
+  { to: '/submission', label: 'Submission', sub: 'Documents, and what NHAI asked for' },
 ]
 
 export function Mark({ size = 26 }: { size?: number }) {
