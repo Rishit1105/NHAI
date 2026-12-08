@@ -69,19 +69,11 @@ def discover(folder: Path) -> list[dict]:
 
 
 def build_gazetteer(sch_a: dict, docs: dict) -> set[str]:
-    g = {"narmada", "bharuch", "gujarat", "maharashtra", "sagbara", "dediapada", "dediyapada", "netrang", "karjan", "dhamani",
-         "shoolpaneshwar", "orsang"}
-    for p, txt in enumerate([]):
-        pass
-    if sch_a:
-        for x in sch_a.get("land_use", []):
-            pass
-    # villages from built-up table and any capitalised words in Schedule A text
-    a = docs.get("schedule_a")
-    if a is not None:
-        for t in a.tokens:
-            for w in re.findall(r"\b[A-Z][a-z]{3,}\b", t.text):
-                g.add(w.lower())
+    """place names used by the project's own schedules; a place in the estimate that is not one of them is suspect"""
+    g: set[str] = set()
+    for role in ("schedule_a", "schedule_b"):
+        for t in getattr(docs.get(role), "tokens", []):
+            g.update(w.lower() for w in re.findall(r"\b[A-Z][a-z]{3,}\b", t.text))
     return g
 
 
@@ -139,7 +131,7 @@ def run_review(folder: Path | None = None, progress=None, files: list[dict] | No
     cover = coverage.build(files, data, tracked, res["observations"])
     total_pages = sum(f.get("pages") or 0 for f in files)
     return {
-        "package": {"name": name or "NH-753B GJ/MH Border – Sagbara – Dediapada – Netrang (4-laning, HAM)", "folder": str(folder),
+        "package": {"name": name or "NH-753B sample DPR", "folder": str(folder),
                     "documents": inventory, "pages": total_pages, "cid": cid, "synthetic": is_synthetic(cid)},
         "extracted": _public(data), "coverage": cover,
         "observations": res["observations"], "rules": res["rules"], "summary": {

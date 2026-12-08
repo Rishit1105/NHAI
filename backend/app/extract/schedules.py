@@ -399,7 +399,9 @@ def extract_schedule_a(doc: PdfDoc) -> dict:
     s, e = section(doc, r"^4\. Major Bridges", r"^5\. Railway")
     txt = " ".join(t.text for t in doc.tokens[s:e])
     spans = re.findall(r"1\s*x\s*([\d.]+)", txt)
-    out["major_bridges"] = [{"name": "Karjan", "ch": 162840.0, "spans": [(1, float(x)) for x in spans],
+    river = re.search(r"(?:River\s+([A-Z]\w+)|([A-Z]\w+)\s+River)", txt)
+    at = re.search(r"\b\d{1,3}\+\d{3}\b", txt)
+    out["major_bridges"] = [{"name": (river[1] or river[2]) if river else None, "ch": parse_ch(at[0]) if at else None, "spans": [(1, float(x)) for x in spans],
                              "total_span": sum(float(x) for x in spans),
                              "ev": ev(doc, "Schedule A Annex-I §4 Major Bridges", atoms(doc.tokens[s:e])[:40])}] if spans else []
     # Totals table (10)
