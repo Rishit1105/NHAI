@@ -22,6 +22,9 @@ const Advisor = lazy(() => import('./pages/Advisor'))
 const Forecast = lazy(() => import('./pages/Forecast'))
 const SafetyAudit = lazy(() => import('./pages/SafetyAudit'))
 const Revisions = lazy(() => import('./pages/Revisions'))
+const Ask = lazy(() => import('./pages/Ask'))
+const Land = lazy(() => import('./pages/Land'))
+const Consultants = lazy(() => import('./pages/Consultants'))
 const Brief = lazy(() => import('./pages/Brief'))
 const Submission = lazy(() => import('./pages/Submission'))
 const Story = lazy(() => import('./pages/Story'))
@@ -52,6 +55,9 @@ const router = createBrowserRouter([
     { path: 'progress', element: S(Progress) },
     { path: 'corridors', element: S(Corridors) },
     { path: 'safety', element: S(SafetyAudit) },
+    { path: 'ask', element: S(Ask) },
+    { path: 'land', element: S(Land) },
+    { path: 'consultants', element: S(Consultants) },
     { path: 'revisions', element: S(Revisions) },
     { path: 'brief', element: S(Brief) },
     { path: 'reports', element: S(Reports) },

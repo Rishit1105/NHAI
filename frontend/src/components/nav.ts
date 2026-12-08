@@ -1,4 +1,4 @@
-import { BadgeCheck, BookOpen, Box, ClipboardCheck, FileCheck2, FileSearch, FileText, FolderOpen, GitCompare, Grid3x3, HardHat, LayoutDashboard, Lightbulb, PencilRuler, Route, ShieldAlert, TrendingUp, type LucideIcon } from 'lucide-react'
+import { BadgeCheck, BookOpen, Box, ClipboardCheck, FileCheck2, FileSearch, FileText, FolderOpen, GitCompare, Grid3x3, HardHat, LandPlot, LayoutDashboard, Lightbulb, MessageSquareQuote, PencilRuler, Route, ShieldAlert, TrendingUp, Users, type LucideIcon } from 'lucide-react'
 
 export interface NavItem { to: string; label: string; sub: string; icon: LucideIcon; match?: string[] }
 export const NAV: { title: string; items: NavItem[] }[] = [
@@ -6,8 +6,10 @@ export const NAV: { title: string; items: NavItem[] }[] = [
     { to: '/app', label: 'Overview', sub: 'The corridor at a glance', icon: LayoutDashboard },
     { to: '/review', label: 'DPR review', sub: 'Run the five checks', icon: FileSearch },
     { to: '/observations', label: 'Observations', sub: 'Findings and officer decisions', icon: ClipboardCheck },
+    { to: '/ask', label: 'Ask the DPR', sub: 'Questions answered from its pages', icon: MessageSquareQuote },
     { to: '/revisions', label: 'Revisions', sub: 'What the consultant fixed between versions', icon: GitCompare },
     { to: '/safety', label: 'Safety audit', sub: 'Where the design could cause crashes', icon: ShieldAlert },
+    { to: '/land', label: 'Land', sub: 'How much has to be acquired', icon: LandPlot },
     { to: '/drawings', label: 'Drawings', sub: 'GADs and cross sections against the schedules', icon: PencilRuler },
     { to: '/coverage', label: 'Coverage', sub: 'What was read and checked on every page', icon: Grid3x3 },
   ] },
@@ -18,6 +20,7 @@ export const NAV: { title: string; items: NavItem[] }[] = [
   ] },
   { title: 'Decide', items: [
     { to: '/forecast', label: 'Overrun forecast', sub: 'Likely delay and cost', icon: TrendingUp },
+    { to: '/consultants', label: 'Consultants', sub: 'Who submits careful DPRs', icon: Users },
     { to: '/advisor', label: 'Advisor', sub: 'Pavement design and repair', icon: Lightbulb, match: ['/advisor', '/story'] },
     { to: '/brief', label: 'Executive brief', sub: 'The appraisal on one page', icon: FileText },
     { to: '/reports', label: 'Reports', sub: 'Export the appraisal', icon: FolderOpen },

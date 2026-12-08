@@ -118,7 +118,7 @@ export function Sahayak() {
   const sug = ctx.pid ? SUGGEST[sugLang].part : ctx.cid ? SUGGEST[sugLang].corridor : SUGGEST[sugLang].general
 
   // pages with a pinned action bar at the bottom right get the compact button
-  const compact = /^\/(app|safety|progress|review|corridors|observations|twins|brief|revisions)/.test(loc.pathname)
+  const compact = /^\/(app|safety|ask|land|consultants|progress|review|corridors|observations|twins|brief|revisions)/.test(loc.pathname)
 
   return (
     <>
