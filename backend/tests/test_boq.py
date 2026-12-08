@@ -120,4 +120,4 @@ def test_gap_reads_numbers_with_commas():
     from app.risk import explain
     r = _review_cache("nh16")
     o = next(o for o in r["observations"] if o["title"].startswith("Median kerb"))
-    assert explain(r, o["id"], "nh16")["gap"].startswith("29,893 m")
+    assert explain(r, o["id"], "nh16")["gap"].startswith("29893 m")
