@@ -27,6 +27,7 @@ from pathlib import Path
 import openpyxl
 import pymupdf
 
+from . import dprboq
 from .config import DATA
 from .dprdraw import write_drawings
 
@@ -500,14 +501,8 @@ class Design:
     # -------- cost abstract
     def _cost(self):
         r = self.rnd
-        lanes = self.p["lanes"]
-        per_km = {4: 14.0, 6: 24.0, 8: 34.0}[lanes] * 1e7 * r.uniform(0.9, 1.15)
-        civil_target = per_km * self.L / 1000
-        heads = ["Site Clearance and Dismantling", "Earthwork", "Granular and Bituminous Pavement", "Rigid Pavement", "Culverts",
-                 "Bridges", "Grade Separated Structures", "Drainage and Protective Works", "Junctions", "Road Furniture and Road Safety",
-                 "Toll Plaza and Facilities", "Miscellaneous"]
-        share = [0.02, 0.17, 0.27, 0.05, 0.03, 0.12, 0.18, 0.05, 0.03, 0.04, 0.02, 0.02]
-        subs = {str(i + 1): (h, round(civil_target * s)) for i, (h, s) in enumerate(zip(heads, share))}
+        self.boq = dprboq.make(self)
+        subs = {b["no"]: (b["head"], b["recap"]) for b in self.boq["bills"]}
         civil = sum(v for _, v in subs.values())
         if self.has("civil_sum"):  # the stated total does not add up; everything downstream is computed from the stated figure
             civil += round(civil * 0.004)
@@ -912,27 +907,28 @@ def write_cost_workbook(d: Design, path: Path):
     for row in (("Normative cost comparison", None, None), ("Year of Publication", None, 2018), ("Year of Consideration", None, 2025),
                 ("Escalation per Year", None, 0.05), ("Total Escalation", None, 0.40)):
         nm.append(list(row))
-    towns = d.p["towns"]
-    bills = [("Bill-1 Clearing", "Clearing and grubbing", "sqm"), ("Bill-2 Earthwork", "Embankment with approved borrow material", "cum"),
-             ("Bill-3 Pavement", "Bituminous concrete grade II", "cum"), ("Bill-5 Culverts", "RCC box culvert", "rm"),
-             ("Bill-6 Bridges", "Bridge superstructure", "cum")]
-    r = d.rnd
-    for name, item, unit in bills:
-        s = wb.create_sheet(name)
+    for b in d.boq["bills"]:
+        s = wb.create_sheet(b["sheet"])
         s.append(["Item", "Description", "Unit", "Quantity", "Rate (Rs.)", "Amount (Rs.)"])
-        for k in range(1, 26):
-            q = round(r.uniform(100, 50000), 1)
-            rt = round(r.uniform(150, 9000), 2)
-            s.append([f"{name.split()[0]}.{k}", f"{item} near {towns[k % len(towns)]}, item {k}", unit, q, rt, round(q * rt, 2)])
+        for it in b["items"]:
+            s.append([it[k] for k in ("code", "desc", "unit", "qty", "rate", "amount")])
+        s.append([None, "Total carried to RECAP", None, None, None, b["total"]])
+        s.column_dimensions["B"].width = 60
+        for c in "DEF":
+            s.column_dimensions[c].width = 18
+    r = d.rnd
+    mb = wb.create_sheet("MB Earthwork")
+    mb.append(["Chainage", "Description", "Area (sqm)", "Length (m)", "Volume (cum)"])
+    for k in range(1, 26):
+        a = round(r.uniform(40, 140), 1)
+        mb.append([ch(k * 50), "Embankment cross section", a, 50, round(a * 50, 1)])
     if d.has("wb_ref"):
-        s = wb["Bill-2 Earthwork"]
         for k in range(4, 4 + r.randint(5, 14)):
-            s.cell(row=k, column=6, value="#REF!")
-        nm = wb["Normative"]
-        nm.cell(row=5, column=3, value="#REF!")
+            mb.cell(row=k, column=5, value="#REF!")
+        wb["Normative"].cell(row=5, column=3, value="#REF!")
     if d.has("wb_foreign"):
-        s = wb["Bill-5 Culverts"]
-        s.cell(row=12, column=2, value=f"Desilting and protection works At {d.p['foreign']} Lake, carried with lead of 5 km")
+        mb.cell(row=26, column=2, value=f"Desilting and protection works At {d.p['foreign']} Lake, carried with lead of 5 km")
+    (path.parent / "boq_key.json").write_text(json.dumps(d.boq["defects"], indent=1), "utf-8")
     wb.save(path)
 
 
@@ -984,7 +980,7 @@ def write_alignment(d: Design, path: Path):
 def version() -> str:
     """fingerprint of the generator, so a package made by older code is made again"""
     app = Path(__file__).resolve().parent
-    return hashlib.sha1(b"".join((app / f).read_bytes() for f in ("dprgen.py", "dprdraw.py"))).hexdigest()[:12]
+    return hashlib.sha1(b"".join((app / f).read_bytes() for f in ("dprgen.py", "dprdraw.py", "dprboq.py"))).hexdigest()[:12]
 
 
 def is_current(cid: str) -> bool:
