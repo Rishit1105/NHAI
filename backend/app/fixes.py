@@ -669,6 +669,8 @@ def propose(review: dict, obs_id: str, cid: str = "nh753b") -> dict:
             f = fix_service_road(o, g, pj, separator=r == "SCH-07")
         elif r == "SCH-08" and has_ch:
             f = fix_approach(o, g, pj)
+        elif r.startswith("DRG"):     # two documents disagree; there is nothing to redesign on the ground
+            f = fix_document(o)
         elif has_ch:
             f = fix_extent(o, g, pj)
         else:
@@ -686,5 +688,5 @@ def coverage(review: dict) -> dict:
     out = {}
     for o in review["observations"]:
         r, has = o["rule_id"], o.get("ch_from") is not None
-        out[o["id"]] = bool(has or r in ("TEC-10", "TEC-08"))
+        out[o["id"]] = bool((has and not r.startswith("DRG")) or r in ("TEC-10", "TEC-08"))
     return out
