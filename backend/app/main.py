@@ -19,7 +19,8 @@ from pydantic import BaseModel
 from . import db
 from .benchmark import VERSION as BENCH_VERSION, run as run_benchmark
 from .config import CACHE, UPLOADS
-from .evidence import render_page, sheet_window
+from . import coverage
+from .evidence import find_file, render_page, sheet_window
 from .pipeline import discover, run_review
 from . import portfolio_report
 from .rules.codes import CODES
@@ -189,6 +190,26 @@ def evidence_sheet(file: str, sheet: str, cell: str = "A1", full: bool = False, 
         return sheet_window(file, sheet, cell, full=full, cid=cid)
     except FileNotFoundError:
         raise HTTPException(404, "workbook not found")
+
+
+@app.get("/api/coverage")
+def get_coverage(cid: str = "nh753b"):
+    c = current_review(cid).get("coverage")
+    if not c:
+        raise HTTPException(404, "this package was reviewed before coverage was recorded; upload it again")
+    return {"docs": c["docs"], "queue": c["queue"]}
+
+
+@app.get("/api/coverage/page")
+def get_coverage_page(file: str, page: int, cid: str = "nh753b"):
+    r = current_review(cid)
+    path = find_file(file, cid)
+    if not r.get("coverage") or not path or path.suffix.lower() != ".pdf":
+        raise HTTPException(404, "page not found")
+    try:
+        return coverage.page_view(r, path, file, page)
+    except IndexError:
+        raise HTTPException(404, "page not found")
 
 
 @app.get("/api/documents")

@@ -192,7 +192,7 @@ def engine_version() -> str:
     """fingerprint of the code that produces a review, so a cached review is dropped when that code changes"""
     import hashlib
     app = Path(__file__).resolve().parents[1]
-    files = [app / "pipeline.py", app / "dprgen.py", app / "dprdraw.py", app / "dprboq.py"] + [f for d in ("rules", "extract", "ingest", "drawings") for f in sorted((app / d).glob("*.py"))]
+    files = [app / "pipeline.py", app / "dprgen.py", app / "dprdraw.py", app / "dprboq.py", app / "coverage.py"] + [f for d in ("rules", "extract", "ingest", "drawings") for f in sorted((app / d).glob("*.py"))]
     return hashlib.sha1(b"".join(f.read_bytes() for f in files)).hexdigest()[:12]
 
 

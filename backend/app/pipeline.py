@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pymupdf
 
+from . import coverage
 from .config import DOC_ROLES, SAMPLES
 from .drawings import read_drawings
 from .extract.reports import (extract_alignment, extract_cost_workbook, extract_curve_report, extract_dpr_main,
@@ -127,18 +128,20 @@ def run_review(folder: Path | None = None, progress=None, files: list[dict] | No
 
     data["gazetteer"] = build_gazetteer(data.get("schedule_a"), docs)
     emit("validate", 0.0, f"Running {len(RULES)} rule families")
-    res = run_rules(data, progress=lambda k, n, r: emit("validate", k / n, f"{r.id} · {r.title}"))
+    tracked = coverage.track({k: v for k, v in data.items() if k != "gazetteer"})
+    res = run_rules({**tracked, "gazetteer": data["gazetteer"]}, progress=lambda k, n, r: emit("validate", k / n, f"{r.id} · {r.title}"))
     emit("observe", 1.0, f"{len(res['observations'])} observations generated")
     if cid != "nh753b":  # keep ids unique across corridors (officer decisions are stored by id)
         import hashlib
         for o in res["observations"]:
             o["id"] = "OBS-" + hashlib.sha1(f"{cid}|{o['id']}".encode()).hexdigest()[:8].upper()
 
+    cover = coverage.build(files, data, tracked, res["observations"])
     total_pages = sum(f.get("pages") or 0 for f in files)
     return {
         "package": {"name": name or "NH-753B GJ/MH Border – Sagbara – Dediapada – Netrang (4-laning, HAM)", "folder": str(folder),
                     "documents": inventory, "pages": total_pages, "cid": cid, "synthetic": is_synthetic(cid)},
-        "extracted": _public(data),
+        "extracted": _public(data), "coverage": cover,
         "observations": res["observations"], "rules": res["rules"], "summary": {
             **res["summary"], "documents": len(files), "pages": total_pages, "seconds": round(time.time() - t0, 2),
             "entities": sum(sum(x["entities"].values()) for x in inventory)},
