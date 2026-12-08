@@ -88,9 +88,9 @@ export function AreaFindings({ area, rules, title = 'Findings in this area', max
 }
 
 /** Rule execution table: what was checked, how many items, how many passed. */
-export function RuleTable({ area }: { area: string }) {
+export function RuleTable({ area, prefix }: { area?: string; prefix?: string }) {
   const review = useStore(s => s.review)
-  const rules = (review?.rules ?? []).filter(r => r.area === area)
+  const rules = (review?.rules ?? []).filter(r => (!area || r.area === area) && (!prefix || r.id.startsWith(prefix)))
   return (
     <section className="panel overflow-hidden">
       <div className="panel-head"><span className="panel-title">Rules executed</span><span className="ml-auto text-[11.5px] text-ink-3">deterministic · explainable · re-runnable</span></div>

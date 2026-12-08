@@ -6,6 +6,7 @@ import { Shell } from './components/Shell'
 
 const Dashboard = lazy(() => import('./pages/Dashboard'))
 const Review = lazy(() => import('./pages/Review'))
+const Drawings = lazy(() => import('./pages/Drawings'))
 const Observations = lazy(() => import('./pages/Observations'))
 const Codes = lazy(() => import('./pages/Codes'))
 const Accuracy = lazy(() => import('./pages/Accuracy'))
@@ -31,6 +32,7 @@ const router = createBrowserRouter([
     { path: 'schedules', element: <Navigate to="/review/schedules?full=1" replace /> },
     { path: 'completeness', element: <Navigate to="/review/completeness?full=1" replace /> },
     { path: 'cost', element: <Navigate to="/review/cost?full=1" replace /> },
+    { path: 'drawings', element: S(Drawings) },
     { path: 'observations', element: S(Observations) },
     { path: 'codes', element: S(Codes) },
     { path: 'accuracy', element: S(Accuracy) },

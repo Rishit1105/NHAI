@@ -36,7 +36,7 @@ export function EvidenceViewer({ items, obsId }: { items: Evidence[]; obsId?: st
   const lens = obsId ? { risk, role: mark?.role ?? 'found', show: note } : null
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="flex shrink-0 items-center gap-1 overflow-x-auto border-b border-rule bg-sheet-2 px-2 py-1.5">
+      {(items.length > 1 || obsId) && <div className="flex shrink-0 items-center gap-1 overflow-x-auto border-b border-rule bg-sheet-2 px-2 py-1.5">
         {items.map((x, k) => {
           const ref = risk?.marks[k]?.role === 'reference'
           return (
@@ -53,7 +53,7 @@ export function EvidenceViewer({ items, obsId }: { items: Evidence[]; obsId?: st
             {note ? <EyeOff size={13} /> : <Eye size={13} />}{note ? 'Hide note' : 'Explain on page'}
           </button>
         )}
-      </div>
+      </div>}
       {e.sheet ? <SheetWindow e={e} lens={lens} key={`${e.file}|${e.sheet}|${e.cell}`} /> : <PageImage e={e} lens={lens} key={`${e.file}|${e.page}`} />}
     </div>
   )
@@ -119,7 +119,8 @@ function PageImage({ e, lens }: { e: Evidence; lens: Lens }) {
     const below = !lens || y1 / meta.height < NOTE_BELOW
     const want = lens ? (below ? y0 * k - 90 : y0 * k - 470) : y0 * k - sc.clientHeight / 3
     const br = box.getBoundingClientRect(), sr = sc.getBoundingClientRect()
-    sc.scrollTo({ top: Math.max(0, sc.scrollTop + br.top - sr.top + want), behavior: 'smooth' })
+    const cx = (meta.focus[0] + meta.focus[2]) / 2 * k
+    sc.scrollTo({ top: Math.max(0, sc.scrollTop + br.top - sr.top + want), left: Math.max(0, sc.scrollLeft + br.left - sr.left + cx - sc.clientWidth / 2), behavior: 'smooth' })
   }
   // keep the value in view when the pane is resized or zoomed
   const focusRef = useRef(scrollToFocus)
@@ -129,6 +130,16 @@ function PageImage({ e, lens }: { e: Evidence; lens: Lens }) {
     const t = window.setTimeout(() => focusRef.current(), 120)
     return () => window.clearTimeout(t)
   }, [W, loaded])
+  // drag to pan a zoomed page
+  const pan = (d: React.PointerEvent) => {
+    const sc = scRef.current
+    if (!sc || zoom <= 1 || d.button !== 0 || d.pointerType === 'touch' || (d.target as HTMLElement).closest('button,a,input')) return
+    d.preventDefault()
+    const x = d.clientX, y = d.clientY, l = sc.scrollLeft, t = sc.scrollTop
+    const move = (m: PointerEvent) => sc.scrollTo(l - (m.clientX - x), t - (m.clientY - y))
+    const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up) }
+    window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up)
+  }
   const go = (n: number) => setPg(Math.max(1, Math.min(pages ?? n, n)))
   const nRects = marked ? meta?.rects?.length ?? 0 : 0
   const col = lens?.role === 'reference' ? REF_HEX : lens?.risk ? SEV_HEX[lens.risk.severity] : '#e0a100'
@@ -146,12 +157,12 @@ function PageImage({ e, lens }: { e: Evidence; lens: Lens }) {
           ? nRects > 0 && <span className="ml-1 flex items-center gap-1.5 text-[11.5px] text-ink-2"><span className="h-2 w-2 rounded-full" style={{ background: col }} />Marked on this page</span>
           : <button className="btn btn-primary btn-sm ml-1" onClick={() => setPg(home)}><Crosshair size={13} />Back to the marked page ({home})</button>}
         <span className="mx-1 h-5 w-px bg-rule" />
-        <button className="btn btn-ghost btn-sm !px-1.5" onClick={() => setZoom(z => Math.max(0.5, +(z - 0.15).toFixed(2)))} aria-label="Zoom out"><ZoomOut size={14} /></button>
+        <button className="btn btn-ghost btn-sm !px-1.5" onClick={() => setZoom(z => Math.max(0.5, +(z / 1.25).toFixed(2)))} aria-label="Zoom out"><ZoomOut size={14} /></button>
         <button className="btn btn-ghost btn-sm num min-w-[64px] justify-center text-[11.5px]" onClick={() => setZoom(1)} title="Fit the page to the width">{zoom === 1 ? 'Fit width' : `${Math.round(zoom * 100)}%`}</button>
-        <button className="btn btn-ghost btn-sm !px-1.5" onClick={() => setZoom(z => Math.min(2.5, +(z + 0.15).toFixed(2)))} aria-label="Zoom in"><ZoomIn size={14} /></button>
+        <button className="btn btn-ghost btn-sm !px-1.5" onClick={() => setZoom(z => Math.min(5, +(z * 1.25).toFixed(2)))} aria-label="Zoom in"><ZoomIn size={14} /></button>
       </Where>
-      <div ref={scRef} className="min-h-0 flex-1 overflow-auto bg-[#e3e7e2]">
-        <div className="px-6 py-5">
+      <div ref={scRef} className={`min-h-0 flex-1 overflow-auto bg-[#e3e7e2] ${zoom > 1 ? 'cursor-grab active:cursor-grabbing' : ''}`} onPointerDown={pan}>
+        <div className="w-max min-w-full px-6 py-5">
           {!loaded && <div className="mx-auto animate-pulse rounded bg-white/70" style={{ width: W, height: Math.min(H, 900) }} />}
           {url && (
             <div ref={boxRef} className={`relative mx-auto ${loaded ? '' : 'hidden'}`} style={{ width: W, height: H }}>

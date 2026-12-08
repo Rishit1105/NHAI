@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { api } from '@/lib/api'
 import { useStore } from '@/lib/store'
@@ -22,7 +23,7 @@ export default function Schedules() {
 
   return (
     <div className="mx-auto max-w-[1480px] px-6 py-5">
-      <PageHeader title="Schedule cross-check" req="Requirement iii">
+      <PageHeader title="Schedule cross-check" req="Requirement iii" actions={<Link to="/drawings" className="btn btn-sm no-underline">Open drawings</Link>}>
         Chainages, typical cross-sections, side roads, separators and structures are laid on one chainage axis, document against document. Arithmetic (length = to − from, stated totals), continuity and coverage are checked, and so is every cross-reference between Schedule B, the TCS schedule and the structure lists.
       </PageHeader>
 
