@@ -119,8 +119,9 @@ export function Band({ rb, width = 2.4, color, colorKey, lift = 0, wall = true, 
 }
 
 export function Sheet({ size = 260 }: { size?: number }) {
+  const dark = useUi(s => s.theme === 'dark')
   return <>
-    <gridHelper args={[size, 26, '#b7b1a1', '#cfcabb']} position={[0, -0.05, 0]} />
+    <gridHelper key={String(dark)} args={dark ? [size, 26, '#3a4449', '#262e32'] : [size, 26, '#b7b1a1', '#cfcabb']} position={[0, -0.05, 0]} />
   </>
 }
 

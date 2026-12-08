@@ -42,6 +42,6 @@ export default function Safety({ cid, geo }: { cid: string; geo: Geometry }) {
         <dl className="mt-1"><Fact k="Side friction needed" tone={cur.f > LIMIT ? 'bad' : undefined}>{cur.f.toFixed(2)} of {LIMIT}</Fact><Fact k="Fastest within the limit">{Math.floor(cur.safe)} km/h</Fact><Fact k="Radius"><Src ev={cur.ev}>{cur.radius} m</Src></Fact><Fact k="Banking">{cur.e}%</Fact>{cur.speed && <Fact k="Design speed">{cur.speed} km/h</Fact>}</dl></>}
       <h2 className="mt-6 text-[15px] font-semibold text-ink">Hardest curves</h2>
       {worst.map(c => <button key={c.sr} onClick={() => setPick(c.sr)} aria-pressed={cur?.sr === c.sr} className={`flex w-full items-center gap-3 border-b border-rule px-1 py-2 text-left text-[13px] hover:bg-reg-wash ${cur?.sr === c.sr ? 'bg-reg-tint' : ''}`}><span className="h-2.5 w-2.5 rounded-full" style={{ background: col(c.f) }} /><span className="ch flex-1 text-ink">{fmtCh(c.start)}</span><span className="text-ink-3">R {c.radius} m</span><span className="num w-10 text-right font-semibold text-ink">{c.f.toFixed(2)}</span></button>)}
-      <Basis>Radius and banking come from the curve report. Friction needed = V²/127R − e, against the {LIMIT} limit in IRC:73-1980. This screens curves only; it is not a road safety audit. Heights on the model are exaggerated.</Basis>
+      <Basis>Radius and banking come from the curve report. Friction needed = V²/127R − e, against the {LIMIT} limit in IRC:73-1980. This screens curves only; the safety audit page screens the rest. Heights on the model are exaggerated.</Basis>
     </div>} />
 }
