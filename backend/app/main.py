@@ -19,7 +19,7 @@ from pydantic import BaseModel
 from . import db
 from .benchmark import VERSION as BENCH_VERSION, run as run_benchmark
 from .config import CACHE, UPLOADS
-from . import coverage, privacy, revisions, submission
+from . import coverage, privacy, revisions, safety, submission
 from .evidence import find_file, render_page, sheet_window
 from .pipeline import discover, run_review
 from . import portfolio_report
@@ -224,6 +224,28 @@ def get_coverage_page(file: str, page: int, cid: str = "nh753b"):
 @app.get("/api/documents")
 def documents(cid: str = "nh753b"):
     return current_review(cid)["package"]["documents"]
+
+
+# ------------------------------------------------------------------------------------ road safety screen
+def _safety(cid: str) -> dict:
+    try:
+        d = safety.audit(current_review(cid)["extracted"])
+    except KeyError:
+        raise HTTPException(404, "no DPR for this corridor")
+    if d is None:
+        raise HTTPException(404, "This DPR has no curve report or schedules to screen")
+    return d
+
+
+@app.get("/api/safety")
+def get_safety(cid: str = "nh753b"):
+    return {**_safety(cid), "cid": cid, "synthetic": is_synthetic(cid)}
+
+
+@app.get("/api/safety/sheet.csv")
+def get_safety_sheet(cid: str = "nh753b"):
+    return Response(safety.to_csv(_safety(cid)), media_type="text/csv; charset=utf-8",
+                    headers={"Content-Disposition": "attachment; filename=PRAMAAN_road_safety_issues.csv"})
 
 
 # ------------------------------------------------------------------------------------ DPR revisions
