@@ -163,3 +163,12 @@ input[type=range] { accent-color: var(--color-saf); }
 
 .skeleton { border-radius: 2px; background: linear-gradient(90deg, var(--color-rule) 25%, var(--color-sheet-2) 45%, var(--color-rule) 65%); background-size: 300% 100%; animation: shimmer 1.4s linear infinite; }
 @keyframes shimmer { from { background-position: 120% 0 } to { background-position: -60% 0 } }
+
+/* the brief prints as one A4 page: every scrolling box around it opens up */
+@media print {
+  @page { size: A4; margin: 13mm; }
+  html, body, #root, #root div:not(.flex), main { height: auto !important; overflow: visible !important; }
+  #root .h-full { height: auto !important; }
+  .brief-row { break-inside: avoid; }
+  .brief { print-color-adjust: exact; -webkit-print-color-adjust: exact; background: #fff !important; }
+}

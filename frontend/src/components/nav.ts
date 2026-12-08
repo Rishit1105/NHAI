@@ -1,4 +1,4 @@
-import { BadgeCheck, BookOpen, Box, ClipboardCheck, FileCheck2, FileSearch, FolderOpen, Grid3x3, HardHat, LayoutDashboard, Lightbulb, PencilRuler, Route, TrendingUp, type LucideIcon } from 'lucide-react'
+import { BadgeCheck, BookOpen, Box, ClipboardCheck, FileCheck2, FileSearch, FileText, FolderOpen, Grid3x3, HardHat, LayoutDashboard, Lightbulb, PencilRuler, Route, TrendingUp, type LucideIcon } from 'lucide-react'
 
 export interface NavItem { to: string; label: string; sub: string; icon: LucideIcon; match?: string[] }
 export const NAV: { title: string; items: NavItem[] }[] = [
@@ -17,6 +17,7 @@ export const NAV: { title: string; items: NavItem[] }[] = [
   { title: 'Decide', items: [
     { to: '/forecast', label: 'Overrun forecast', sub: 'Likely delay and cost', icon: TrendingUp },
     { to: '/advisor', label: 'Advisor', sub: 'Pavement design and repair', icon: Lightbulb, match: ['/advisor', '/story'] },
+    { to: '/brief', label: 'Executive brief', sub: 'The appraisal on one page', icon: FileText },
     { to: '/reports', label: 'Reports', sub: 'Export the appraisal', icon: FolderOpen },
   ] },
   { title: 'Reference', items: [

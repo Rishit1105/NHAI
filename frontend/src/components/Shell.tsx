@@ -1,9 +1,11 @@
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { motion } from 'motion/react'
-import { ChevronRight, ChevronsLeft, CloudRain, Menu, Moon, Search, Sun } from 'lucide-react'
+import { ChevronRight, ChevronsLeft, CirclePlay, CloudRain, Menu, Moon, Search, Sun } from 'lucide-react'
 import { useStore, usePortfolioPoll } from '@/lib/store'
 import { EvidenceDrawer } from './Common'
+import { PrivacyBadge } from './Privacy'
+import { Tour } from './Tour'
 import { Palette } from './Palette'
 import { NAV, isOn, pageOf } from './nav'
 import { useUi } from '@/lib/ui'
@@ -27,7 +29,7 @@ const DPR_PAGES = ['/review', '/observations', '/documents', '/schedules', '/tec
 export function Shell() {
   usePortfolioPoll()
   const { corridors, corridorId, setCorridor, live, loadReview, review, uploadId, openUpload } = useStore()
-  const { theme, setTheme, folded, fold, setPalette } = useUi()
+  const { theme, setTheme, folded, fold, setPalette, setTour } = useUi()
   const loc = useLocation()
   const [drawer, setDrawer] = useState(false)
   useEffect(() => { if (!review) loadReview() }, [review, loadReview, corridorId, uploadId])
@@ -63,12 +65,13 @@ export function Shell() {
           </div>
         ))}
       </nav>
+      <PrivacyBadge slim={slim} />
     </>
   )
 
   return (
     <div className={`flex h-full ${dark ? 'dark' : ''}`}>
-      <aside className={`hidden shrink-0 flex-col bg-night transition-[width] duration-200 lg:flex ${folded ? 'w-[64px]' : 'w-[216px]'}`}>
+      <aside className={`print:!hidden hidden shrink-0 flex-col bg-night transition-[width] duration-200 lg:flex ${folded ? 'w-[64px]' : 'w-[216px]'}`}>
         {side(folded)}
         <button onClick={fold} aria-label={folded ? 'Expand the sidebar' : 'Fold the sidebar'} className="flex h-11 items-center justify-center border-t border-white/10 text-[#a3a9a6] hover:text-white"><ChevronsLeft size={17} className={`transition-transform ${folded ? 'rotate-180' : ''}`} /></button>
       </aside>
@@ -76,7 +79,7 @@ export function Shell() {
         <motion.aside initial={{ x: -240 }} animate={{ x: 0 }} transition={{ duration: 0.2 }} className="flex h-full w-[240px] flex-col bg-night" onClick={e => e.stopPropagation()}>{side(false)}</motion.aside>
       </div>}
       <div className="flex min-w-0 flex-1 flex-col bg-paper text-ink">
-      <header className="relative z-30 flex h-[56px] shrink-0 items-center gap-3 border-b border-rule bg-sheet px-4 sm:px-6">
+      <header className="print:hidden relative z-30 flex h-[56px] shrink-0 items-center gap-3 border-b border-rule bg-sheet px-4 sm:px-6">
         <button className="btn btn-ghost !px-2 lg:!hidden" aria-label="Menu" onClick={() => setDrawer(true)}><Menu size={18} /></button>
         <div className="hidden shrink-0 items-center gap-1.5 text-[13px] text-ink-3 md:flex">{page && <><span>{page.group}</span><ChevronRight size={14} /><span className="font-semibold text-ink">{page.label}</span></>}</div>
         <div className="flex-1" />
@@ -87,6 +90,7 @@ export function Shell() {
             <span className="sim-tag">simulated</span>
           </div>
         )}
+        <button className="btn btn-sm hidden md:inline-flex" onClick={() => setTour(0)}><CirclePlay size={15} />Tour</button>
         <button onClick={() => setPalette(true)} aria-label="Search" className="field flex shrink-0 items-center gap-2 text-ink-3 hover:border-reg"><Search size={15} /><span className="hidden lg:inline">Search</span><kbd className="hidden rounded border border-rule px-1 text-[10.5px] xl:inline">⌘K</kbd></button>
         <select className="field w-[min(280px,44vw)] min-w-0 font-semibold" value={corridorId} onChange={e => setCorridor(e.target.value)} aria-label="Corridor">
           {(corridors.length ? corridors : [{ id: corridorId, name: 'Loading…' }]).map(x => <option key={x.id} value={x.id}>{x.name}</option>)}
@@ -112,6 +116,7 @@ export function Shell() {
       <EvidenceDrawer />
       <Sahayak />
       <Palette />
+      <Tour />
     </div>
   )
 }

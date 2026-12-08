@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion } from 'motion/react'
-import { Route, Search, type LucideIcon } from 'lucide-react'
+import { CirclePlay, Route, Search, type LucideIcon } from 'lucide-react'
 import { useStore } from '@/lib/store'
 import { useUi } from '@/lib/ui'
 import { NAV } from './nav'
@@ -27,6 +27,7 @@ function Panel({ close }: { close: () => void }) {
   const [i, setI] = useState(0)
   const list = useRef<HTMLDivElement>(null)
   const all = useMemo<Hit[]>(() => [
+    { key: 'tour', group: 'Pages', label: 'Start the guided tour', sub: 'Nine stops through the app', icon: CirclePlay, run: () => useUi.getState().setTour(0) },
     ...NAV.flatMap(g => g.items).map(n => ({ key: n.to, group: 'Pages', label: n.label, sub: n.sub, icon: n.icon, run: () => nav(n.to) })),
     ...TWINS.map(t => ({ key: t.key, group: 'Twins', label: t.name, sub: t.ask, icon: t.icon, run: () => nav(`/twins/${t.key}`) })),
     ...corridors.map(c => ({ key: c.id, group: 'Corridors', label: c.name, sub: c.state, icon: Route, run: () => setCorridor(c.id) })),

@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { useUi } from '@/lib/ui'
 import { motion, useReducedMotion } from 'motion/react'
 import { ArrowRight, Languages } from 'lucide-react'
 import { api, pageUrl, setDprCid, type DprRow, type Observation, type Overlay, type ReviewData, type StoryCam } from '@/lib/api'
@@ -95,7 +96,8 @@ export default function Landing() {
         <section className={`${WRAP} flex flex-col items-start gap-8 py-20 sm:py-28`}>
           <motion.h2 {...rise} className={H2}>{t('Start with a DPR. End with a road you can trust.', 'डीपीआर से शुरू करें। भरोसेमंद सड़क पर पहुँचें।')}</motion.h2>
           <div className="flex flex-wrap gap-3"><Link to="/review" className="flex h-12 items-center gap-2.5 rounded-sm bg-saf px-6 text-[15.5px] font-semibold text-night no-underline hover:bg-saf-2">{t('Review a DPR', 'डीपीआर की समीक्षा करें')} <ArrowRight size={17} /></Link>
-            <Link to="/twins" className="flex h-12 items-center rounded-sm border border-ink px-6 text-[15.5px] font-semibold text-ink no-underline hover:bg-sheet">{t('Explore the twins', 'डिजिटल ट्विन देखें')}</Link></div>
+            <Link to="/twins" className="flex h-12 items-center rounded-sm border border-ink px-6 text-[15.5px] font-semibold text-ink no-underline hover:bg-sheet">{t('Explore the twins', 'डिजिटल ट्विन देखें')}</Link>
+            <Link to="/app" onClick={() => useUi.getState().setTour(0)} className="flex h-12 items-center rounded-sm border border-ink px-6 text-[15.5px] font-semibold text-ink no-underline hover:bg-sheet">{t('Take the tour', 'परिचय देखें')}</Link></div>
         </section>
         <footer className={`${WRAP} flex flex-wrap justify-between gap-3 border-t border-rule-2 py-6 text-[12.5px] text-ink-3`}><span>PRAMAAN · NHAI Innovation Hackathon 8.0</span><span>Imagery © Esri World Imagery · Elevation: AWS Terrain Tiles · Roads © OpenStreetMap contributors</span></footer>
       </main>
