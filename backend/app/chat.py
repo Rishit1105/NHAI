@@ -19,10 +19,9 @@ import threading
 from collections import Counter
 from typing import Iterator
 
-import requests
 
 from .twin.model import build_model, list_corridors
-from .localllm import DEFAULT, is_local
+from .localllm import DEFAULT, http, is_local
 from .twin.sim import HUB, LAYER_KEYS, fmt
 
 OLLAMA = os.environ.get("OLLAMA_URL", DEFAULT)
@@ -33,10 +32,11 @@ PREFERRED = ("qwen2.5:7b", "qwen2.5:1.5b")   # Apache-2.0 sizes; qwen2.5:3b is r
 
 def pick_model() -> str:
     """the env var wins; otherwise the largest preferred model that is installed"""
-    if os.environ.get("PRAMAAN_CHAT_MODEL"):
-        return os.environ["PRAMAAN_CHAT_MODEL"]
+    want = os.environ.get("PRAMAAN_CHAT_MODEL", "")
+    if want and not want.endswith("cloud"):      # Ollama runs those on its own servers
+        return want
     try:
-        names = {m["name"] for m in requests.get(f"{OLLAMA}/api/tags", timeout=2).json().get("models", [])}
+        names = {m["name"] for m in http.get(f"{OLLAMA}/api/tags", timeout=2).json().get("models", [])}
         for m in PREFERRED:
             if m in names:
                 return m
@@ -154,7 +154,7 @@ class KB:
 
     def _embed(self, texts: list[str]) -> list[list[float]] | None:
         try:
-            r = requests.post(f"{OLLAMA}/api/embed", json={"model": EMBED, "input": texts}, timeout=120)
+            r = http.post(f"{OLLAMA}/api/embed", json={"model": EMBED, "input": texts}, timeout=120)
             r.raise_for_status()
             return r.json()["embeddings"]
         except Exception:
@@ -741,7 +741,7 @@ def answer(messages: list[dict], ctx: dict) -> Iterator[dict]:
         user = f"FACTS (live, exact):\n{facts}\n\nREFERENCE:\n{extra['knowledge'] or '(none)'}\n\nQUESTION: {question}{meaning}\n\n{tail}"
     history = [{"role": m["role"], "content": m["content"][:600]} for m in messages[-7:-1] if m["role"] in ("user", "assistant")]
     try:
-        r = requests.post(f"{OLLAMA}/api/chat", stream=True, timeout=(3, 300), json={
+        r = http.post(f"{OLLAMA}/api/chat", stream=True, timeout=(3, 300), json={
             "model": MODEL, "stream": True, "keep_alive": "30m",
             "options": {"temperature": 0.3, "num_ctx": 4096, "num_predict": 520, "repeat_penalty": 1.12},
             "messages": [{"role": "system", "content": system_prompt("en" if hi_en else lang) + (" The user writes in Hindi but this answer must be in English only." if hi_en else "")}, *history, {"role": "user", "content": user}],
@@ -769,7 +769,7 @@ def warm():
     def go():
         kb()
         try:
-            requests.post(f"{OLLAMA}/api/generate", json={"model": MODEL, "prompt": "ok", "keep_alive": "30m", "options": {"num_predict": 1}}, timeout=120)
+            http.post(f"{OLLAMA}/api/generate", json={"model": MODEL, "prompt": "ok", "keep_alive": "30m", "options": {"num_predict": 1}}, timeout=120)
         except Exception:
             pass
     threading.Thread(target=go, daemon=True).start()
@@ -777,7 +777,7 @@ def warm():
 
 def health() -> dict:
     try:
-        tags = requests.get(f"{OLLAMA}/api/tags", timeout=2).json()
+        tags = http.get(f"{OLLAMA}/api/tags", timeout=2).json()
         names = [m["name"] for m in tags.get("models", [])]
         return {"llm": MODEL in names or any(n.startswith(MODEL) for n in names), "model": MODEL, "embeddings": bool(kb().vecs), "docs": len(kb().docs)}
     except Exception:

@@ -238,6 +238,7 @@ python backend/scripts/build_corridors.py nh753b
 
 | Variable | Default | Purpose |
 |---|---|---|
+| `PRAMAAN_OFFLINE` | off | `1` blocks every connection off this machine except map tiles |
 | `OLLAMA_URL` | `http://localhost:11434` | Where Ollama is running |
 | `PRAMAAN_CHAT_MODEL` | largest installed of `qwen2.5:7b`, `qwen2.5:1.5b` | Chat model for Sahayak |
 | `PRAMAAN_EMBED_MODEL` | `nomic-embed-text` | Embedding model for retrieval |

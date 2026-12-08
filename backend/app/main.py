@@ -19,7 +19,7 @@ from pydantic import BaseModel
 from . import db
 from .benchmark import VERSION as BENCH_VERSION, run as run_benchmark
 from .config import CACHE, UPLOADS
-from . import coverage, submission
+from . import coverage, privacy, submission
 from .evidence import find_file, render_page, sheet_window
 from .pipeline import discover, run_review
 from . import portfolio_report
@@ -34,7 +34,15 @@ from .twin.sim import HUB
 app = FastAPI(title="PRAMAAN — Evidence-linked DPR Appraisal & Highway Digital Twin", version="1.0")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
+if privacy.wanted():
+    privacy.lock()
+
 JOBS: dict[str, dict] = {}
+
+
+@app.get("/api/privacy")
+def privacy_status():
+    return privacy.status()
 
 
 @app.exception_handler(NoDpr)
@@ -574,7 +582,8 @@ def tiles(layer: str, z: int, x: int, y: int):
         last = None
         for attempt in range(3):
             try:
-                r = _session.get(TILE_SRC[layer].format(z=z, x=x, y=y), timeout=20)
+                with privacy.tile_request():
+                    r = _session.get(TILE_SRC[layer].format(z=z, x=x, y=y), timeout=20)
                 if r.ok:
                     f.write_bytes(r.content)
                     break
