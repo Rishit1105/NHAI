@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { api } from '@/lib/api'
 import { crore } from '@/lib/fmt'
+import { Ledger } from '@/components/Ledger'
+import { useStore } from '@/lib/store'
 import { PageHeader, Src, AreaFindings, RuleTable } from '@/components/Common'
 
 const ORDER: [string, string][] = [
@@ -13,7 +15,8 @@ const ORDER: [string, string][] = [
 export default function Cost() {
   const [d, setD] = useState<any>(null)
   const [w, setW] = useState<any>(null)
-  useEffect(() => { api.extracted('dpr_main').then(setD); api.extracted('cost_estimate').then(setW) }, [])
+  const review = useStore(s => s.review)
+  useEffect(() => { if (review) { api.extracted('dpr_main').then(setD); api.extracted('cost_estimate').then(setW) } }, [review])
   const subs = d ? Object.keys({ ...d.cost_subestimates, ...(w?.subestimates ?? {}) }) : []
   const sumD = d ? Object.values<any>(d.cost_subestimates).reduce((a, b) => a + b.amount, 0) : 0
   const sumW = w ? Object.values<any>(w.subestimates).reduce((a, b) => a + b.amount, 0) : 0
@@ -22,9 +25,11 @@ export default function Cost() {
   return (
     <div className="mx-auto max-w-[1480px] px-6 py-5">
       <PageHeader title="Cost & BOQ" req="Cross-document">
-        The abstract of cost in the main report is recomputed from its own components (cess, GST, financing at 1.5 % on 70 % of (A), contingency, supervision, O&M with GST) and reconciled with the RECAP sheet of the cost workbook. The workbook itself is scanned for broken formulas and for text copied from other projects.
+        The abstract of cost in the main report is recomputed from its own components (cess, GST, financing at 1.5 % on 70 % of (A), contingency, supervision, O&M with GST) and reconciled with the RECAP sheet of the cost workbook. The workbook itself is scanned for broken formulas and for text copied from other projects. Every BOQ item is checked for arithmetic, repeats, rates and units, and key quantities are worked out again from the design.
       </PageHeader>
+      {w && <Ledger d={d} w={w} />}
       <div className="grid grid-cols-2 gap-4">
+        {w && !(w.boq?.length) && <>
         <section className="panel overflow-hidden">
           <div className="panel-head"><span className="panel-title">Sub-estimates: main report vs workbook RECAP</span></div>
           <div className="max-h-[560px] overflow-y-auto">
@@ -49,6 +54,7 @@ export default function Cost() {
             </table>
           </div>
         </section>
+        </>}
         <section className="panel overflow-hidden">
           <div className="panel-head"><span className="panel-title">Abstract of cost</span><span className="ml-auto text-[11.5px] text-ink-3">₹ crore</span></div>
           <div className="max-h-[560px] overflow-y-auto">

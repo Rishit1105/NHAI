@@ -35,6 +35,17 @@ export default function Accuracy() {
             <p className="border-t border-rule px-4 py-2 text-[12px] text-ink-2">PRAMAAN generated these sheets, so the scores show the reader works on this layout. They do not predict accuracy on real consultants’ drawings, which have not been tested.</p>
           </section>
         )}
+        {b.boq && (
+          <section className="panel mb-4">
+            <div className="panel-head"><span className="panel-title">Bill of quantities</span><span className="ml-2 text-[11.5px] text-ink-3">errors planted at random in generated BOQs</span></div>
+            <div className="grid grid-cols-3 divide-x divide-rule">
+              <Stat label="Planted errors found" value={`${b.boq.found} / ${b.boq.seeded}`} sub="right check, right item" />
+              <Stat label="False alarms" value={b.boq.false_alarms} sub={`of ${b.boq.findings} findings, in bills with no error`} />
+              <Stat label="BOQs tested" value={b.boq.boqs} sub={`${b.boq.by_kind.length} kinds of error`} />
+            </div>
+            <p className="border-t border-rule px-4 py-2 text-[12px] text-ink-2">PRAMAAN generated these BOQs and their errors, so the scores show the checks work. They do not predict accuracy on a real consultant’s workbook, which has not been tested.</p>
+          </section>
+        )}
         <div className="grid grid-cols-[minmax(0,1fr)_320px] gap-4">
           <section className="panel overflow-hidden">
             <div className="panel-head"><span className="panel-title">Detection by defect type</span></div>
