@@ -71,7 +71,7 @@ export default function Drawings() {
 
   return (
     <div className="mx-auto max-w-[1680px] px-4 py-5 sm:px-6">
-      <PageHeader title="Drawings" req="Requirements i, iii">
+      <PageHeader title="Drawings">
         Title blocks, spans, chainages and dimensions are read from each general arrangement drawing and typical cross section, then checked against Schedule B and the list of drawings. Select a value to see where it was read.
       </PageHeader>
       {note && <div className="mb-3 rounded-lg border border-rule bg-sheet px-3 py-2 text-[12.5px] text-ink-2">{note}</div>}

@@ -21,7 +21,7 @@ export default function Submission() {
       <PageHeader title="Submission">The five deliverables NHAI asked for, and how PRAMAAN meets each requirement.</PageHeader>
 
       {n && (
-        <div className="panel mb-4 grid grid-cols-2 divide-x divide-rule sm:grid-cols-4">
+        <div className="figs mb-7">
           <Stat label="Requirements met" value={`${done} / ${d.matrix.length}`} sub={`${d.matrix.length - done} met in part`} />
           <Stat label="Findings" value={n.findings} sub={`on ${n.dprs} generated DPRs, all with evidence`} />
           <Stat label="Planted errors caught" value={n.recall} sub={`of ${n.trials}; see the accuracy assessment`} />

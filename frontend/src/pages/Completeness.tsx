@@ -55,8 +55,8 @@ export default function Completeness() {
 
   return (
     <div className="mx-auto max-w-[1480px] px-6 py-5">
-      <PageHeader title="Completeness & consistency" req="Requirement iv">
-        The same quantity often appears in three or four documents. PRAMAAN reconciles each one (structure inventories, project length and extent, Schedule A totals against their itemised lists, junction order, design-speed declarations) and checks that the package carries the documents an appraisal needs.
+      <PageHeader title="Completeness & consistency">
+        The same quantity appears in several documents. Here they are side by side.
       </PageHeader>
 
       <div className="grid grid-cols-2 gap-4">

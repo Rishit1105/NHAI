@@ -8,12 +8,15 @@ import { fmtRange } from '@/lib/fmt'
 import { EvidenceViewer } from './Evidence'
 import { SevGlyph } from './Severity'
 
-export function PageHeader({ title, req, children, actions }: { title: string; req?: string; children?: React.ReactNode; actions?: React.ReactNode }) {
+/** the one heading every page uses: large, tight, with a single line under it */
+export const H1 = 'text-balance text-[clamp(28px,2.7vw,40px)] font-semibold leading-[1.05] !tracking-[-0.035em] text-ink'
+
+export function PageHeader({ title, children, actions }: { title: React.ReactNode; children?: React.ReactNode; actions?: React.ReactNode }) {
   return (
-    <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-6">
-      <div className="max-w-[860px]">
-        <h1 className="flex items-baseline gap-2.5 text-[20px] font-semibold tracking-[-0.01em] text-ink">{title}{req && <span className="rounded-md border border-rule bg-sheet px-1.5 py-px font-mono text-[11px] font-medium text-ink-3">{req}</span>}</h1>
-        {children && <p className="mt-1 text-[12.5px] leading-relaxed text-ink-3">{children}</p>}
+    <div className="mb-6 flex flex-col gap-4 pt-2 sm:flex-row sm:items-end sm:justify-between sm:gap-8">
+      <div className="max-w-[760px]">
+        <h1 className={H1}>{title}</h1>
+        {children && <p className="mt-2 text-[14.5px] leading-relaxed text-ink-2">{children}</p>}
       </div>
       {actions && <div className="flex shrink-0 gap-2">{actions}</div>}
     </div>
@@ -113,12 +116,15 @@ export function RuleTable({ area, prefix }: { area?: string; prefix?: string }) 
   )
 }
 
+/** a row of figures, ruled off above and below instead of boxed */
+export const Figures = ({ children, className = '' }: { children: React.ReactNode; className?: string }) => <div className={`figs mb-7 ${className}`}>{children}</div>
+
 export function Stat({ label, value, sub }: { label: string; value: React.ReactNode; sub?: React.ReactNode }) {
   return (
-    <div className="min-w-0 px-4 py-3">
-      <div className="label">{label}</div>
-      <div className="num mt-0.5 text-[18px] font-semibold tracking-[-0.01em] text-ink">{value}</div>
-      {sub && <div className="mt-0.5 text-[11px] text-ink-3">{sub}</div>}
+    <div className="min-w-0">
+      <div className="num text-[30px] font-semibold leading-none tracking-[-0.035em] text-ink">{value}</div>
+      <div className="mt-2 text-[13px] font-medium text-ink">{label}</div>
+      {sub && <div className="mt-0.5 text-[12px] text-ink-3">{sub}</div>}
     </div>
   )
 }

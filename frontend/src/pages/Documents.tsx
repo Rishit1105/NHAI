@@ -60,13 +60,13 @@ export default function Documents() {
 
   return (
     <div className="mx-auto max-w-[1480px] px-6 py-5">
-      <PageHeader title="Documents & extraction" req="Requirement i"
+      <PageHeader title="Documents & extraction"
         actions={<>
           <input ref={fileRef} type="file" multiple accept=".pdf,.xlsx,.kmz,.kml,.pptx" className="hidden" onChange={e => upload(e.target.files)} />
           <button className="btn" onClick={() => fileRef.current?.click()}><Upload size={14} />Upload DPR package</button>
           <button className="btn btn-primary" onClick={runSample} disabled={job?.status === 'running'}><RefreshCw size={14} className={job?.status === 'running' ? 'animate-spin' : ''} />Re-run review</button>
         </>}>
-        Every PDF line and workbook cell is read with its page and bounding box, documents are classified by role, and tables (TCS, side roads, structures, pavement, cost) are rebuilt row by row. Each extracted value keeps a pointer to its source. Click any underlined value to open the page.
+        Every value keeps a link to the page or cell it came from. Select an underlined value to open it.
       </PageHeader>
 
       {job && (
@@ -82,7 +82,7 @@ export default function Documents() {
         </motion.section>
       )}
 
-      <div className="panel mb-4 grid grid-cols-5 divide-x divide-rule">
+      <div className="figs mb-7">
         <Stat label="Documents classified" value={review?.summary.documents ?? '—'} sub="by filename + content signature" />
         <Stat label="Pages read" value={review?.summary.pages ?? '—'} sub="text layer with bounding boxes" />
         <Stat label="Entities extracted" value={review ? int(review.summary.entities) : '—'} sub="each with source pointer" />

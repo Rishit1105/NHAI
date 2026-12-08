@@ -56,7 +56,7 @@ export default function Forecast() {
 
   return (
     <div className="mx-auto flex h-full max-w-[1480px] flex-col px-6 py-5">
-      <PageHeader title="Overrun forecast" req="ML · MoSPI outcomes">
+      <PageHeader title="Overrun forecast">
         Two in five highway projects finish late and one in five costs more than sanctioned, and audits trace much of it to the DPR. This model learned from {info ? info.n_projects.toLocaleString('en-IN') : '…'} NHAI, MoRTH and NHIDCL projects tracked month by month in MoSPI's monitoring reports. It reads the DPR's own figures and gives the finish date and cost risk before the project is sanctioned, with the reasons.
       </PageHeader>
 

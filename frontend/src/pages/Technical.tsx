@@ -86,8 +86,8 @@ export default function Technical() {
 
   return (
     <div className="mx-auto max-w-[1480px] px-6 py-5">
-      <PageHeader title="Technical validation" req="Requirement ii">
-        Geometry, pavement and structure parameters are checked against IRC:SP:84-2019 Section 2 tables (as quoted in Schedule B), IRC:37, IRC:5 and Schedule B Clause 5.3.1. Each threshold carries its clause; every flagged curve opens its HCR / VCR row.
+      <PageHeader title="Technical validation">
+        Geometry, pavement and structures against the clauses they must meet. Select a flagged curve to open its source row.
       </PageHeader>
 
       <div className="grid grid-cols-2 gap-4">

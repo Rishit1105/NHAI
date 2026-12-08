@@ -24,8 +24,8 @@ export default function Cost() {
 
   return (
     <div className="mx-auto max-w-[1480px] px-6 py-5">
-      <PageHeader title="Cost & BOQ" req="Cross-document">
-        The abstract of cost in the main report is recomputed from its own components (cess, GST, financing at 1.5 % on 70 % of (A), contingency, supervision, O&M with GST) and reconciled with the RECAP sheet of the cost workbook. The workbook itself is scanned for broken formulas and for text copied from other projects. Every BOQ item is checked for arithmetic, repeats, rates and units, and key quantities are worked out again from the design.
+      <PageHeader title="Cost & BOQ">
+        The abstract of cost, worked out again and compared with the workbook.
       </PageHeader>
       {w && <Ledger d={d} w={w} />}
       <div className="grid grid-cols-2 gap-4">

@@ -55,7 +55,7 @@ export default function Coverage() {
 
   return (
     <div className="mx-auto max-w-[1680px] px-4 py-5 sm:px-6">
-      <PageHeader title="Coverage" req="Requirements i, iv">
+      <PageHeader title="Coverage">
         Every page and sheet in the package, coloured by what PRAMAAN did with it. Statuses are recorded while the checks run, so a grey page is one no check has looked at.
       </PageHeader>
       {err ? <div className="panel p-6 text-[13px] text-ink-2">Coverage is not available for this package: {err}</div>
