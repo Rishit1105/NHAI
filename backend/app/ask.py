@@ -134,7 +134,7 @@ def _xlsx(path: Path) -> list[dict]:
                 header = [str(v) if v is not None else "" for v in row]
                 continue
             hd = [header[i] if i < len(header) else "" for i, _ in vals]
-            out.append({"sheet": ws.title, "cell": f"{openpyxl.utils.get_column_letter(vals[0][0] + 1)}{n}", "head": ws.title, "cells": text, "header": hd if any(hd) else [], "boxes": []})
+            out.append({"sheet": ws.title, "cell": ",".join(f"{openpyxl.utils.get_column_letter(i + 1)}{n}" for i, _ in vals), "head": ws.title, "cells": text, "header": hd if any(hd) else [], "boxes": []})
     wb.close()
     return out
 
@@ -230,7 +230,7 @@ class Index:
         hits.sort(reverse=True)
         best = hits[0][0] if hits else 0
         out = []
-        for s, c, i in [h for h in hits if h[0] >= 0.6 * best][:top]:
+        for s, c, i in [h for h in hits if h[0] >= 0.35 * best][:top]:
             r = self.rows[i]
             row = " | ".join(r["cells"])
             ev = r.get("ev") or {"doc": r["doc"], "doc_title": r["doc_title"], "file": r["file"], "page": r.get("page"), "sheet": r.get("sheet"), "cell": r.get("cell"), "table": r["head"], "row_text": row[:160], "boxes": r["boxes"]}
