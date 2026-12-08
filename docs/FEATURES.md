@@ -1,6 +1,6 @@
 # Features
 
-**10 of 85 done** · 4 in progress · 71 not started
+**12 of 89 done** · 4 in progress · 73 not started
 
 Verified: tested and checked in the app. Done: built and working, with the limit noted. Drawings and BOQs have only been tested on documents PRAMAAN generated.
 
@@ -22,8 +22,8 @@ Verified: tested and checked in the app. Done: built and working, with the limit
 | 12 | BOQ: cost ledger | Verified |  |
 | 13 | Coverage: map of every page and sheet | Verified |  |
 | 14 | Coverage: needs-a-look queue | Done | Confidence exists for OCR only |
-| 15 | Writer: local-LLM observation text | Not started |  |
-| 16 | Writer: figure verifier | Not started |  |
+| 15 | Writer: local-LLM observation text | Done | Falls back to the rule's wording |
+| 16 | Writer: figure verifier | Done | Checks figures and references, not every meaning |
 | 17 | Codes: versioned clause records | Not started |  |
 | 18 | Codes: circular upload and re-check | Not started |  |
 | 19 | Codes: knowledge graph | Not started |  |
@@ -123,3 +123,12 @@ Verified: tested and checked in the app. Done: built and working, with the limit
 | 83 | Hindi UI across the app | Not started |  |
 | 84 | Executive one-pager | Not started |  |
 | 85 | Time-machine slider | Not started |  |
+
+## Added by the revised plan
+
+| # | Feature | Status | Note |
+|---|---|---|---|
+| 86 | Redesign: research and direction | Not started | Set aside until after 14 December |
+| 87 | Redesign: design system and components | Not started | Set aside until after 14 December |
+| 88 | Redesign: app shell and navigation | Not started | Set aside until after 14 December |
+| 89 | Redesign: every page rebuilt | Not started | Set aside until after 14 December |
