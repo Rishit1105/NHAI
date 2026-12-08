@@ -644,6 +644,11 @@ def propose(review: dict, obs_id: str, cid: str = "nh753b") -> dict:
     if not o:
         raise KeyError(obs_id)
     o = {**o, "severity_final": o.get("severity_final") or o["severity"]}
+    if cid.startswith("up-"):  # an uploaded package has no corridor geometry to design on
+        f = fix_document(o)
+        head = {k: o.get(k) for k in ("id", "rule_id", "rule_title", "severity_final", "title", "observation", "ch_from", "ch_to", "action", "status")}
+        head["clause"] = f"{o['requirement'].get('code', '')} {o['requirement'].get('clause', '')}".strip()
+        return {"obs": head, "cid": cid, "rates_note": "", **f}
     g = Geo(cid)
     pj = project(review, g)
     r, has_ch = o["rule_id"], o.get("ch_from") is not None

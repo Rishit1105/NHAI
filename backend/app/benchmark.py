@@ -1,7 +1,8 @@
 """Accuracy assessment by mutation testing.
 
 Ground-truth labels for a real DPR are scarce, so PRAMAAN measures detection power by *injecting known
-defects* into the extracted evidence graph of the real NH-753B DPR (the kind of errors reviewers actually find:
+defects* into the extracted evidence graph of a DPR (the NH-753B sample where it is installed, otherwise the nine
+synthetic DPRs; the kind of errors reviewers actually find:
 wrong chainage, wrong length, missing row, under-designed layer, arithmetic slip in the estimate…) and checking
 whether the rule engine raises a new observation that points at the mutated item. Precision is measured live
 from officer accept/reject decisions in the review workflow.
@@ -14,6 +15,7 @@ import time
 
 from .rules.engine import run_rules
 
+VERSION = 2
 MUTATORS = []
 
 
@@ -154,42 +156,46 @@ def _keys(obs):
     return {(o["rule_id"], o["title"]) for o in obs}
 
 
-def run(n_per=6, seed=7) -> dict:
-    from .twin.model import _review_cache
-    base_data = _review_cache()["extracted"]
-    from .pipeline import build_gazetteer
-    base_data = copy.deepcopy(base_data)
-    base_data["gazetteer"] = set()
+def run(n_per=None, seed=7) -> dict:
+    """The sample DPR if it is installed, otherwise every synthetic DPR pooled. A mutation that a package has nothing
+    to apply to is skipped, not scored as a miss."""
+    from .twin.model import _review_cache, has_dpr, has_sample, list_corridors
+    cids = ["nh753b"] if has_sample() else [c["id"] for c in list_corridors() if has_dpr(c["id"])]
+    if not cids:
+        raise RuntimeError("no DPR to benchmark")
+    n_per = n_per or (6 if len(cids) == 1 else 2)
     t0 = time.time()
-    base = run_rules(base_data)
-    base_keys = _keys(base["observations"])
     rnd = random.Random(seed)
-    rows = []
-    trials = []
-    for name, area, fn in MUTATORS:
-        hit = 0
-        loc = 0
-        for k in range(n_per):
-            d = copy.deepcopy(base_data)
-            try:
-                ch = fn(d, rnd)
-            except (IndexError, KeyError, ValueError):
-                continue
-            res = run_rules(d)
-            new = [o for o in res["observations"] if (o["rule_id"], o["title"]) not in base_keys]
-            ok = bool(new)
-            located = ok and (ch is None or any(o["ch_from"] is not None and (o["ch_from"] - 400) <= ch <= ((o["ch_to"] or o["ch_from"]) + 400) for o in new))
-            hit += ok
-            loc += located
-            trials.append({"mutation": name, "detected": ok, "located": located, "new_observations": [o["title"] for o in new[:3]]})
-        rows.append({"mutation": name, "area": area, "trials": n_per, "detected": hit, "located": loc, "recall": round(hit / n_per, 3)})
-    # null control: unmodified data must raise no new observation (false-alarm rate)
-    fa = 0
-    for k in range(n_per):
-        res = run_rules(copy.deepcopy(base_data))
-        fa += bool([o for o in res["observations"] if (o["rule_id"], o["title"]) not in base_keys])
+    agg = {name: {"mutation": name, "area": area, "trials": 0, "detected": 0, "located": 0} for name, area, _ in MUTATORS}
+    trials, n_base, repeat = [], 0, {"trials": 0, "false_alarms": 0}
+    for cid in cids:
+        base_data = {**copy.deepcopy(_review_cache(cid)["extracted"]), "gazetteer": set()}
+        base = run_rules(copy.deepcopy(base_data))
+        base_keys = _keys(base["observations"])
+        n_base += len(base["observations"])
+        for name, _area, fn in MUTATORS:
+            for _ in range(n_per):
+                d = copy.deepcopy(base_data)
+                try:
+                    ch = fn(d, rnd)
+                except (IndexError, KeyError, ValueError, TypeError):
+                    continue
+                new = [o for o in run_rules(d)["observations"] if (o["rule_id"], o["title"]) not in base_keys]
+                ok = bool(new)
+                located = ok and (ch is None or any(o["ch_from"] is not None and (o["ch_from"] - 400) <= ch <= ((o["ch_to"] or o["ch_from"]) + 400) for o in new))
+                a = agg[name]
+                a["trials"] += 1
+                a["detected"] += ok
+                a["located"] += located
+                trials.append({"cid": cid, "mutation": name, "detected": ok, "located": located, "new_observations": [o["title"] for o in new[:3]]})
+        # repeatability: the same input must give the same findings
+        repeat["trials"] += 1
+        repeat["false_alarms"] += _keys(run_rules(copy.deepcopy(base_data))["observations"]) != base_keys
+    rows = [{**a, "recall": round(a["detected"] / a["trials"], 3)} for a in agg.values() if a["trials"]]
     tot = sum(r["trials"] for r in rows)
-    det = sum(r["detected"] for r in rows)
-    return {"mutations": rows, "trials": trials[:80], "overall_recall": round(det / tot, 3), "total_trials": tot,
-            "located_rate": round(sum(r["located"] for r in rows) / tot, 3), "base_observations": len(base["observations"]),
-            "seconds": round(time.time() - t0, 1), "null_control": {"trials": n_per, "false_alarms": fa}, "method": __doc__.strip()}
+    if not tot:
+        raise RuntimeError("no mutation could be applied")
+    return {"mutations": rows, "trials": trials[:80], "overall_recall": round(sum(r["detected"] for r in rows) / tot, 3), "total_trials": tot,
+            "located_rate": round(sum(r["located"] for r in rows) / tot, 3), "base_observations": n_base,
+            "source": "the NH-753B sample DPR" if cids == ["nh753b"] else f"{len(cids)} synthetic DPRs", "packages": cids,
+            "seconds": round(time.time() - t0, 1), "null_control": repeat, "method": __doc__.strip()}

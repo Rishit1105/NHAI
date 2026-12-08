@@ -10,14 +10,14 @@ import openpyxl
 import pymupdf
 from openpyxl.utils import column_index_from_string, get_column_letter
 
-from .config import SAMPLES, UPLOADS
+from .config import SAMPLES
 
 
 @lru_cache(maxsize=1)
 def _index() -> dict:
     idx = {}
     from .config import DATA
-    for root in (SAMPLES, UPLOADS, DATA / "synthetic_dpr"):
+    for root in (SAMPLES, DATA / "synthetic_dpr"):
         if not root.exists():
             continue
         for p in root.rglob("*"):
@@ -26,7 +26,15 @@ def _index() -> dict:
     return idx
 
 
-def find_file(name: str) -> Path | None:
+def find_file(name: str, cid: str | None = None) -> Path | None:
+    """The source file in the package it belongs to. Two packages may hold files of the same name, so an uploaded
+    package is only ever searched by its own id."""
+    from .twin.model import is_upload, package_folder
+    name = Path(name).name
+    if cid and (folder := package_folder(cid)) and folder.exists():
+        hit = next((p for p in folder.rglob("*") if p.is_file() and p.name == name), None)
+        if hit or is_upload(cid):
+            return hit
     p = _index().get(name)
     if p is None:
         _index.cache_clear()
@@ -35,9 +43,9 @@ def find_file(name: str) -> Path | None:
 
 
 def render_page(file: str, page: int, boxes: list[list[float]] | None = None, search: str | None = None,
-                zoom: float = 1.8, crop: bool = False, plain: bool = False) -> tuple[bytes, dict]:
+                zoom: float = 1.8, crop: bool = False, plain: bool = False, cid: str | None = None) -> tuple[bytes, dict]:
     """plain: draw no highlight; the viewer draws its own overlay from meta["rects"]"""
-    path = find_file(file)
+    path = find_file(file, cid)
     if not path:
         raise FileNotFoundError(file)
     doc = pymupdf.open(path)
@@ -71,9 +79,9 @@ def render_page(file: str, page: int, boxes: list[list[float]] | None = None, se
     return data, meta
 
 
-def sheet_window(file: str, sheet: str, cell: str, rows: int = 8, cols: int = 8, full: bool = False) -> dict:
+def sheet_window(file: str, sheet: str, cell: str, rows: int = 8, cols: int = 8, full: bool = False, cid: str | None = None) -> dict:
     """a window around the cell, or with full=True the sheet's used range (capped at 600 rows x 40 columns)"""
-    path = find_file(file)
+    path = find_file(file, cid)
     if not path:
         raise FileNotFoundError(file)
     wb = openpyxl.load_workbook(path, data_only=True, read_only=True)

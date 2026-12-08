@@ -13,6 +13,7 @@ from .extract.reports import (extract_alignment, extract_cost_workbook, extract_
 from .extract.schedules import extract_schedule_a, extract_schedule_b, extract_schedule_d, extract_tcs_schedule
 from .ingest.pdfdoc import load_pdf
 from .rules.engine import RULES, run_rules
+from .twin.model import is_synthetic
 
 NAME_RULES = [
     (r"schedule[\s_-]*a\b", "schedule_a"), (r"schedule[\s_-]*b\b", "schedule_b"), (r"schedule[\s_-]*c\b", "schedule_c"),
@@ -128,7 +129,7 @@ def run_review(folder: Path | None = None, progress=None, files: list[dict] | No
     total_pages = sum(f.get("pages") or 0 for f in files)
     return {
         "package": {"name": name or "NH-753B GJ/MH Border – Sagbara – Dediapada – Netrang (4-laning, HAM)", "folder": str(folder),
-                    "documents": inventory, "pages": total_pages, "cid": cid, "synthetic": cid != "nh753b"},
+                    "documents": inventory, "pages": total_pages, "cid": cid, "synthetic": is_synthetic(cid)},
         "extracted": _public(data),
         "observations": res["observations"], "rules": res["rules"], "summary": {
             **res["summary"], "documents": len(files), "pages": total_pages, "seconds": round(time.time() - t0, 2),

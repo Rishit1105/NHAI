@@ -80,6 +80,9 @@ def _clean(s: str) -> str:
 @lru_cache(maxsize=32)
 def load_pdf(path: str, role: str, title: str | None = None) -> PdfDoc:
     p = Path(path)
+    with open(p, "rb") as f:
+        if b"%PDF" not in f.read(1024):  # PyMuPDF would open an HTML error page as a document
+            raise ValueError("not a PDF file")
     doc = pymupdf.open(p)
     h = hashlib.sha1(p.read_bytes()).hexdigest()
     out = PdfDoc(path=p, role=role, title=title or p.stem, page_count=doc.page_count, sha1=h)
@@ -97,4 +100,6 @@ def load_pdf(path: str, role: str, title: str | None = None) -> PdfDoc:
                 out.tokens.append(Token(txt, pno, tuple(round(v, 1) for v in line["bbox"]), k))
                 k += 1
     doc.close()
+    if not out.tokens:
+        raise ValueError("no text layer: scanned pages are not read yet")
     return out

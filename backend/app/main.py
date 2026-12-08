@@ -17,21 +17,25 @@ from fastapi.responses import HTMLResponse, JSONResponse, Response, StreamingRes
 from pydantic import BaseModel
 
 from . import db
-from .benchmark import run as run_benchmark
-from .config import CACHE, DATA, SAMPLES, UPLOADS
+from .benchmark import VERSION as BENCH_VERSION, run as run_benchmark
+from .config import CACHE, UPLOADS
 from .evidence import render_page, sheet_window
 from .pipeline import discover, run_review
 from . import portfolio_report
 from .rules.codes import CODES
 from .rules.engine import RULES
-from .twin.model import build_model, geometry, has_dpr, list_corridors, _review_cache
+from .twin.model import NoDpr, build_model, engine_version, geometry, has_dpr, is_synthetic, list_corridors, package_folder, save_review, upload_ids, _review_cache
 from .twin.sim import HUB
 
 app = FastAPI(title="PRAMAAN — Evidence-linked DPR Appraisal & Highway Digital Twin", version="1.0")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
 JOBS: dict[str, dict] = {}
-REVIEW_PATH = CACHE / "review_nh753b.json"
+
+
+@app.exception_handler(NoDpr)
+def _no_dpr(_req, exc):
+    return JSONResponse({"detail": "no DPR for this corridor"}, status_code=404)
 
 
 @app.on_event("startup")
@@ -60,10 +64,10 @@ def current_review(cid: str = "nh753b") -> dict:
 
 def find_obs(obs_id: str) -> str:
     """which corridor's DPR an observation belongs to"""
-    for c in list_corridors():
+    for cid in [c["id"] for c in list_corridors()] + upload_ids():
         try:
-            if any(o["id"] == obs_id for o in _review_cache(c["id"])["observations"]):
-                return c["id"]
+            if any(o["id"] == obs_id for o in _review_cache(cid)["observations"]):
+                return cid
         except Exception:
             continue
     raise KeyError(obs_id)
@@ -88,7 +92,7 @@ def get_review(cid: str = "nh753b"):
         obs.append({**o, "review": rv, "status": rv["status"] if rv else o["status"],
                     "severity_final": (rv or {}).get("severity") or o["severity"]})
     return {"package": r["package"], "summary": r["summary"], "rules": r["rules"], "observations": obs, "cid": cid,
-            "synthetic": cid != "nh753b"}
+            "synthetic": is_synthetic(cid)}
 
 
 @app.get("/api/dprs")
@@ -167,10 +171,10 @@ def get_rules(cid: str = "nh753b"):
 
 # ------------------------------------------------------------------------------------ evidence
 @app.get("/api/evidence/page")
-def evidence_page(file: str, page: int, boxes: str = "", search: str = "", crop: bool = False, zoom: float = 1.7, plain: bool = False):
+def evidence_page(file: str, page: int, boxes: str = "", search: str = "", crop: bool = False, zoom: float = 1.7, plain: bool = False, cid: str | None = None):
     bx = json.loads(boxes) if boxes else []
     try:
-        png, meta = render_page(file, page, bx, search or None, zoom=zoom, crop=crop, plain=plain)
+        png, meta = render_page(file, page, bx, search or None, zoom=zoom, crop=crop, plain=plain, cid=cid)
     except FileNotFoundError:
         raise HTTPException(404, "document not found")
     return Response(png, media_type="image/png", headers={"X-Meta": json.dumps(meta), "Access-Control-Expose-Headers": "X-Meta",
@@ -178,9 +182,9 @@ def evidence_page(file: str, page: int, boxes: str = "", search: str = "", crop:
 
 
 @app.get("/api/evidence/sheet")
-def evidence_sheet(file: str, sheet: str, cell: str = "A1", full: bool = False):
+def evidence_sheet(file: str, sheet: str, cell: str = "A1", full: bool = False, cid: str | None = None):
     try:
-        return sheet_window(file, sheet, cell, full=full)
+        return sheet_window(file, sheet, cell, full=full, cid=cid)
     except FileNotFoundError:
         raise HTTPException(404, "workbook not found")
 
@@ -199,14 +203,14 @@ def _job_runner(job_id: str, folder: Path | None):
         job["stage"], job["frac"], job["msg"] = stage, frac, msg
 
     try:
-        res = run_review(folder, progress=prog)
+        cid = job["cid"]
+        res = run_review(folder, progress=prog, cid=cid, name=job["name"] if folder else None)
+        docs = res["package"]["documents"]
+        if not any(d["role"] != "unknown" and not d.get("error") and any(d["entities"].values()) for d in docs):  # an unread package must never look like a clean one
+            raise ValueError("no readable DPR documents in this package")
+        job["unread"] = [d["file"] for d in docs if d.get("error")]
         job["result_summary"] = res["summary"]
-        if folder is None or folder == SAMPLES:
-            REVIEW_PATH.write_text(json.dumps(res, default=str, ensure_ascii=False), "utf-8")
-            from .twin import model
-            model._REV.pop("r", None)
-        else:
-            (folder / "review.json").write_text(json.dumps(res, default=str, ensure_ascii=False), "utf-8")
+        save_review(cid, res)
         job["status"] = "done"
         db.log("pipeline_run", {"job": job_id, "summary": res["summary"]})
     except Exception as e:
@@ -215,11 +219,19 @@ def _job_runner(job_id: str, folder: Path | None):
 
 
 @app.post("/api/jobs/run-sample")
-def run_sample():
+def run_sample(cid: str = "nh753b"):
+    """re-run the review of a package PRAMAAN already holds"""
+    if not has_dpr(cid):
+        raise HTTPException(404, "no DPR for this corridor")
+    folder = None
+    name = "NH-753B sample DPR"
+    if cid != "nh753b":
+        r = current_review(cid)
+        folder, name = package_folder(cid), r["package"]["name"]
     jid = uuid.uuid4().hex[:10]
-    JOBS[jid] = {"id": jid, "status": "running", "events": [], "stage": "queued", "frac": 0, "msg": "", "name": "NH-753B sample DPR"}
-    threading.Thread(target=_job_runner, args=(jid, None), daemon=True).start()
-    return {"job": jid}
+    JOBS[jid] = {"id": jid, "status": "running", "events": [], "stage": "queued", "frac": 0, "msg": "", "name": name, "cid": cid}
+    threading.Thread(target=_job_runner, args=(jid, folder), daemon=True).start()
+    return {"job": jid, "cid": cid}
 
 
 @app.post("/api/jobs/upload")
@@ -231,10 +243,10 @@ async def upload(files: list[UploadFile] = File(...)):
         name = Path(f.filename).name
         with open(folder / name, "wb") as out:
             shutil.copyfileobj(f.file, out)
-    JOBS[jid] = {"id": jid, "status": "running", "events": [], "stage": "queued", "frac": 0, "msg": "", "name": f"Upload ({len(files)} files)",
+    JOBS[jid] = {"id": jid, "status": "running", "events": [], "stage": "queued", "frac": 0, "msg": "", "name": f"Uploaded package ({len(files)} files)", "cid": f"up-{jid}",
                  "files": [Path(f.filename).name for f in files]}
     threading.Thread(target=_job_runner, args=(jid, folder), daemon=True).start()
-    return {"job": jid, "classified": discover(folder)}
+    return {"job": jid, "cid": f"up-{jid}", "classified": discover(folder)}
 
 
 @app.get("/api/jobs/{jid}")
@@ -246,12 +258,10 @@ def job(jid: str):
 
 @app.get("/api/jobs/{jid}/review")
 def job_review(jid: str):
-    p = UPLOADS / jid / "review.json"
-    if not p.exists() and JOBS.get(jid, {}).get("status") == "done":
-        p = REVIEW_PATH  # sample runs refresh the main review
-    if not p.exists():
+    cid = JOBS.get(jid, {}).get("cid", f"up-{jid}")
+    if not has_dpr(cid):
         raise HTTPException(404)
-    return json.loads(p.read_text("utf-8"))
+    return get_review(cid)
 
 
 @app.websocket("/ws/jobs/{jid}")
@@ -282,10 +292,10 @@ _BENCH = {}
 @app.get("/api/benchmark")
 def benchmark(refresh: bool = False):
     p = CACHE / "benchmark.json"
-    if p.exists() and not refresh:
-        res = json.loads(p.read_text("utf-8"))
-    else:
-        res = run_benchmark()
+    key = f"{engine_version()}:{has_dpr('nh753b')}:{BENCH_VERSION}"
+    res = json.loads(p.read_text("utf-8")) if p.exists() and not refresh else {}
+    if res.get("key") != key:
+        res = {**run_benchmark(), "key": key}
         p.write_text(json.dumps(res), "utf-8")
     reviews = db.get_reviews()
     acc = sum(1 for r in reviews.values() if r["status"] in ("accepted", "modified"))
@@ -322,6 +332,11 @@ def report_page():
 
 
 # ------------------------------------------------------------------------------------ digital twin
+def _known(cid: str):
+    if not any(c["id"] == cid for c in list_corridors()):
+        raise HTTPException(404, "unknown corridor")
+
+
 @app.get("/api/twin/corridors")
 def corridors():
     return HUB.portfolio()
@@ -329,6 +344,7 @@ def corridors():
 
 @app.get("/api/twin/{cid}/model")
 def twin_model(cid: str):
+    _known(cid)
     m = build_model(cid)
     obs = []
     if has_dpr(cid):
@@ -340,16 +356,19 @@ def twin_model(cid: str):
 
 @app.get("/api/twin/{cid}/geometry")
 def twin_geometry(cid: str, step: float = 20.0):
+    _known(cid)
     return geometry(cid, step)
 
 
 @app.get("/api/twin/{cid}/state")
 def twin_state(cid: str, near: float | None = None):
+    _known(cid)
     return HUB.get(cid).state(detail=True, near=near)
 
 
 @app.get("/api/twin/{cid}/scurve")
 def twin_scurve(cid: str):
+    _known(cid)
     return HUB.get(cid).scurve()
 
 
@@ -369,6 +388,9 @@ def twin_reset():
 @app.websocket("/ws/twin/{cid}")
 async def ws_twin(ws: WebSocket, cid: str):
     await ws.accept()
+    if not any(c["id"] == cid for c in list_corridors()):
+        await ws.close(code=4404)
+        return
     sim = HUB.get(cid)
     ctx = {"near": None}
 
