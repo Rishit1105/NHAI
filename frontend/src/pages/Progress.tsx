@@ -39,7 +39,7 @@ export default function Progress() {
               <select className="field" value={speed} onChange={e => { const v = +e.target.value; setSpeed(v); api.speed(v) }} aria-label="Simulation speed">{SPEEDS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
           </div>
         </div>
-        <div className="shrink-0 border-t border-rule-2 bg-sheet px-4 pb-2 pt-3">{m && <ChainageStrip model={m} state={st ?? null} focus={f} onFocus={ch => setFocus(corridorId, ch)} selected={selectedObs} onSelect={selectObs} />}</div>
+        <div className="hidden shrink-0 border-t border-rule-2 bg-sheet px-4 pb-2 pt-3 text-[12px] sm:block">{m && <ChainageStrip model={m} state={st ?? null} focus={f} onFocus={ch => setFocus(corridorId, ch)} selected={selectedObs} onSelect={selectObs} />}</div>
       </div>
         <section className="flex shrink-0 flex-col border-l border-rule-2 bg-sheet xl:min-h-0 xl:w-[380px]">
           {st && <div className="px-4 pb-4 pt-5">

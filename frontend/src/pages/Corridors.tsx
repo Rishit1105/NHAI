@@ -40,7 +40,7 @@ export default function Corridors() {
 
   const [w, h] = size
   const ready = w > 0 && corridors.length > 0 && corridors.every(c => lines[c.id])
-  const view = useMemo(() => ready ? fit(zoom && lines[zoom] ? lines[zoom] : Object.values(lines).flat(), w, h, zoom ? 90 : 60) : null, [ready, zoom, lines, w, h])
+  const view = useMemo(() => ready ? fit(zoom && lines[zoom] ? lines[zoom] : Object.values(lines).flat(), w, zoom && h > 620 ? h - 250 : h, 60) : null, [ready, zoom, lines, w, h])
   const tiles = useMemo(() => {
     if (!view) return []
     const z = Math.max(3, Math.min(13, Math.round(Math.log2(view.s / 256)))), n = 2 ** z, t = view.s / n, out = []
@@ -81,7 +81,7 @@ export default function Corridors() {
         </ul>
       </section>
 
-      <div ref={box} className="relative h-[70vh] min-w-0 overflow-hidden bg-night lg:h-auto lg:flex-1">
+      <div ref={box} className="relative order-first h-[46vh] min-w-0 shrink-0 lg:order-none lg:shrink overflow-hidden bg-night lg:h-auto lg:flex-1">
         {tiles.map(t => <img key={t.k} src={`/api/tiles/imagery/${t.k}`} alt="" draggable={false} className="absolute max-w-none" style={{ left: t.l, top: t.t, width: t.s + 0.6, height: t.s + 0.6 }} />)}
         <div className="pointer-events-none absolute inset-0 bg-night/25" />
         {view ? (

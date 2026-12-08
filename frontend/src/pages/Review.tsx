@@ -184,6 +184,7 @@ function TopFindings({ obs, area }: { obs: Observation[]; area: string }) {
   const nav = useNavigate()
   const { selectObs, setFocus, corridorId } = useStore()
   const top = [...obs].sort((a, b) => RANK[a.severity_final] - RANK[b.severity_final] || b.confidence - a.confidence).slice(0, 8)
+  const val = (v: unknown) => Array.isArray(v) ? v.join(' × ') : String(v)
   const has = (v: unknown) => v !== undefined && v !== null && v !== ''
   return (
     <div>
@@ -197,8 +198,8 @@ function TopFindings({ obs, area }: { obs: Observation[]; area: string }) {
             <span className="mt-0.5 block truncate text-[12.5px] text-ink-3">{o.severity_final}, {o.ch_from !== null && <><span className="ch">{fmtRange(o.ch_from, o.ch_to)}</span>, </>}{o.requirement.code} {o.requirement.clause}</span>
           </span>
           <span className="hidden min-w-0 text-right text-[12.5px] text-ink-3 sm:block">
-            {has(o.extracted) && <span className="num block truncate text-[15px] font-semibold text-crit" title={String(o.extracted)}>{String(o.extracted)}</span>}
-            {has(o.expected) && <span className="block truncate" title={String(o.expected)}>needs <span className="num text-ink">{String(o.expected)}</span></span>}
+            {has(o.extracted) && <span className="num block truncate text-[15px] font-semibold text-crit" title={val(o.extracted)}>{val(o.extracted)}</span>}
+            {has(o.expected) && <span className="block truncate" title={val(o.expected)}>needs <span className="num text-ink">{val(o.expected)}</span></span>}
           </span>
           <ArrowRight size={16} className="text-ink-4 transition-transform group-hover:translate-x-1 group-hover:text-ink" />
         </motion.button>

@@ -99,6 +99,8 @@ export default function Observations() {
   )
 }
 
+const val = (v: unknown) => Array.isArray(v) ? v.join(' × ') : String(v)
+
 type Panel = null | 'details' | 'memo' | 'record'
 
 /** the finding in a strip above its document, details on demand in a drawer, the decision in a bar below */
@@ -175,8 +177,8 @@ function Workspace({ o, onSaved, onTwin }: { o: Observation; onSaved: (r: any) =
             <p className="mt-1 line-clamp-2 max-w-[90ch] text-[13px] text-ink-2" title={o.observation}>{o.observation}</p>
           </div>
           {(has(o.extracted) || has(o.expected)) && <dl className="flex shrink-0 gap-6 pt-0.5">
-            {has(o.extracted) && <div className="max-w-[200px]"><dt className="text-[12px] text-ink-3">In the DPR</dt><dd className={`num mt-0.5 line-clamp-2 font-semibold leading-tight tracking-[-0.03em] text-crit ${String(o.extracted).length > 10 ? 'text-[15px]' : 'text-[26px]'}`} title={String(o.extracted)}>{String(o.extracted)}</dd></div>}
-            {has(o.expected) && <div className="max-w-[200px]"><dt className="text-[12px] text-ink-3">Required</dt><dd className={`num mt-0.5 line-clamp-2 font-semibold leading-tight tracking-[-0.03em] text-ink ${String(o.expected).length > 10 ? 'text-[15px]' : 'text-[26px]'}`} title={String(o.expected)}>{String(o.expected)}</dd></div>}
+            {has(o.extracted) && <div className="max-w-[200px]"><dt className="text-[12px] text-ink-3">In the DPR</dt><dd className={`num mt-0.5 line-clamp-2 font-semibold leading-tight tracking-[-0.03em] text-crit ${val(o.extracted).length > 10 ? 'text-[15px]' : 'text-[26px]'}`} title={val(o.extracted)}>{val(o.extracted)}</dd></div>}
+            {has(o.expected) && <div className="max-w-[200px]"><dt className="text-[12px] text-ink-3">Required</dt><dd className={`num mt-0.5 line-clamp-2 font-semibold leading-tight tracking-[-0.03em] text-ink ${val(o.expected).length > 10 ? 'text-[15px]' : 'text-[26px]'}`} title={val(o.expected)}>{val(o.expected)}</dd></div>}
           </dl>}
         </div>
         <div className="mt-2.5 flex flex-wrap items-center">
@@ -232,7 +234,7 @@ function Workspace({ o, onSaved, onTwin }: { o: Observation; onSaved: (r: any) =
       {/* the decision, always in reach */}
       <footer className="flex shrink-0 items-center gap-2 border-t border-rule bg-sheet-2 py-2 pl-4 pr-[62px]">
         {o.status === 'pending_review'
-          ? <span className="flex shrink-0 items-center gap-1 text-[11.5px] text-ink-3"><Bot size={13} />Awaiting test-check</span>
+          ? <span className="hidden shrink-0 items-center gap-1 text-[11.5px] text-ink-3 2xl:flex"><Bot size={13} />Awaiting test-check</span>
           : <button className="shrink-0 text-[11.5px] font-semibold text-stamp hover:underline" onClick={() => setPanel('record')}>{o.status === 'rejected' ? 'Not accepted' : o.status === 'modified' ? 'Modified' : 'Accepted'} · {o.review?.officer}</button>}
         <input className="field h-8 min-w-0 flex-1 text-[12.5px]" placeholder="Officer remark (optional), kept in the record" value={comment} onChange={e => setComment(e.target.value)} aria-label="Officer remark" />
         <select aria-label="Severity" className="field h-8 w-[100px]" value={sev} onChange={e => setSev(e.target.value as Severity)}>{SEVERITIES.map(s => <option key={s}>{s}</option>)}</select>
@@ -253,8 +255,8 @@ function Details({ o, fix, onTwin }: { o: Observation; fix: Fix | null; onTwin: 
     ['Rule', <><span className="font-mono">{o.rule_id}</span> · {o.rule_title}</>],
     ['Area', o.area_label],
     ...(o.ch_from !== null ? [['Chainage', <button className="ch inline-flex items-center gap-0.5 hover:text-reg" onClick={onTwin}><MapPin size={11} />{fmtRange(o.ch_from, o.ch_to)}</button>] as [string, ReactNode]] : []),
-    ...(o.extracted !== undefined && o.extracted !== null ? [['In the DPR', <b className="num text-crit">{String(o.extracted)}</b>] as [string, ReactNode]] : []),
-    ...(o.expected !== undefined && o.expected !== null ? [['Required', <b className="num">{String(o.expected)}</b>] as [string, ReactNode]] : []),
+    ...(o.extracted !== undefined && o.extracted !== null ? [['In the DPR', <b className="num text-crit">{val(o.extracted)}</b>] as [string, ReactNode]] : []),
+    ...(o.expected !== undefined && o.expected !== null ? [['Required', <b className="num">{val(o.expected)}</b>] as [string, ReactNode]] : []),
     ['Severity', o.severity !== o.severity_final ? `${o.severity_final} (machine: ${o.severity})` : o.severity_final],
     ['Confidence', <span className="num">{Math.round(o.confidence * 100)}%</span>],
     ['Evidence', `${o.evidence.length} item${o.evidence.length === 1 ? '' : 's'}`],
