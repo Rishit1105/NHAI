@@ -1,6 +1,6 @@
-import { Canvas } from '@react-three/fiber'
+import { Canvas, useThree } from '@react-three/fiber'
 import { ContactShadows, OrbitControls } from '@react-three/drei'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import * as THREE from 'three'
 import type { Geometry } from '@/lib/api'
 import { useUi } from '@/lib/ui'
@@ -18,6 +18,18 @@ export function useJson<T>(url: string | null) {
   return r.url === url ? r : { url }
 }
 
+/** steps back on a narrow stage so the model stays inside it */
+function Fit({ cam, target }: { cam: [number, number, number]; target: [number, number, number] }) {
+  const camera = useThree(s => s.camera), aspect = useThree(s => s.size.width / Math.max(1, s.size.height))
+  const key = `${cam}|${target}|${aspect.toFixed(1)}`
+  useLayoutEffect(() => {
+    const k = Math.max(1, 1.25 / aspect), t = new THREE.Vector3(...target)
+    camera.position.set(...cam).sub(t).multiplyScalar(k).add(t); camera.lookAt(t)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key, camera])
+  return null
+}
+
 /** the 3-D stage: a model standing on a drawing sheet */
 export function Stage({ children, cam, target = [0, 0, 0], far = 4000, shadow, label }: { children: React.ReactNode; cam: [number, number, number]; target?: [number, number, number]; far?: number; shadow?: number; label: string }) {
   const dark = useUi(s => s.theme === 'dark')
@@ -28,6 +40,7 @@ export function Stage({ children, cam, target = [0, 0, 0], far = 4000, shadow, l
         <color attach="background" args={[bg]} />
         <hemisphereLight args={['#ffffff', '#b9b09c', dark ? 0.9 : 1.5]} />
         <directionalLight position={[60, 110, 45]} intensity={dark ? 1.7 : 2.3} color="#fff3dd" castShadow shadow-mapSize={[2048, 2048]} shadow-camera-left={-160} shadow-camera-right={160} shadow-camera-top={160} shadow-camera-bottom={-160} shadow-camera-far={400} shadow-normalBias={0.3} />
+        <Fit cam={cam} target={target} />
         {children}
         {shadow && <ContactShadows position={[0, -0.02, 0]} scale={shadow} opacity={0.3} blur={2.4} far={40} resolution={512} />}
         <OrbitControls makeDefault target={target} enableDamping maxPolarAngle={Math.PI / 2.06} />
