@@ -64,16 +64,9 @@ export default function Drawings() {
     return [f ? f.ev : { ...cur.ev, boxes: Object.values(cur.fields).flatMap(x => x.ev.boxes ?? []) }]
   }, [cur, field])
 
-  const stat = [
-    ['Sheets', drawn.length], ['Read', drawn.filter(s => s.status === 'read').length], ['Scanned, read by OCR', drawn.filter(s => s.source === 'ocr' && s.status === 'read').length],
-    ['Values read', drawn.reduce((a, s) => a + Object.keys(s.fields).length, 0)], ['Sheets with findings', drawn.filter(s => findings.has(keyOf(s))).length], ['Missing drawings', missing.length],
-  ] as const
-
   return (
     <div className="mx-auto max-w-[1680px] px-4 py-5 sm:px-6">
-      <PageHeader title="Drawings">
-        Title blocks, spans, chainages and dimensions are read from each general arrangement drawing and typical cross section, then checked against Schedule B and the list of drawings. Select a value to see where it was read.
-      </PageHeader>
+      <PageHeader title={sheets && drawn.length > 0 ? `${drawn.length} drawings, ${drawn.filter(s => findings.has(keyOf(s))).length} that disagree` : 'Drawings'}>{sheets && drawn.length > 0 ? <>{drawn.reduce((a, s) => a + Object.keys(s.fields).length, 0)} values read and checked against Schedule B. Scanned sheets read by OCR: {drawn.filter(s => s.source === 'ocr' && s.status === 'read').length}.</> : 'General arrangement drawings and cross sections, checked against Schedule B.'}</PageHeader>
       {note && <div className="mb-3 rounded-lg border border-rule bg-sheet px-3 py-2 text-[12.5px] text-ink-2">{note}</div>}
       {err ? <div className="panel p-6 text-[13px] text-crit">Could not load the drawings: {err}</div>
         : !sheets ? <div className="panel h-[520px] animate-pulse bg-sheet-2" />
@@ -85,11 +78,8 @@ export default function Drawings() {
           </div>
         ) : (
           <>
-            <div className="panel mb-4 grid grid-cols-2 divide-x divide-rule sm:grid-cols-3 lg:grid-cols-6">
-              {stat.map(([l, v]) => <div key={l} className="px-4 py-2.5"><div className="label">{l}</div><div className="num mt-0.5 text-[18px] font-semibold text-ink">{v}</div></div>)}
-            </div>
-            <div className="grid gap-4 xl:grid-cols-[minmax(0,460px)_minmax(0,1fr)]">
-              <section className="panel flex flex-col overflow-hidden xl:h-[760px]">
+            <div className="grid gap-4 xl:grid-cols-[320px_minmax(0,1fr)]">
+              <section className="panel flex flex-col overflow-hidden xl:h-[max(600px,calc(100vh-190px))]">
                 <div className="panel-head"><span className="panel-title">Sheets</span>
                   <label className="ml-auto flex items-center gap-1.5 text-[12px] text-ink-2"><input type="checkbox" checked={only} onChange={e => setOnly(e.target.checked)} />Needs attention only</label></div>
                 <div className="max-h-[360px] min-h-0 flex-1 overflow-y-auto xl:max-h-none">
@@ -118,22 +108,22 @@ export default function Drawings() {
                 )}
               </section>
               {cur && (
-                <section className="panel flex flex-col overflow-hidden xl:h-[760px]">
+                <section className="panel flex flex-col overflow-hidden xl:h-[max(600px,calc(100vh-190px))]">
                   {(findings.get(keyOf(cur)) ?? []).map(o => (
                     <Link key={o.id} to={`/observations?obs=${o.id}`} className="flex shrink-0 items-center gap-2.5 border-b border-rule bg-crit-tint/40 px-4 py-2 text-[12.5px] font-medium text-ink no-underline hover:underline"><SevGlyph s={o.severity_final} size={10} />{o.title}</Link>
                   ))}
                   {cur.error && <div className="shrink-0 border-b border-rule px-4 py-2 text-[12px] text-crit">{cur.error}</div>}
-                  <div className="flex max-h-[132px] shrink-0 flex-wrap gap-1.5 overflow-y-auto border-b border-rule px-3 py-2">
-                    <button onClick={() => setField(null)} aria-pressed={!field} className={`btn btn-sm ${field ? '' : 'btn-primary'}`}>All values</button>
-                    {Object.entries(cur.fields).map(([k, f]) => (
-                      <button key={k} onClick={() => setField(k === field ? null : k)} aria-pressed={k === field} title={`Read with ${Math.round(f.conf * 100)}% confidence`}
-                        className={`rounded-md border px-2 py-1 text-[11.5px] ${k === field ? 'border-reg bg-reg-wash' : 'border-rule bg-sheet hover:bg-reg-wash'}`}>
-                        <span className="text-ink-3">{LABEL[k] ?? k} </span><span className="font-semibold text-ink">{show(k, f.value)}</span>
-                        {f.conf < 0.8 && <span className="ml-1 font-semibold text-crit">check</span>}
-                      </button>
-                    ))}
+                  <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
+                    <div className="h-[520px] min-w-0 lg:h-auto lg:flex-1"><EvidenceViewer items={items} /></div>
+                    <div className="max-h-[280px] shrink-0 overflow-y-auto border-l border-rule lg:max-h-none lg:w-[230px]">
+                      <div className="flex items-center justify-between px-4 py-3"><h2 className="text-[15px] font-semibold text-ink">Read from it</h2>{field && <button className="text-[12.5px] font-semibold text-reg" onClick={() => setField(null)}>Show all</button>}</div>
+                      {Object.entries(cur.fields).map(([k, f]) => (
+                        <button key={k} onClick={() => setField(k === field ? null : k)} aria-pressed={k === field} title={`Read with ${Math.round(f.conf * 100)}% confidence`} className={`block w-full border-t border-rule px-4 py-2 text-left ${k === field ? 'bg-ink text-sheet' : 'text-ink hover:bg-reg-wash'}`}>
+                          <span className={`block text-[12px] ${k === field ? '' : 'text-ink-3'}`}>{LABEL[k] ?? k}</span><span className="block break-words text-[14px] font-semibold">{show(k, f.value)}{f.conf < 0.8 && <span className="ml-1.5 text-[12px] text-crit">check</span>}</span>
+                        </button>
+                      ))}
+                    </div>
                   </div>
-                  <div className="h-[520px] min-h-0 xl:h-auto xl:flex-1"><EvidenceViewer items={items} /></div>
                 </section>
               )}
             </div>
