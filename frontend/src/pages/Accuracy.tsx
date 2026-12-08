@@ -13,13 +13,13 @@ export default function Accuracy() {
   return (
     <div className="mx-auto max-w-[1280px] px-6 py-5">
       <PageHeader title="Accuracy assessment" actions={<button className="btn" onClick={() => load(true)} disabled={busy}><RefreshCw size={14} className={busy ? 'animate-spin' : ''} />Re-run benchmark</button>}>
-        A real DPR has no answer key, so recall is measured by mutation testing: known defects (the kinds reviewers actually find) are injected into the extracted evidence graph of the real NH-753B DPR, and we check that the rule engine raises a new observation pointing at the mutated item. A null control measures false alarms. Precision comes live from officer accept/reject decisions.
+        A DPR has no answer key, so recall is measured by mutation testing: known defects (the kinds reviewers actually find) are injected into the extracted evidence graph of {b?.source ?? 'the DPR'}, and we check that the rule engine raises a new observation pointing at the mutated item. This tests the rules, not how well documents are read. Precision comes live from officer accept/reject decisions.
       </PageHeader>
       {b && <>
         <div className="panel mb-4 grid grid-cols-5 divide-x divide-rule">
           <Stat label="Recall (all mutations)" value={pct(b.overall_recall)} sub={`${b.total_trials} injected defects`} />
           <Stat label="Located to ±400 m" value={pct(b.located_rate)} sub="finding points at the mutated chainage" />
-          <Stat label="False alarms (null control)" value={`${b.null_control?.false_alarms ?? 0} / ${b.null_control?.trials ?? 0}`} sub="unmodified data, re-run" />
+          <Stat label="Changed on re-run" value={`${b.null_control?.false_alarms ?? 0} / ${b.null_control?.trials ?? 0}`} sub="same data must give the same findings" />
           <Stat label="Officer precision" value={b.officer_precision?.precision !== null && b.officer_precision?.precision !== undefined ? pct(b.officer_precision.precision) : '—'} sub={`${b.officer_precision?.accepted ?? 0} accepted · ${b.officer_precision?.rejected ?? 0} rejected`} />
           <Stat label="Benchmark run time" value={`${b.seconds}s`} sub={`${b.base_observations} base observations`} />
         </div>

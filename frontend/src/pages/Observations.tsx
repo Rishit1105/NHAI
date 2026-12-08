@@ -13,7 +13,7 @@ const STATUS: [string, string][] = [['all', 'Any status'], ['pending_review', 'A
 
 export default function Observations() {
   const [sp, setSp] = useSearchParams()
-  const { review, applyReview, selectObs, setFocus, setCorridor, corridorId } = useStore()
+  const { review, applyReview, selectObs, setFocus, corridorId, uploadId } = useStore()
   const nav = useNavigate()
   const [q, setQ] = useState('')
   const sev = sp.get('sev') ?? 'all', area = sp.get('area') ?? 'all', status = sp.get('status') ?? 'all'
@@ -95,7 +95,7 @@ export default function Observations() {
 
       {/* the finding on its source document */}
       <section className="flex min-h-0 flex-col bg-sheet">
-        {sel ? <Workspace o={sel} onSaved={applyReview} onTwin={() => { setCorridor(corridorId); selectObs(sel.id); if (sel.ch_from !== null) setFocus(corridorId, sel.ch_from); nav('/') }} />
+        {sel ? <Workspace o={sel} onSaved={applyReview} onTwin={() => { if (uploadId) return; selectObs(sel.id); if (sel.ch_from !== null) setFocus(corridorId, sel.ch_from); nav('/') }} />
           : <div className="grid h-full place-items-center text-[12.5px] text-ink-3">Select an observation.</div>}
       </section>
     </div>

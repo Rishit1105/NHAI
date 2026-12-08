@@ -43,12 +43,12 @@ const DPR_PAGES = ['/review', '/observations', '/documents', '/schedules', '/tec
 
 export function Shell() {
   usePortfolioPoll()
-  const { corridors, corridorId, setCorridor, live, loadReview, review } = useStore()
+  const { corridors, corridorId, setCorridor, live, loadReview, review, uploadId, openUpload } = useStore()
   const loc = useLocation()
   const isActive = useActive()
   const [more, setMore] = useState(false)
   const moreRef = useRef<HTMLDivElement>(null)
-  useEffect(() => { if (!review) loadReview() }, [review, loadReview])
+  useEffect(() => { if (!review) loadReview() }, [review, loadReview, corridorId, uploadId])
   useEffect(() => setMore(false), [loc.pathname])
   useEffect(() => {
     const h = (e: MouseEvent) => { if (moreRef.current && !moreRef.current.contains(e.target as Node)) setMore(false) }
@@ -125,12 +125,17 @@ export function Shell() {
       </header>
       <main className="min-h-0 flex-1 overflow-y-auto">
         <motion.div key={loc.pathname.split('/')[1]} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }} className="flex h-full flex-col">
+          {uploadId && DPR_PAGES.some(p => loc.pathname.startsWith(p)) && (
+            <div className="shrink-0 border-b border-rule bg-reg-wash px-4 py-1.5 text-center text-[12px] text-ink-2">
+              <b>Uploaded package.</b> These pages show the DPR you uploaded. <button className="font-semibold text-reg underline" onClick={() => openUpload(null)}>Back to the corridor's DPR</button>
+            </div>
+          )}
           {review?.synthetic && DPR_PAGES.some(p => loc.pathname.startsWith(p)) && (
             <div className="shrink-0 border-b border-[#ecd9b0] bg-[#fdf6e7] px-4 py-1.5 text-center text-[12px] text-[#7a5a12]">
               <b>Synthetic DPR.</b> PRAMAAN generated this package from the corridor's real alignment, with seeded defects, to demonstrate the appraisal. It is not an NHAI document. NH-753B is the real sample.
             </div>
           )}
-          <div className="min-h-0 flex-1"><Outlet key={DPR_PAGES.some(p => loc.pathname.startsWith(p)) ? corridorId : 'twin'} /></div>
+          <div className="min-h-0 flex-1"><Outlet key={DPR_PAGES.some(p => loc.pathname.startsWith(p)) ? uploadId ?? corridorId : 'twin'} /></div>
         </motion.div>
       </main>
       <EvidenceDrawer />

@@ -156,6 +156,8 @@ export interface Risk {
 let dprCid = (() => { try { return localStorage.getItem('pramaan.corridor') || 'nh753b' } catch { return 'nh753b' } })()
 export const setDprCid = (cid: string) => { dprCid = cid; try { localStorage.setItem('pramaan.corridor', cid) } catch { /* private mode */ } }
 export const getDprCid = () => dprCid
+/** review an uploaded package; the corridor picker keeps its own choice */
+export const setDprUpload = (cid: string) => { dprCid = cid }
 
 export interface DprRow {
   cid: string; name: string; synthetic: boolean; package: string; documents: number; pages: number; checks: number; passed: number
@@ -186,17 +188,17 @@ export const api = {
   chatHealth: () => j<{ llm: boolean; model: string; embeddings: boolean; docs: number }>('/api/chat/health'),
   reset: () => j<{ ok: boolean }>('/api/twin/reset', { method: 'POST' }),
   speed: (v: number) => j<{ speed: number }>(`/api/twin/speed?days_per_sec=${v}`, { method: 'POST' }),
-  runSample: () => j<{ job: string }>('/api/jobs/run-sample', { method: 'POST' }),
+  runSample: () => j<{ job: string }>(`/api/jobs/run-sample?cid=${dprCid}`, { method: 'POST' }),
   overrunInfo: () => j<OverrunInfo>('/api/overrun/info'),
   overrunPrefill: (cid: string) => j<{ cid: string; inputs: OverrunInput; sources: Record<string, string>; synthetic: boolean }>(`/api/overrun/prefill?cid=${cid}`),
   overrun: (x: OverrunInput) => j<OverrunOut>('/api/overrun/predict', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(x) }),
   sheet: (file: string, sheet: string, cell: string, full = false) =>
     j<{ sheet: string; origin: [number, number]; cols: string[]; rows: any[][]; highlight: string[] }>(
-      `/api/evidence/sheet?file=${encodeURIComponent(file)}&sheet=${encodeURIComponent(sheet)}&cell=${encodeURIComponent(cell)}${full ? '&full=true' : ''}`),
+      `/api/evidence/sheet?file=${encodeURIComponent(file)}&sheet=${encodeURIComponent(sheet)}&cell=${encodeURIComponent(cell)}&cid=${dprCid}${full ? '&full=true' : ''}`),
 }
 
 export function pageUrl(e: Evidence, opts: { crop?: boolean; zoom?: number; plain?: boolean } = {}) {
-  const q = new URLSearchParams({ file: e.file, page: String(e.page ?? 1) })
+  const q = new URLSearchParams({ file: e.file, page: String(e.page ?? 1), cid: dprCid })
   if (e.boxes?.length) q.set('boxes', JSON.stringify(e.boxes))
   if (e.search) q.set('search', e.search)
   if (opts.crop) q.set('crop', 'true')

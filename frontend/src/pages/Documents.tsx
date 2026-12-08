@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion } from 'motion/react'
-import { FileSpreadsheet, FileText, Map as MapIcon, Presentation, RefreshCw, Upload, CheckCircle2 } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
+import { FileSpreadsheet, FileText, Map as MapIcon, Presentation, RefreshCw, Upload, CheckCircle2, AlertTriangle } from 'lucide-react'
 import { api, wsUrl } from '@/lib/api'
 import { useStore } from '@/lib/store'
 import { fmtCh, int } from '@/lib/fmt'
@@ -10,12 +11,13 @@ const ICON: Record<string, any> = { pdf: FileText, xlsx: FileSpreadsheet, kmz: M
 const STAGES = ['discover', 'extract', 'validate', 'observe']
 
 export default function Documents() {
-  const { review, loadReview } = useStore()
+  const { review, loadReview, openUpload } = useStore()
+  const nav = useNavigate()
   const [sb, setSb] = useState<any>(null)
   const [dm, setDm] = useState<any>(null)
   const [job, setJob] = useState<{ status: string; stage: string; frac: number; msg: string; log: string[]; summary?: any } | null>(null)
   const fileRef = useRef<HTMLInputElement>(null)
-  useEffect(() => { api.extracted('schedule_b').then(setSb); api.extracted('dpr_main').then(setDm) }, [])
+  useEffect(() => { api.extracted('schedule_b').then(setSb).catch(() => {}); api.extracted('dpr_main').then(setDm).catch(() => {}) }, [])
 
   const follow = (id: string, onDone?: (s: any) => void) => {
     const ws = new WebSocket(wsUrl(`/ws/jobs/${id}`))
@@ -31,7 +33,7 @@ export default function Documents() {
     if (!files?.length) return
     const fd = new FormData(); Array.from(files).forEach(f => fd.append('files', f))
     const r = await fetch('/api/jobs/upload', { method: 'POST', body: fd }).then(r => r.json())
-    follow(r.job)
+    follow(r.job, () => { openUpload(r.cid); nav('/observations') })
   }
 
   const docs = (review?.package.documents ?? []) as any[]
@@ -70,8 +72,8 @@ export default function Documents() {
       {job && (
         <motion.section initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} className="panel mb-4 px-4 py-3">
           <div className="flex items-center gap-3">
-            {job.status === 'done' ? <CheckCircle2 size={18} className="text-ok" /> : <RefreshCw size={16} className="animate-spin text-reg" />}
-            <div className="text-[13px] font-semibold text-ink">{job.status === 'done' ? 'Review complete' : 'Reviewing package…'}</div>
+            {job.status === 'done' ? <CheckCircle2 size={18} className="text-ok" /> : job.status === 'error' ? <AlertTriangle size={17} className="text-crit" /> : <RefreshCw size={16} className="animate-spin text-reg" />}
+            <div className="text-[13px] font-semibold text-ink">{job.status === 'done' ? 'Review complete' : job.status === 'error' ? 'Review failed' : 'Reviewing package…'}</div>
             <div className="flex gap-1.5">{STAGES.map(s => <span key={s} className={`chip ${STAGES.indexOf(s) < STAGES.indexOf(job.stage) || job.status === 'done' ? 'border-ok/40 bg-ok-tint text-ok' : s === job.stage ? 'border-reg/40 bg-reg-tint text-reg' : ''}`}>{s}</span>)}</div>
             <div className="ml-auto truncate text-[12px] text-ink-3">{job.msg}</div>
           </div>
@@ -98,7 +100,7 @@ export default function Documents() {
                 const I = ICON[d.ext] ?? FileText
                 return (
                   <tr key={d.file}>
-                    <td><div className="flex items-center gap-2"><I size={15} className={d.ext === 'xlsx' ? 'text-ok' : d.ext === 'pdf' ? 'text-crit' : 'text-reg'} /><span className="font-medium text-ink">{d.file}</span></div></td>
+                    <td><div className="flex items-center gap-2"><I size={15} className={d.ext === 'xlsx' ? 'text-ok' : d.ext === 'pdf' ? 'text-crit' : 'text-reg'} /><span className="font-medium text-ink">{d.file}</span>{d.error && <span className="chip border-crit/40 text-crit" title={d.error}>could not be read</span>}</div></td>
                     <td className="whitespace-nowrap">{d.role_label}</td>
                     <td className="r num">{d.pages ?? '—'}</td>
                     <td className="text-[11.5px]">{Object.entries(d.entities || {}).filter(([, v]) => v).map(([k, v]) => `${String(v)} ${k.replace(/_/g, ' ')}`).join(' · ') || '—'}</td>
