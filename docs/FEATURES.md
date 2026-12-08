@@ -1,6 +1,6 @@
 # Features
 
-**17 of 89 done** · 5 in progress · 67 not started
+**35 of 89 done** · 6 in progress · 48 not started
 
 Verified: tested and checked in the app. Done: built and working, with the limit noted. Drawings and BOQs have only been tested on documents PRAMAAN generated.
 
@@ -39,23 +39,23 @@ Verified: tested and checked in the app. Done: built and working, with the limit
 
 | # | Feature | Status | Note |
 |---|---|---|---|
-| 27 | Landing: hero | Not started |  |
+| 27 | Landing: hero | Done | Live 3D corridor |
 | 28 | Landing: the problem | Not started |  |
 | 29 | Landing: the scan | Not started |  |
-| 30 | Landing: the five checks | Not started |  |
-| 31 | Landing: the finding | Not started |  |
-| 32 | Landing: from DPR to road | Not started |  |
-| 33 | Landing: proof | Not started |  |
+| 30 | Landing: the five checks | Done |  |
+| 31 | Landing: the finding | Done | Real page image from a synthetic DPR |
+| 32 | Landing: from DPR to road | Done | Four scroll shots, then the twins |
+| 33 | Landing: proof | Done | Synthetic DPRs only |
 | 34 | Landing: built for NHAI | Not started |  |
-| 35 | Landing: footer | Not started |  |
-| 36 | Polish: command palette | Not started |  |
-| 37 | Polish: page transitions | Not started |  |
-| 38 | Polish: skeletons | Not started |  |
+| 35 | Landing: footer | Done |  |
+| 36 | Polish: command palette | Done | ⌘K |
+| 37 | Polish: page transitions | Done |  |
+| 38 | Polish: skeletons | Done |  |
 | 39 | Polish: empty states | Not started |  |
-| 40 | Polish: toasts | Not started |  |
-| 41 | Polish: dark mode for twin pages | Not started |  |
-| 42 | Polish: Judge tour | Not started |  |
-| 43 | Polish: officer keyboard shortcuts | In progress | J/K work |
+| 40 | Polish: toasts | In progress | Officer decisions only |
+| 41 | Polish: dark mode for twin pages | Done | Whole app |
+| 42 | Polish: Judge tour | Verified | Nine stops |
+| 43 | Polish: officer keyboard shortcuts | Verified | J, K, A, R and U to undo |
 
 ## Phase 3 · Beyond the problem statement
 
@@ -118,17 +118,17 @@ Verified: tested and checked in the app. Done: built and working, with the limit
 
 | # | Feature | Status | Note |
 |---|---|---|---|
-| 81 | Twin to drawing link | Not started |  |
+| 81 | Twin to drawing link | Done | From the bridge twin |
 | 82 | Design overlay on imagery | Not started |  |
 | 83 | Hindi UI across the app | Not started |  |
-| 84 | Executive one-pager | Not started |  |
-| 85 | Time-machine slider | Not started |  |
+| 84 | Executive one-pager | Done | Print layout not yet tested on paper |
+| 85 | Time-machine slider | Done | 4D twin; simulated programme |
 
 ## Added by the revised plan
 
 | # | Feature | Status | Note |
 |---|---|---|---|
-| 86 | Redesign: research and direction | Not started | Set aside until after 14 December |
-| 87 | Redesign: design system and components | Not started | Set aside until after 14 December |
-| 88 | Redesign: app shell and navigation | Not started | Set aside until after 14 December |
-| 89 | Redesign: every page rebuilt | Not started | Set aside until after 14 December |
+| 86 | Redesign: research and direction | Done |  |
+| 87 | Redesign: design system and components | Done |  |
+| 88 | Redesign: app shell and navigation | Done |  |
+| 89 | Redesign: every page rebuilt | In progress | Every page has the new look; inner layouts mostly unchanged |
