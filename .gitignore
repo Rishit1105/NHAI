@@ -9,6 +9,7 @@ backend/data/pramaan.db*
 # NH-753B geometry is built from the DPR's own alignment and profile
 backend/data/corridors/nh753b.json
 backend/data/synthetic_dpr/
+backend/data/synthetic_rev/
 backend/data/mospi/
 # documentation PDF, its screenshots and the API snapshots it is built from
 docs/

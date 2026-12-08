@@ -86,6 +86,8 @@ def make(d, seed: str | None = None) -> dict:
     # -- seeded errors, each in a bill (or on an item) of its own
     q = d.p["quality"]
     seeded = [k for k in DEFECTS if r.random() < 1.0 - q]
+    if getattr(d, "revised", False):
+        seeded = [k for k in seeded if k != ("recap" if "recap" in seeded else "total")]     # the last one, so the others stay put
     key = []
     used: set = set()
 

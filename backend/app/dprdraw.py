@@ -156,6 +156,8 @@ def write_drawings(d, folder: Path, stamp: str) -> dict:
     q = d.p["quality"]
     style = r.randrange(2)
     seeded = [k for k in DEFECTS if r.random() < 1.05 - q]
+    if getattr(d, "revised", False):
+        seeded = [k for k in seeded if k not in ("tcs_width", "revision")]
     st = []
     for kind, items in (("flyover", d.flyovers), ("major_bridge", d.major), ("minor_bridge", d.new_minor + d.recon_bridges),
                         ("vup", d.vup), ("lvup", d.lvup), ("pup", d.pup)):
