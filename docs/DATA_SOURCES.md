@@ -1,0 +1,14 @@
+# Data sources
+
+Every outside source PRAMAAN uses. Recorded 8 December 2026.
+
+| Source | Used for | Terms | Attribution | Status |
+|---|---|---|---|---|
+| [OpenStreetMap](https://www.openstreetmap.org/copyright) | Alignments of nine corridors | ODbL | © OpenStreetMap contributors | Shown on the map |
+| [OSRM demo server](https://github.com/Project-OSRM/osrm-backend/wiki/Api-usage-policy) | Tracing those alignments once, when they were built | Light use with attribution | OSRM | Not called when the app runs |
+| [AWS Terrain Tiles](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) | Ground levels | Open data; each underlying source needs credit | © Mapzen, OpenStreetMap and others; SRTM, 3DEP and GMTED2010 courtesy of USGS | Partly shown: the map credits AWS Terrain Tiles only |
+| [Esri World Imagery](https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9) | Ground pictures | Esri's terms: free to view with credit, **not an open licence** | © Esri and its data providers | Shown. **Terms not yet checked for tile caching; an open fallback is still to be built** |
+| MoSPI IPMD Flash Reports | Training the overrun model | Government publication; **reuse terms not yet confirmed** | Ministry of Statistics and Programme Implementation | Reports stay off git; only the trained model is committed |
+| IRC and MoRTH standards | Clauses cited by the rules | Copyright of IRC and MoRTH | Code and clause number | Cited in short, not reproduced |
+| NHAI sample DPR (NH-753B) | Hackathon appraisal only | May not be shared, published or used otherwise | — | Never in git, never sent off the machine |
+| Synthetic DPRs | Demonstration and testing | Made by PRAMAAN | — | Stamped on every page |
