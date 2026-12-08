@@ -114,6 +114,14 @@ async function j<T>(url: string, init?: RequestInit): Promise<T> {
   return r.json() as Promise<T>
 }
 
+/* ── memo text for a finding (/api/draft) ── */
+export interface Draft {
+  source: 'model' | 'template'; observation: string; action: string; model: string | null; written: number | null
+  parts: { observation: 'model' | 'rule'; action: 'model' | 'rule' }
+  checked: { text: string; kind: string }[]; problems: { text: string; why: string }[]; rejected: { observation: string; action: string } | null
+  llm: { ready: boolean; model: string | null; reason: string | null; command: string | null }
+}
+
 /* ── fix proposals and twin stories (/api/fix) ── */
 export type Tone = 'good' | 'bad' | 'neutral' | 'info'
 export interface FixMetric { label: string; value: string; tone: Tone }
@@ -174,6 +182,8 @@ export const api = {
   dprs: () => j<DprRow[]>('/api/dprs'),
   risk: (obs: string) => j<Risk>(`/api/risk/${obs}`),
   reportSummary: () => j<ReportSummary>('/api/report/summary'),
+  draft: (obs: string) => j<Draft>(`/api/draft/${obs}`),
+  writeDraft: (obs: string) => j<Draft>(`/api/draft/${obs}`, { method: 'POST' }),
   fix: (obs: string) => j<Fix>(`/api/fix/${obs}`),
   fixCoverage: () => j<Record<string, boolean>>(`/api/fix?cid=${dprCid}`),
   review: (cid = dprCid) => j<ReviewData>(`/api/review?cid=${cid}`),

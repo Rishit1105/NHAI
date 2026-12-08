@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
-import { Check, X, PencilLine, RotateCcw, MapPin, Search, Bot, Play, Scale, Wrench, Info, History } from 'lucide-react'
+import { Check, X, PencilLine, RotateCcw, MapPin, Search, Bot, Play, Scale, Wrench, Info, History, FileText } from 'lucide-react'
 import { api, type Fix, type Observation, type Severity } from '@/lib/api'
 import { useStore } from '@/lib/store'
 import { fmtRange, ago } from '@/lib/fmt'
 import { SEVERITIES, SevBadge, SevGlyph } from '@/components/Severity'
+import { MemoText } from '@/components/MemoText'
 import { EvidenceViewer, Stamp } from '@/components/Evidence'
 
 const AREAS: [string, string][] = [['all', 'All areas'], ['technical', 'ii · Technical'], ['schedule', 'iii · Schedules'], ['completeness', 'iv · Completeness'], ['cost', 'Cost'], ['extraction', 'i · Extraction']]
@@ -102,7 +103,7 @@ export default function Observations() {
   )
 }
 
-type Panel = null | 'details' | 'record'
+type Panel = null | 'details' | 'memo' | 'record'
 
 /** the finding in a strip above its document, details on demand in a drawer, the decision in a bar below */
 function Workspace({ o, onSaved, onTwin }: { o: Observation; onSaved: (r: any) => void; onTwin: () => void }) {
@@ -162,6 +163,7 @@ function Workspace({ o, onSaved, onTwin }: { o: Observation; onSaved: (r: any) =
           </div>
           <div className="flex shrink-0 items-center gap-1.5">
             <button className={`btn btn-sm ${panel === 'details' ? '!border-reg/40 !bg-reg-wash' : ''}`} onClick={() => toggle('details')} aria-pressed={panel === 'details'}><Info size={13} />Details</button>
+            <button className={`btn btn-sm ${panel === 'memo' ? '!border-reg/40 !bg-reg-wash' : ''}`} onClick={() => toggle('memo')} aria-pressed={panel === 'memo'}><FileText size={13} />Memo text</button>
             <button className={`btn btn-sm ${panel === 'record' ? '!border-reg/40 !bg-reg-wash' : ''}`} onClick={() => toggle('record')} aria-pressed={panel === 'record'}>
               <History size={13} />Record{audit.length > 0 && <span className="num text-ink-4">{audit.length}</span>}</button>
             <span className="mx-0.5 h-5 w-px bg-rule" />
@@ -178,11 +180,11 @@ function Workspace({ o, onSaved, onTwin }: { o: Observation; onSaved: (r: any) =
 
         <AnimatePresence>
           {panel && (
-            <motion.aside key="panel" role="dialog" aria-label={panel === 'details' ? 'Finding details' : 'Test-check record'}
+            <motion.aside key="panel" role="dialog" aria-label={panel === 'details' ? 'Finding details' : panel === 'memo' ? 'Memo text' : 'Test-check record'}
               className="absolute inset-y-0 right-0 z-40 flex w-[min(400px,90%)] flex-col border-l border-rule bg-sheet shadow-[-12px_0_36px_rgba(24,33,45,0.16)]"
               initial={{ x: 40, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: 40, opacity: 0 }} transition={{ type: 'spring', stiffness: 420, damping: 38 }}>
               <div className="flex shrink-0 items-center gap-1 border-b border-rule px-2">
-                {([['details', 'Details'], ['record', 'Test-check record']] as const).map(([k, l]) => (
+                {([['details', 'Details'], ['memo', 'Memo text'], ['record', 'Test-check record']] as const).map(([k, l]) => (
                   <button key={k} role="tab" aria-selected={panel === k} onClick={() => setPanel(k)}
                     className={`relative px-2.5 py-2.5 text-[12px] transition-colors ${panel === k ? 'font-semibold text-ink' : 'text-ink-3 hover:text-ink'}`}>
                     {l}{panel === k && <motion.span layoutId="obs-panel-tab" className="absolute inset-x-2 -bottom-px h-[2px] rounded-full bg-reg" />}
@@ -191,7 +193,7 @@ function Workspace({ o, onSaved, onTwin }: { o: Observation; onSaved: (r: any) =
                 <button className="btn btn-ghost btn-sm ml-auto" onClick={() => setPanel(null)} aria-label="Close"><X size={15} /></button>
               </div>
               <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3.5">
-                {panel === 'details' ? <Details o={o} fix={fix} onTwin={onTwin} /> : <Record o={o} audit={audit} />}
+                {panel === 'details' ? <Details o={o} fix={fix} onTwin={onTwin} /> : panel === 'memo' ? <MemoText key={o.id} o={o} /> : <Record o={o} audit={audit} />}
               </div>
             </motion.aside>
           )}
