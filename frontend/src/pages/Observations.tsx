@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
 import { Check, X, PencilLine, RotateCcw, MapPin, Search, Bot, Play, Scale, Wrench, Info, History, FileText } from 'lucide-react'
 import { api, type Fix, type Observation, type Severity } from '@/lib/api'
+import { useUi } from '@/lib/ui'
 import { useStore } from '@/lib/store'
 import { fmtRange, ago } from '@/lib/fmt'
 import { SEVERITIES, SevBadge, SevGlyph } from '@/components/Severity'
@@ -91,12 +92,12 @@ export default function Observations() {
           ))}
           {list.length === 0 && <div className="px-4 py-10 text-center text-[12.5px] text-ink-3">No observation matches these filters. <button className="text-reg underline" onClick={() => { setQ(''); setSp({}, { replace: true }) }}>Clear filters</button></div>}
         </div>
-        <div className="border-t border-rule px-4 py-2 text-[11px] text-ink-3"><span className="num">{list.length}</span> shown · <kbd className="font-mono">j</kbd>/<kbd className="font-mono">k</kbd> to move</div>
+        <div className="border-t border-rule px-4 py-2 text-[11px] text-ink-3"><span className="num">{list.length}</span> shown · <kbd className="font-mono">j</kbd>/<kbd className="font-mono">k</kbd> move · <kbd className="font-mono">a</kbd> accept · <kbd className="font-mono">r</kbd> reject</div>
       </section>
 
       {/* the finding on its source document */}
       <section className="flex min-h-0 flex-col bg-sheet">
-        {sel ? <Workspace o={sel} onSaved={applyReview} onTwin={() => { if (uploadId) return; selectObs(sel.id); if (sel.ch_from !== null) setFocus(corridorId, sel.ch_from); nav('/') }} />
+        {sel ? <Workspace o={sel} onSaved={applyReview} onTwin={() => { if (uploadId) return; selectObs(sel.id); if (sel.ch_from !== null) setFocus(corridorId, sel.ch_from); nav('/app') }} />
           : <div className="grid h-full place-items-center text-[12.5px] text-ink-3">Select an observation.</div>}
       </section>
     </div>
@@ -133,10 +134,32 @@ function Workspace({ o, onSaved, onTwin }: { o: Observation; onSaved: (r: any) =
     setBusy(true)
     try {
       const r = await api.setReview(o.id, { status, comment, severity: status === 'modified' ? sev : null, officer: 'Reviewing Officer' })
-      onSaved(r); setAudit(await api.audit(o.id))
+      onSaved(r)
+      setToast({ text: { accepted: 'Accepted', modified: 'Modified', rejected: 'Not accepted' }[status] ?? 'Reopened', back: { id: o.id, was: o.review } })
       if (status !== 'pending_review') setFlash(true)
-    } finally { setBusy(false) }
+      setAudit(await api.audit(o.id))
+    } catch { setToast({ text: 'The decision was not saved. Try again.' }) } finally { setBusy(false) }
   }
+  // one key per decision; undo puts the earlier decision back, and the record keeps both
+  const [toast, setToast] = useState<{ text: string; back?: { id: string; was: Observation['review'] } } | null>(null)
+  useEffect(() => { if (!toast) return; const t = window.setTimeout(() => setToast(null), 8000); return () => window.clearTimeout(t) }, [toast])
+  const undo = async () => {
+    const b = toast?.back
+    if (!b || busy) return
+    setBusy(true)
+    try {
+      onSaved(await api.setReview(b.id, { status: b.was?.status ?? 'pending_review', comment: b.was?.comment ?? '', severity: b.was?.severity ?? null, officer: 'Reviewing Officer' }))
+      setFlash(false); setToast({ text: 'Undone' })
+      if (b.id === o.id) { setComment(b.was?.comment ?? ''); setSev((b.was?.severity as Severity) || o.severity); setAudit(await api.audit(o.id)) }
+    } catch { setToast({ text: 'Could not undo. Try again.', back: b }) } finally { setBusy(false) }
+  }
+  useEffect(() => {
+    const h = (e: KeyboardEvent) => {
+      if (e.repeat || busy || e.metaKey || e.ctrlKey || e.altKey || useUi.getState().palette || (e.target as HTMLElement).closest('input,textarea,select,[role=dialog]')) return
+      if (e.key === 'a') decide('accepted'); else if (e.key === 'r') decide('rejected'); else if (e.key === 'u') undo()
+    }
+    window.addEventListener('keydown', h); return () => window.removeEventListener('keydown', h)
+  })
   const toggle = (p: Exclude<Panel, null>) => setPanel(v => v === p ? null : p)
   const has = (v: unknown) => v !== undefined && v !== null && v !== ''
 
@@ -209,6 +232,7 @@ function Workspace({ o, onSaved, onTwin }: { o: Observation; onSaved: (r: any) =
         </AnimatePresence>
       </div>
 
+      {toast && <div role="status" className="fixed bottom-16 left-1/2 z-50 flex -translate-x-1/2 items-center gap-4 rounded-sm bg-night px-4 py-2.5 text-[13px] text-white shadow-lg">{toast.text}{toast.back && <button className="font-semibold text-saf" onClick={undo} disabled={busy}>Undo <kbd className="font-mono text-[11px]">U</kbd></button>}</div>}
       {/* the decision, always in reach */}
       <footer className="flex shrink-0 items-center gap-2 border-t border-rule bg-sheet-2 py-2 pl-4 pr-[62px]">
         {o.status === 'pending_review'
@@ -216,9 +240,9 @@ function Workspace({ o, onSaved, onTwin }: { o: Observation; onSaved: (r: any) =
           : <button className="shrink-0 text-[11.5px] font-semibold text-stamp hover:underline" onClick={() => setPanel('record')}>{o.status === 'rejected' ? 'Not accepted' : o.status === 'modified' ? 'Modified' : 'Accepted'} · {o.review?.officer}</button>}
         <input className="field h-8 min-w-0 flex-1 text-[12.5px]" placeholder="Officer remark (optional), kept in the record" value={comment} onChange={e => setComment(e.target.value)} aria-label="Officer remark" />
         <select aria-label="Severity" className="field h-8 w-[100px]" value={sev} onChange={e => setSev(e.target.value as Severity)}>{SEVERITIES.map(s => <option key={s}>{s}</option>)}</select>
-        <button className="btn btn-stamp btn-sm" disabled={busy} onClick={() => decide('accepted')}><Check size={13} />Accept</button>
+        <button className="btn btn-stamp btn-sm" disabled={busy} onClick={() => decide('accepted')}><Check size={13} />Accept <kbd className="font-mono text-[10.5px] opacity-70">A</kbd></button>
         <button className="btn btn-sm" disabled={busy || sev === o.severity_final && !comment} onClick={() => decide('modified')} title="Accept with a changed severity or remark"><PencilLine size={13} />Modify</button>
-        <button className="btn btn-sm" disabled={busy} onClick={() => decide('rejected')}><X size={13} />Reject</button>
+        <button className="btn btn-sm" disabled={busy} onClick={() => decide('rejected')}><X size={13} />Reject <kbd className="font-mono text-[10.5px] opacity-70">R</kbd></button>
         {o.status !== 'pending_review' && <button className="btn btn-ghost btn-sm" disabled={busy} onClick={() => decide('pending_review')} title="Reopen for test-check"><RotateCcw size={12} />Reopen</button>}
       </footer>
     </div>
