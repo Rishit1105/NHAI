@@ -13,15 +13,6 @@ from pathlib import Path
 
 import pymupdf
 
-BOILERPLATE = (
-    "National Highways Authority of India",
-    "Upgradation of Existing 2-Lane to 4-Lane",
-    "Design Ch. 172+900) of NH-753B",
-    "on Hybrid Annuity Mode in the State of Gujarat",
-    "Annuity Mode in the State of Gujarat",
-)
-
-
 @dataclass
 class Token:
     text: str
@@ -77,6 +68,22 @@ def _clean(s: str) -> str:
     return re.sub(r"\s+", " ", s).strip()
 
 
+def _running_lines(doc) -> set[tuple[int, str]]:
+    """the project title printed at the head or foot of most pages: no part of any table, whatever the project"""
+    seen: dict[str, set[int]] = {}
+    for pno, page in enumerate(doc, start=1):
+        h = page.rect.height
+        for block in page.get_text("dict").get("blocks", []):
+            for line in block.get("lines", []):
+                y = (line["bbox"][1] + line["bbox"][3]) / 2
+                if 0.12 * h < y < 0.88 * h:
+                    continue
+                txt = _clean("".join(sp.get("text", "") for sp in line.get("spans", [])))
+                if len(txt) >= 25:
+                    seen.setdefault(txt, set()).add(pno)
+    return {(p, t) for t, pages in seen.items() if len(pages) >= max(4, doc.page_count / 2) for p in pages}
+
+
 @lru_cache(maxsize=32)
 def load_pdf(path: str, role: str, title: str | None = None) -> PdfDoc:
     p = Path(path)
@@ -87,6 +94,7 @@ def load_pdf(path: str, role: str, title: str | None = None) -> PdfDoc:
     h = hashlib.sha1(p.read_bytes()).hexdigest()
     out = PdfDoc(path=p, role=role, title=title or p.stem, page_count=doc.page_count, sha1=h)
     k = 0
+    running = _running_lines(doc)
     for pno, page in enumerate(doc, start=1):
         out.page_text.append(page.get_text())
         d = page.get_text("dict")
@@ -95,7 +103,7 @@ def load_pdf(path: str, role: str, title: str | None = None) -> PdfDoc:
                 txt = _clean("".join(sp.get("text", "") for sp in line.get("spans", [])))
                 if not txt:
                     continue
-                if any(b in txt for b in BOILERPLATE):
+                if (pno, txt) in running:
                     continue
                 out.tokens.append(Token(txt, pno, tuple(round(v, 1) for v in line["bbox"]), k))
                 k += 1
