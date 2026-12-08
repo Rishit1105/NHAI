@@ -22,9 +22,12 @@ from typing import Iterator
 import requests
 
 from .twin.model import build_model, list_corridors
+from .localllm import DEFAULT, is_local
 from .twin.sim import HUB, LAYER_KEYS, fmt
 
-OLLAMA = os.environ.get("OLLAMA_URL", "http://localhost:11434")
+OLLAMA = os.environ.get("OLLAMA_URL", DEFAULT)
+if not is_local(OLLAMA):          # answers quote the DPR, which must not leave this machine
+    OLLAMA = DEFAULT
 PREFERRED = ("qwen2.5:7b", "qwen2.5:3b")
 
 
