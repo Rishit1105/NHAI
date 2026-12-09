@@ -33,3 +33,4 @@ Thumbs.db
 .env.*
 backend/data/warehouse.db
 backend/data/warehouse.tmp
+backend/data/rulepacks/

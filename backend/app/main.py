@@ -26,6 +26,7 @@ from .pipeline import discover, run_review
 from . import portfolio_report
 from .rules.codes import CODES
 from .rules.engine import RULES
+from .rules import packs as rpacks
 from .boq_score import score as score_boq
 from .drawings.score import score as score_drawings
 from .twin.model import NoDpr, build_model, engine_version, geometry, has_dpr, is_synthetic, list_corridors, load_corridor, package_folder, save_review, upload_ids, _review_cache
@@ -383,6 +384,74 @@ def set_sla(body: SlaIn):
     db.set_setting("sla_days", body.days)
     db.log("sla_changed", {"days": body.days})
     return {"sla_days": body.days}
+
+
+@app.get("/api/rulepacks")
+def rulepacks_list():
+    return {"active": rpacks.active_name(), "packs": rpacks.names(),
+            "rules": [{"id": r.id, "title": r.title, "area": r.area} for r in RULES],
+            "params": [{"key": k, "default": v[0], "min": v[1], "max": v[2], "unit": v[3], "about": v[4]} for k, v in rpacks.PARAMS.items()]}
+
+
+@app.get("/api/rulepacks/{name}")
+def rulepack_text(name: str):
+    try:
+        return {"name": name, "text": rpacks.text_of(name), "builtin": name == "default"}
+    except (KeyError, rpacks.PackError):
+        raise HTTPException(404, "no such pack")
+
+
+class PackIn(BaseModel):
+    text: str = ""
+    cid: str = "nh275"
+    name: str = ""
+
+
+def _tally(res: dict) -> dict:
+    from collections import Counter
+    return {"total": len(res["observations"]), "by_severity": dict(Counter(o["severity"] for o in res["observations"])),
+            "by_rule": dict(Counter(o["rule_id"] for o in res["observations"]))}
+
+
+@app.post("/api/rulepacks/check")
+def rulepack_check(body: PackIn):
+    """validate a pack and show what it would change on one DPR, without saving anything"""
+    try:
+        pack = rpacks.parse(body.text)
+    except rpacks.PackError as e:
+        return {"ok": False, "errors": e.errors}
+    try:
+        ex = current_review(body.cid)["extracted"]
+    except KeyError:
+        return {"ok": True, "errors": [], "preview": None}
+    from .rules.engine import run_rules
+    a, b = _tally(run_rules(ex, pack=rpacks.load(rpacks.active_name()))), _tally(run_rules(ex, pack=pack))
+    title = {r.id: r.title for r in RULES}
+    changed = [{"id": k, "title": title.get(k, k), "before": a["by_rule"].get(k, 0), "after": b["by_rule"].get(k, 0)}
+               for k in sorted(set(a["by_rule"]) | set(b["by_rule"])) if a["by_rule"].get(k, 0) != b["by_rule"].get(k, 0)]
+    return {"ok": True, "errors": [], "preview": {"cid": body.cid, "before": a, "after": b, "changed": changed}}
+
+
+@app.post("/api/rulepacks")
+def rulepack_save(body: PackIn):
+    try:
+        d = rpacks.save(body.text)
+    except rpacks.PackError as e:
+        raise HTTPException(400, {"errors": e.errors})
+    db.log("rulepack_saved", {"name": d["name"], "sha1": __import__("hashlib").sha1(body.text.encode()).hexdigest()})
+    return {"name": d["name"], "packs": rpacks.names()}
+
+
+@app.post("/api/rulepacks/activate")
+def rulepack_activate(body: PackIn):
+    try:
+        rpacks.activate(body.name)
+    except (KeyError, rpacks.PackError) as e:
+        raise HTTPException(400, str(e))
+    from .twin import model as _m
+    _m._REV.clear()                 # every review is re-run with the new pack on next use
+    db.log("rulepack_activated", {"name": body.name, "engine": engine_version()})
+    return {"active": body.name, "engine": engine_version()}
 
 
 @app.get("/api/consultants")

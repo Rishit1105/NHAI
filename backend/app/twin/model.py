@@ -187,9 +187,15 @@ class NoDpr(KeyError):
     """there is no DPR package for this id"""
 
 
-@lru_cache(maxsize=1)
 def engine_version() -> str:
-    """fingerprint of the code that produces a review, so a cached review is dropped when that code changes"""
+    """fingerprint of the code and the active rule pack, so a cached review is dropped when either changes"""
+    from ..rules.packs import fingerprint
+    f = fingerprint()
+    return _code_version() + (f"-{f}" if f else "")
+
+
+@lru_cache(maxsize=1)
+def _code_version() -> str:
     import hashlib
     app = Path(__file__).resolve().parents[1]
     files = [app / "pipeline.py", app / "dprgen.py", app / "dprdraw.py", app / "dprboq.py", app / "coverage.py"] + [f for d in ("rules", "extract", "ingest", "drawings") for f in sorted((app / d).glob("*.py"))]

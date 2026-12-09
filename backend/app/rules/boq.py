@@ -7,8 +7,10 @@ from collections import defaultdict
 from rapidfuzz import fuzz
 
 from .engine import _ev, check, emit, inr, rule
+from .packs import param, rate_range
 
-MANY = 5        # past this many findings of one kind in a sheet, they are reported as one
+def MANY():
+    return int(param("boq.group_after"))     # past this many findings of one kind in a sheet, they are reported as one
 
 # Screening ranges for rates, in rupees. Deliberately wide, set by PRAMAAN from general knowledge: NOT a schedule of rates.
 # (item, what its description says, units it can be measured in, unit the range is for, low, high)
@@ -31,7 +33,8 @@ RATES = [
     ("Reinforcement steel", r"reinforcement.*(steel|bars?)|HYSD|\bTMT\b", {"t"}, "t", 50000, 130000),
 ]
 NOT_SUPPLY = re.compile(r"dismantl|scarif|milling|removal|demolish", re.I)
-COST_PER_SQM = (4000, 20000)    # civil cost per m² of main carriageway, rupees; a screening range set by PRAMAAN
+def COST_PER_SQM():
+    return tuple(param("boq.cost_per_sqm"))    # civil cost per m² of main carriageway, rupees; a screening range set by PRAMAAN
 
 
 def bills(ctx) -> list[dict]:
@@ -67,7 +70,7 @@ def by_sheet(hits, one, many):
     for h in hits:
         groups[h[0]["sheet"]].append(h)
     for hs in groups.values():
-        if len(hs) <= MANY:
+        if len(hs) <= MANY():
             for h in hs:
                 one(*h)
         else:
@@ -235,6 +238,7 @@ def cst08(ctx, r):
             if not x or not i["rate"] or i["unit_std"] != x[3]:
                 continue
             label, _, _, unit, lo, hi = x
+            lo, hi = rate_range(label, lo, hi)     # an office's rule pack may set its own range
             if check(ctx, r, lo <= i["rate"] <= hi):
                 continue
             far = i["rate"] < lo / 2 or i["rate"] > hi * 2
@@ -282,7 +286,7 @@ def cst11(ctx, r):
         return
     n = e["to"] - e["from"]
     v = t["amount"] / (n * w)
-    lo, hi = COST_PER_SQM
+    lo, hi = COST_PER_SQM()
     if not check(ctx, r, lo <= v <= hi):
         emit(ctx, r, "Advisory", f"Civil cost of {inr(t['amount'] / n * 1000)} per km is unusually {'low' if v < lo else 'high'}",
              f"Civil cost {inr(t['amount'])} over {n / 1000:.3f} km is {inr(t['amount'] / n * 1000)} per km, or {rs(round(v))} per m² of the {w:g} m paved carriageway. The screening range is "

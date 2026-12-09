@@ -6,13 +6,22 @@ from collections import Counter
 
 from ..ingest.chainage import fmt_ch
 from .engine import _ev, check, emit, rule
+from .packs import param
 
 NAMES = {"flyover": "flyover", "major_bridge": "major bridge", "minor_bridge": "minor bridge", "vup": "VUP", "lvup": "LVUP", "svup": "SVUP", "pup": "PUP"}
 SOURCES = {"flyover": ["flyovers"], "major_bridge": ["new_major_bridges"], "minor_bridge": ["new_minor_bridges", "recon_bridges"],
            "vup": ["vup"], "lvup": ["lvup"], "svup": ["svup"], "pup": ["pup"]}
-SAME = 500.0        # a drawing and a schedule row of one kind within this distance (m) are taken to be the same structure
-CH_TOL = 10.0       # chainages further apart than this (m) are reported
-LEN_TOL = 0.05      # metres
+# PRAMAAN's own tolerances; a rule pack can change them (rules/packs.py)
+def SAME():
+    return float(param("drawings.same_structure_m"))      # a drawing and a schedule row of one kind within this distance (m) are the same structure
+
+
+def CH_TOL():
+    return float(param("drawings.chainage_tolerance_m"))  # chainages further apart than this (m) are reported
+
+
+def LEN_TOL():
+    return float(param("drawings.length_tolerance_m"))    # metres
 
 
 def sheets(ctx) -> list[dict]:
@@ -30,7 +39,7 @@ def structures(ctx) -> list[dict]:
 def pair(ctx) -> tuple[list[tuple[dict, dict]], list[dict], list[dict]]:
     """(drawing, schedule row) pairs, closest first and one to one; then the drawings and the rows left over"""
     g, s = gads(ctx), structures(ctx)
-    cand = sorted((abs(a["ch"] - b["ch"]), i, j) for i, a in enumerate(g) for j, b in enumerate(s) if a["kind"] == b["kind"] and abs(a["ch"] - b["ch"]) <= SAME)
+    cand = sorted((abs(a["ch"] - b["ch"]), i, j) for i, a in enumerate(g) for j, b in enumerate(s) if a["kind"] == b["kind"] and abs(a["ch"] - b["ch"]) <= SAME())
     ui, uj, out = set(), set(), []
     for _, i, j in cand:
         if i not in ui and j not in uj:
@@ -93,11 +102,11 @@ def drg01(ctx, r):
 
 
 @rule("DRG-02", "GAD chainage vs Schedule B", "schedule", "SCH-CONSIST",
-      f"Each structure is drawn at its Schedule B chainage (tolerance {CH_TOL:g} m, set by PRAMAAN).")
+      f"Each structure is drawn at its Schedule B chainage (tolerance {CH_TOL():g} m, set by PRAMAAN).")
 def drg02(ctx, r):
     for g, s in pair(ctx)[0]:
         d = g["ch"] - s["ch"]
-        if check(ctx, r, abs(d) <= CH_TOL):
+        if check(ctx, r, abs(d) <= CH_TOL()):
             continue
         name = NAMES[g["kind"]]
         emit(ctx, r, "Major" if abs(d) > 50 else "Minor", f"{name[0].upper() + name[1:]} at {fmt_ch(s['ch'])} is drawn {abs(d):.0f} m away",
@@ -130,7 +139,7 @@ def drg03(ctx, r):
         name = NAMES[s["kind"]]
         caveat = f" {unread} sheet(s) in the package could not be read, and one of them may be this drawing." if unread else ""
         emit(ctx, r, "Minor" if unread else "Major", f"No drawing for the {name} at {fmt_ch(s['ch'])}",
-             f"Schedule B lists a {name} at {fmt_ch(s['ch'])}. None of the {len(gads(ctx))} general arrangement drawings read is for a {name} within {SAME:g} m of it.{caveat}",
+             f"Schedule B lists a {name} at {fmt_ch(s['ch'])}. None of the {len(gads(ctx))} general arrangement drawings read is for a {name} within {SAME():g} m of it.{caveat}",
              [_ev(s["ev"], "Schedule B")], extracted="No drawing", expected="One general arrangement drawing",
              action="Obtain the missing general arrangement drawing from the consultant.", ch_from=s["ch"], confidence=0.6 if unread else 0.9)
 
@@ -147,7 +156,7 @@ def drg04(ctx, r):
         check(ctx, r, False)
         name = NAMES[g["kind"]]
         emit(ctx, r, "Major", f"Drawing {no(g)} is of a {name} that Schedule B does not list",
-             f"Drawing {no(g)} shows a {name} at {fmt_ch(g['ch'])}. Schedule B lists no {name} within {SAME:g} m of it.",
+             f"Drawing {no(g)} shows a {name} at {fmt_ch(g['ch'])}. Schedule B lists no {name} within {SAME():g} m of it.",
              [fev(g, "chainage")], extracted=f"{name} at {fmt_ch(g['ch'])}", expected="Listed in Schedule B",
              action="Add the structure to Schedule B and the cost estimate, or withdraw the drawing.", ch_from=g["ch"], confidence=min(0.9, conf((g, "chainage"))))
 
@@ -198,7 +207,7 @@ def drg06(ctx, r):
         parts = [(v, lab, k) for v, lab, k in ((c, "the span dimensions add up to", "chain"), (total(sp) if sp else None, "the stated arrangement gives", "spans")) if v is not None]
         if o is None or not parts:
             continue
-        bad = [p for p in parts if abs(p[0] - o) > LEN_TOL]
+        bad = [p for p in parts if abs(p[0] - o) > LEN_TOL()]
         if check(ctx, r, not bad):
             continue
         emit(ctx, r, "Minor", f"Dimensions on drawing {no(g)} do not add up",
@@ -222,7 +231,7 @@ def drg07(ctx, r):
             todo.append(("median", ctx.get("schedule_b", "median_width"), "median"))
         for k, w, what in todo:
             v = val(s, k)
-            if v is None or w.get("value") is None or check(ctx, r, abs(v - w["value"]) <= LEN_TOL):
+            if v is None or w.get("value") is None or check(ctx, r, abs(v - w["value"]) <= LEN_TOL()):
                 continue
             emit(ctx, r, "Major", f"{name}: {what} drawn {v:g} m, Schedule B says {w['value']:g} m",
                  f"Cross-section drawing {no(s)} ({name}) dimensions the {what} at {v:g} m in total. Schedule B requires {w['value']:g} m "
@@ -246,7 +255,7 @@ def drg07(ctx, r):
 def drg08(ctx, r):
     for g, s in pair(ctx)[0]:
         a, b = val(g, "clearance"), s.get("vertical_clearance")
-        if a is None or b is None or check(ctx, r, abs(a - b) <= LEN_TOL):
+        if a is None or b is None or check(ctx, r, abs(a - b) <= LEN_TOL()):
             continue
         emit(ctx, r, "Major", f"{NAMES[g['kind']]} at {fmt_ch(s['ch'])}: clearance drawn {a:g} m, Schedule B says {b:g} m",
              f"Drawing {no(g)} gives a vertical clearance of {a:g} m; Schedule B gives {b:g} m.", [fev(g, "clearance"), _ev(s["ev"], "Schedule B")],

@@ -11,3 +11,4 @@ xgboost>=2.0
 pandas>=2
 scikit-learn>=1.4
 rapidfuzz>=3
+pyyaml>=6

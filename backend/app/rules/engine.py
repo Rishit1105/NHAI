@@ -1025,19 +1025,38 @@ def r_wb(ctx, r):
 
 
 # =============================================================================================
-def run_rules(data: dict, progress=None) -> dict:
+def run_rules(data: dict, progress=None, pack: dict | None = None) -> dict:
+    """pack: a rule pack (rules/packs.py); the active one when not given"""
+    from . import packs
+    if pack is None:
+        pack = packs.load(packs.active_name())
+    token = packs.use(pack)
+    try:
+        return _run(data, progress, pack)
+    finally:
+        packs.reset(token)
+
+
+def _run(data: dict, progress, pack: dict) -> dict:
     ctx = Ctx(d=data)
     per_rule = []
     for i, r in enumerate(RULES):
         n0 = len(ctx.obs)
-        try:
-            r.fn(ctx, r)
-            err = None
-        except Exception as e:  # rule failures must never abort a review
-            err = f"{type(e).__name__}: {e}"
+        s = (pack.get("rules") or {}).get(r.id) or {}
+        err = None
+        if s.get("enabled", True):
+            try:
+                r.fn(ctx, r)
+            except Exception as e:  # rule failures must never abort a review
+                err = f"{type(e).__name__}: {e}"
+            if s.get("severity"):
+                for o in ctx.obs[n0:]:
+                    if o["severity"] != s["severity"]:
+                        o["tags"] = o["tags"] + [f"severity set by rule pack '{pack.get('name')}' (rule gave {o['severity']})"]
+                        o["severity"] = s["severity"]
         per_rule.append({"id": r.id, "title": r.title, "area": r.area, "area_label": AREAS[r.area], "clause": cite(r.clause),
                          "description": r.description, "checks": ctx.checks[r.id], "passed": ctx.passed[r.id],
-                         "observations": len(ctx.obs) - n0, "error": err})
+                         "observations": len(ctx.obs) - n0, "error": err, "enabled": s.get("enabled", True), "severity_set": s.get("severity")})
         if progress:
             progress(i + 1, len(RULES), r)
     # de-duplicate ids
