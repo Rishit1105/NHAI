@@ -94,5 +94,13 @@ CODES = {
 
 
 def cite(cid: str) -> dict:
+    """the clause as a finding cites it: the latest recorded version of its wording, and which version that is"""
     c = CODES.get(cid, {})
-    return {"id": cid, "code": c.get("code"), "clause": c.get("clause"), "title": c.get("title"), "text": c.get("text")}
+    v = None
+    if cid in CODES:
+        from ..clause_versions import current
+        v = current(cid)
+    if v:
+        c = {**c, **v["record"]}
+    return {"id": cid, "code": c.get("code"), "clause": c.get("clause"), "title": c.get("title"), "text": c.get("text"),
+            "version": v["version"] if v else 1}

@@ -4,6 +4,7 @@ import { Search } from 'lucide-react'
 import { api } from '@/lib/api'
 import { useStore } from '@/lib/store'
 import { H1 } from '@/components/Common'
+import { ClauseVersions } from '@/components/ClauseVersions'
 
 const GROUPS = ['IRC codes', 'Contract schedules', 'MoRTH, NHAI and consistency']
 const group = (c: string) => c.startsWith('IRC') ? GROUPS[0] : c.startsWith('Sch') ? GROUPS[1] : GROUPS[2]
@@ -14,7 +15,8 @@ export default function Codes() {
   const [q, setQ] = useState('')
   const [pick, setPick] = useState<string | null>(null)
   const review = useStore(s => s.review)
-  useEffect(() => { api.codes().then(setCodes).catch(() => setCodes([])) }, [])
+  const [k, setK] = useState(0)
+  useEffect(() => { api.codes().then(setCodes).catch(() => setCodes([])) }, [k])
   const count = (rules: string[]) => (review?.observations ?? []).filter(o => rules.includes(o.rule_id)).length
   const index = useMemo(() => { const m = new Map<string, number>(); codes?.forEach(c => m.set(c.code, (m.get(c.code) ?? 0) + 1)); return [...m].sort((a, b) => a[0].localeCompare(b[0])) }, [codes])
   const list = (codes ?? []).filter(c => (!pick || c.code === pick) && (!q || `${c.code} ${c.clause} ${c.title} ${c.text}`.toLowerCase().includes(q.toLowerCase())))
@@ -30,7 +32,7 @@ export default function Codes() {
         </nav>
       </aside>
       <div className="min-h-0 min-w-0 flex-1 overflow-y-auto px-5 py-7 sm:px-10">
-        <p className="max-w-[64ch] text-[14.5px] text-ink-2">Every limit a rule applies is recorded here, with where its value was verified.</p>
+        <p className="max-w-[64ch] text-[14.5px] text-ink-2">Every limit a rule applies is recorded here, with where its value was verified. Each clause keeps its versions; findings cite the latest one.</p>
         {!codes ? <div className="skeleton mt-6 h-96" /> : list.length === 0 ? <p className="mt-8 text-[15px] text-ink-2">No clause matches. <button className="font-semibold text-reg underline" onClick={() => { setQ(''); setPick(null) }}>Show all</button></p> : (
           <div className="mt-6 max-w-[920px] border-t-2 border-ink">
             {list.map(c => { const n = count(c.rules); return (
@@ -41,7 +43,8 @@ export default function Codes() {
                 <div className="min-w-0"><h2 className="text-[18px] font-semibold leading-snug tracking-[-0.02em] text-ink">{c.title}</h2>
                   <p className="mt-1 max-w-[68ch] text-[14px] leading-relaxed text-ink-2">{c.text}</p>
                   {c.values && Object.keys(c.values).length > 0 && <dl className="mt-3 flex flex-wrap gap-x-5 gap-y-1 font-mono text-[12px]">{Object.entries(c.values).map(([k, v]) => <div key={k} className="min-w-0 break-words"><dt className="inline text-ink-3">{k.replace(/_/g, ' ')} </dt><dd className="inline font-semibold text-ink">{typeof v === 'object' ? JSON.stringify(v) : String(v)}</dd></div>)}</dl>}
-                  {c.verified_from && <p className="mt-2 text-[12.5px] text-ink-3">Verified from {c.verified_from}</p>}</div>
+                  {c.verified_from && <p className="mt-2 text-[12.5px] text-ink-3">Verified from {c.verified_from}{c.effective_from && ` · in effect from ${c.effective_from}`}</p>}
+                  <ClauseVersions id={c.id} version={c.version ?? 1} onSaved={() => { setK(x => x + 1); useStore.setState({ review: null }) }} /></div>
               </article>) })}
           </div>
         )}

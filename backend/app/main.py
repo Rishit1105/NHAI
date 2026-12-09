@@ -215,10 +215,57 @@ def get_audit(obs_id: str | None = None, limit: int = 200):
 
 @app.get("/api/codes")
 def get_codes():
+    from . import clause_versions as cv
     used = {}
     for r in RULES:
         used.setdefault(r.clause, []).append(r.id)
-    return [{"id": k, **v, "rules": used.get(k, [])} for k, v in CODES.items()]
+    out = []
+    for k, v in CODES.items():
+        cur = cv.current(k)
+        out.append({"id": k, **v, **(cur["record"] if cur else {}), "version": cur["version"] if cur else 1, "rules": used.get(k, [])})
+    return out
+
+
+class ClauseIn(BaseModel):
+    record: dict
+    note: str
+
+
+@app.get("/api/codes/{cid}/history")
+def clause_history(cid: str):
+    from . import clause_versions as cv
+    try:
+        return cv.history(cid)
+    except KeyError:
+        raise HTTPException(404, "no such clause")
+
+
+@app.post("/api/codes/{cid}/versions")
+def clause_save(cid: str, body: ClauseIn, u: dict = Depends(auth.need("admin"))):
+    from . import clause_versions as cv
+    from .twin import model as _m
+    try:
+        out = cv.save(cid, body.record, body.note, u.get("name") or "office")
+    except KeyError:
+        raise HTTPException(404, "no such clause")
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    _m._REV.clear()                 # findings re-cite the new wording
+    return out
+
+
+@app.post("/api/codes/{cid}/revert/{to}")
+def clause_revert(cid: str, to: int, u: dict = Depends(auth.need("admin"))):
+    from . import clause_versions as cv
+    from .twin import model as _m
+    try:
+        out = cv.revert(cid, to, u.get("name") or "office")
+    except KeyError:
+        raise HTTPException(404, "no such clause or version")
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    _m._REV.clear()
+    return out
 
 
 @app.get("/api/rules")
