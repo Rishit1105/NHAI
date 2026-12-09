@@ -4,6 +4,7 @@ import { crore } from '@/lib/fmt'
 import { Ledger } from '@/components/Ledger'
 import { useStore } from '@/lib/store'
 import { PageHeader, Src, AreaFindings, RuleTable } from '@/components/Common'
+import { Peers } from '@/components/Peers'
 
 const ORDER: [string, string][] = [
   ['civil', 'Total civil cost'], ['cess', 'Labour cess'], ['utility', 'Utility shifting'], ['A', 'Total (A)'], ['gst', 'GST'], ['B', 'Total (B)'],
@@ -98,6 +99,7 @@ export default function Cost() {
             </div>
           </div>
         </section>
+        <Peers />
         <AreaFindings area="cost" />
       </div>
       <div className="mt-4"><RuleTable area="cost" /></div>

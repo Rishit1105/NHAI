@@ -20,7 +20,7 @@ from pydantic import BaseModel
 from . import db
 from .benchmark import VERSION as BENCH_VERSION, run as run_benchmark
 from .config import CACHE, UPLOADS
-from . import ask as ask_dpr, carbon, consultants, interop, warehouse, workload, calibrate, batch, coverage, land, privacy, revisions, safety, submission
+from . import ask as ask_dpr, carbon, consultants, interop, warehouse, workload, calibrate, batch, peers, coverage, land, privacy, revisions, safety, submission
 from .evidence import find_file, render_page, sheet_window
 from .pipeline import discover, run_review
 from . import portfolio_report
@@ -297,6 +297,33 @@ def _size(cid: str, ex: dict) -> tuple[float | None, int | None]:
     meta = next((c for c in list_corridors() if c["id"] == cid), {})
     lanes = max((int(n) for n in re.findall(r"(\d+)L", meta.get("lanes") or "")), default=None)
     return (km * 1000 if km else meta.get("length_m")), lanes
+
+
+@app.get("/api/cost/peers")
+def cost_peers(cid: str = "nh753b"):
+    """this DPR's cost and rates against every other DPR read here"""
+    try:
+        r = current_review(cid)
+    except KeyError:
+        raise HTTPException(404, "no DPR for this corridor")
+    me = peers.profile(cid, r, _size(cid, r["extracted"])[1])
+    if not me:
+        raise HTTPException(404, "this DPR has no civil cost or project length")
+    others, prates = [], []
+    for c in list_corridors():
+        if c["id"] == cid or not has_dpr(c["id"]):
+            continue
+        try:
+            o = _review_cache(c["id"])
+        except Exception:
+            continue
+        p = peers.profile(c["id"], o, _size(c["id"], o["extracted"])[1])
+        if p:
+            others.append(p)
+        prates.append(peers.rates(o))
+    out = peers.compare(me, others, peers.rates(r), prates)
+    out["synthetic"] = is_synthetic(cid)
+    return out
 
 
 @app.get("/api/carbon")
