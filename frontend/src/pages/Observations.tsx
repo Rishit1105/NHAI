@@ -89,7 +89,7 @@ export default function Observations() {
               </div>
             </button>
           ))}
-          {list.length === 0 && <div className="px-4 py-10 text-center text-[12.5px] text-ink-3">No observation matches these filters. <button className="text-reg underline" onClick={() => { setQ(''); setSp({}, { replace: true }) }}>Clear filters</button></div>}
+          {list.length === 0 && <div className="px-4 py-10 text-center text-[12.5px] text-ink-3"><T>No observation matches these filters.</T> <button className="text-reg underline" onClick={() => { setQ(''); setSp({}, { replace: true }) }}><T>Clear filters</T></button></div>}
         </div>
         <div className="border-t border-rule px-4 py-2 text-[11px] text-ink-3"><span className="num">{list.length}</span> shown · <kbd className="font-mono">j</kbd>/<kbd className="font-mono">k</kbd> move · <kbd className="font-mono">a</kbd> accept · <kbd className="font-mono">r</kbd> reject</div>
       </section>
@@ -97,7 +97,7 @@ export default function Observations() {
       {/* the finding on its source document */}
       <section className="flex min-h-0 flex-col bg-sheet">
         {sel ? <Workspace o={sel} onSaved={applyReview} onTwin={() => { if (uploadId) return; selectObs(sel.id); if (sel.ch_from !== null) setFocus(corridorId, sel.ch_from); nav('/app') }} />
-          : <div className="grid h-full place-items-center text-[12.5px] text-ink-3">Select an observation.</div>}
+          : <div className="grid h-full place-items-center text-[12.5px] text-ink-3"><T>Select an observation.</T></div>}
       </section>
     </div>
   )
@@ -185,20 +185,20 @@ function Workspace({ o, onSaved, onTwin }: { o: Observation; onSaved: (r: any) =
             <p className="mt-1 line-clamp-2 max-w-[90ch] text-[13px] text-ink-2" title={o.observation}>{o.observation}</p>
           </div>
           {(has(o.extracted) || has(o.expected)) && <dl className="flex shrink-0 gap-6 pt-0.5">
-            {has(o.extracted) && <div className="max-w-[200px]"><dt className="text-[12px] text-ink-3">In the DPR</dt><dd className={`num mt-0.5 line-clamp-2 font-semibold leading-tight tracking-[-0.03em] text-crit ${val(o.extracted).length > 10 ? 'text-[15px]' : 'text-[26px]'}`} title={val(o.extracted)}>{val(o.extracted)}</dd></div>}
-            {has(o.expected) && <div className="max-w-[200px]"><dt className="text-[12px] text-ink-3">Required</dt><dd className={`num mt-0.5 line-clamp-2 font-semibold leading-tight tracking-[-0.03em] text-ink ${val(o.expected).length > 10 ? 'text-[15px]' : 'text-[26px]'}`} title={val(o.expected)}>{val(o.expected)}</dd></div>}
+            {has(o.extracted) && <div className="max-w-[200px]"><dt className="text-[12px] text-ink-3"><T>In the DPR</T></dt><dd className={`num mt-0.5 line-clamp-2 font-semibold leading-tight tracking-[-0.03em] text-crit ${val(o.extracted).length > 10 ? 'text-[15px]' : 'text-[26px]'}`} title={val(o.extracted)}>{val(o.extracted)}</dd></div>}
+            {has(o.expected) && <div className="max-w-[200px]"><dt className="text-[12px] text-ink-3"><T>Required</T></dt><dd className={`num mt-0.5 line-clamp-2 font-semibold leading-tight tracking-[-0.03em] text-ink ${val(o.expected).length > 10 ? 'text-[15px]' : 'text-[26px]'}`} title={val(o.expected)}>{val(o.expected)}</dd></div>}
           </dl>}
         </div>
         <div className="mt-2.5 flex flex-wrap items-center">
           <div className="flex shrink-0 items-center gap-1.5">
-            <button className={`btn btn-sm ${panel === 'details' ? '!border-reg/40 !bg-reg-wash' : ''}`} onClick={() => toggle('details')} aria-pressed={panel === 'details'}><Info size={13} />Details</button>
-            <button className={`btn btn-sm ${panel === 'memo' ? '!border-reg/40 !bg-reg-wash' : ''}`} onClick={() => toggle('memo')} aria-pressed={panel === 'memo'}><FileText size={13} />Memo text</button>
+            <button className={`btn btn-sm ${panel === 'details' ? '!border-reg/40 !bg-reg-wash' : ''}`} onClick={() => toggle('details')} aria-pressed={panel === 'details'}><Info size={13} /><T>Details</T></button>
+            <button className={`btn btn-sm ${panel === 'memo' ? '!border-reg/40 !bg-reg-wash' : ''}`} onClick={() => toggle('memo')} aria-pressed={panel === 'memo'}><FileText size={13} /><T>Memo text</T></button>
             <button className={`btn btn-sm ${panel === 'record' ? '!border-reg/40 !bg-reg-wash' : ''}`} onClick={() => toggle('record')} aria-pressed={panel === 'record'}>
               <History size={13} />Record{audit.length > 0 && <span className="num text-ink-4">{audit.length}</span>}</button>
             <span className="mx-0.5 h-5 w-px bg-rule" />
-            <button className="btn btn-sm" onClick={() => nav(`/advisor?obs=${o.id}`)}><Scale size={13} />Compare options</button>
+            <button className="btn btn-sm" onClick={() => nav(`/advisor?obs=${o.id}`)}><Scale size={13} /><T>Compare options</T></button>
             <button className="btn btn-primary btn-sm" disabled={!fix?.story} onClick={() => nav(`/story/${o.id}`)}
-              title={fix?.story ? 'Watch the change on the twin' : fix ? 'This finding is about the documents, not a place on the road' : 'Working out a fix…'}><Play size={13} />Play on twin</button>
+              title={fix?.story ? 'Watch the change on the twin' : fix ? 'This finding is about the documents, not a place on the road' : 'Working out a fix…'}><Play size={13} /><T>Play on twin</T></button>
           </div>
         </div>
       </header>
@@ -241,14 +241,14 @@ function Workspace({ o, onSaved, onTwin }: { o: Observation; onSaved: (r: any) =
       {/* the decision, always in reach */}
       <footer className="flex shrink-0 items-center gap-2 border-t border-rule bg-sheet-2 py-2 pl-4 pr-[62px]">
         {o.status === 'pending_review'
-          ? <span className="hidden shrink-0 items-center gap-1 text-[11.5px] text-ink-3 2xl:flex"><Bot size={13} />Awaiting test-check</span>
+          ? <span className="hidden shrink-0 items-center gap-1 text-[11.5px] text-ink-3 2xl:flex"><Bot size={13} /><T>Awaiting test-check</T></span>
           : <button className="shrink-0 text-[11.5px] font-semibold text-stamp hover:underline" onClick={() => setPanel('record')}>{o.status === 'rejected' ? 'Not accepted' : o.status === 'modified' ? 'Modified' : 'Accepted'} · {o.review?.officer}</button>}
         <input className="field h-8 min-w-0 flex-1 text-[12.5px]" placeholder="Officer remark (optional), kept in the record" value={comment} onChange={e => setComment(e.target.value)} aria-label="Officer remark" />
         <select aria-label="Severity" className="field h-8 w-[100px]" value={sev} onChange={e => setSev(e.target.value as Severity)}>{SEVERITIES.map(s => <option key={s}>{s}</option>)}</select>
-        <button className="btn btn-stamp btn-sm" disabled={busy} onClick={() => decide('accepted')}><Check size={13} />Accept <kbd className="font-mono text-[10.5px] opacity-70">A</kbd></button>
-        <button className="btn btn-sm" disabled={busy || sev === o.severity_final && !comment} onClick={() => decide('modified')} title="Accept with a changed severity or remark"><PencilLine size={13} />Modify</button>
-        <button className="btn btn-sm" disabled={busy} onClick={() => decide('rejected')}><X size={13} />Reject <kbd className="font-mono text-[10.5px] opacity-70">R</kbd></button>
-        {o.status !== 'pending_review' && <button className="btn btn-ghost btn-sm" disabled={busy} onClick={() => decide('pending_review')} title="Reopen for test-check"><RotateCcw size={12} />Reopen</button>}
+        <button className="btn btn-stamp btn-sm" disabled={busy} onClick={() => decide('accepted')}><Check size={13} /><T>Accept</T> <kbd className="font-mono text-[10.5px] opacity-70">A</kbd></button>
+        <button className="btn btn-sm" disabled={busy || sev === o.severity_final && !comment} onClick={() => decide('modified')} title="Accept with a changed severity or remark"><PencilLine size={13} /><T>Modify</T></button>
+        <button className="btn btn-sm" disabled={busy} onClick={() => decide('rejected')}><X size={13} /><T>Reject</T> <kbd className="font-mono text-[10.5px] opacity-70">R</kbd></button>
+        {o.status !== 'pending_review' && <button className="btn btn-ghost btn-sm" disabled={busy} onClick={() => decide('pending_review')} title="Reopen for test-check"><RotateCcw size={12} /><T>Reopen</T></button>}
       </footer>
     </div>
   )
@@ -271,7 +271,7 @@ function Details({ o, fix, onTwin }: { o: Observation; fix: Fix | null; onTwin: 
   return (
     <div className="space-y-4">
       <div>
-        <div className="text-[11.5px] font-semibold text-ink-3">What was found</div>
+        <div className="text-[11.5px] font-semibold text-ink-3"><T>What was found</T></div>
         <p className="mt-1 text-[12.5px] leading-relaxed text-ink-2">{o.observation}</p>
       </div>
       <dl className="grid grid-cols-[96px_1fr] gap-x-3 gap-y-1.5 text-[12px]">
@@ -287,18 +287,18 @@ function Details({ o, fix, onTwin }: { o: Observation; fix: Fix | null; onTwin: 
             </div>
           </div>
           <div className="mt-2.5 grid grid-cols-2 gap-2">
-            <button className="btn btn-sm justify-center" onClick={() => nav(`/advisor?obs=${o.id}`)}><Scale size={13} />Compare options</button>
-            <button className="btn btn-primary btn-sm justify-center" disabled={!fix.story} onClick={() => nav(`/story/${o.id}`)}><Play size={13} />Play on twin</button>
+            <button className="btn btn-sm justify-center" onClick={() => nav(`/advisor?obs=${o.id}`)}><Scale size={13} /><T>Compare options</T></button>
+            <button className="btn btn-primary btn-sm justify-center" disabled={!fix.story} onClick={() => nav(`/story/${o.id}`)}><Play size={13} /><T>Play on twin</T></button>
           </div>
         </> : <div className="text-[12px] text-ink-3">Working out a fix…</div>}
       </div>
       <div>
-        <div className="text-[11.5px] font-semibold text-ink-3">Requirement</div>
+        <div className="text-[11.5px] font-semibold text-ink-3"><T>Requirement</T></div>
         <div className="mt-1 text-[12.5px] font-semibold text-ink">{req.code} · {req.clause} — {req.title}</div>
         <p className="mt-1 text-[12px] leading-relaxed text-ink-2">{req.text}</p>
       </div>
       <div>
-        <div className="text-[11.5px] font-semibold text-ink-3">Compliance action the rule asks for</div>
+        <div className="text-[11.5px] font-semibold text-ink-3"><T>Compliance action the rule asks for</T></div>
         <p className="mt-1 text-[12px] leading-relaxed text-ink-2">{o.action}</p>
       </div>
     </div>
