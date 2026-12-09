@@ -885,6 +885,40 @@ def r_width(ctx, r):
         check(ctx, r, abs(b["paved_width_builtup"]["value"] - 2 * (n * 3.5 + 2.5 + 0.5)) < 0.01)
 
 
+@rule("TEC-13", "Seismic zone for bridges", "technical", "IS1893-Z",
+      "A DPR with bridges states its seismic zone and zone factor, the same everywhere, and the factor fits the zone. "
+      "PRAMAAN does not know the true zone of the site: there is no openly licensed zone map on this machine.")
+def r_seismic(ctx, r):
+    from .codes import CODES
+    sb = ctx.get("schedule_b", default={})
+    bridges = sum(len(sb.get(k) or []) for k in ("new_major_bridges", "new_minor_bridges", "recon_bridges", "flyovers", "rob"))
+    if not bridges:
+        return
+    st = ctx.get("seismic", "statements", default=[]) or []
+    if not check(ctx, r, bool(st)):
+        emit(ctx, r, "Advisory", f"No seismic zone stated for {bridges} bridges",
+             f"Schedule B lists {bridges} bridges, flyovers or ROBs, but no document PRAMAAN read states the seismic zone or zone factor used to design them.",
+             [], extracted="not stated", expected="seismic zone and zone factor stated",
+             action="State the seismic zone of the site and the zone factor adopted for bridge design, with the map or notification it comes from.", confidence=0.8)
+        return
+    zones = sorted({x["zone"] for x in st})
+    if not check(ctx, r, len(zones) == 1):
+        first = {z: next(x for x in st if x["zone"] == z) for z in zones}
+        emit(ctx, r, "Major", f"Seismic zone stated as {' and '.join(zones)} in different places",
+             "The DPR does not state one seismic zone: " + "; ".join(f"zone {z} in {first[z]['ev']['doc_title']}, page {first[z]['ev']['page']}" for z in zones) + ".",
+             [_ev(first[z]["ev"], f"zone {z}") for z in zones], extracted=zones, expected="one seismic zone",
+             action="Confirm the seismic zone of the site and make every document and drawing state the same zone and factor.")
+    table = CODES["IS1893-Z"]["values"]
+    for x in st:
+        if x["z"] is None or x["zone"] not in table:
+            continue
+        if not check(ctx, r, abs(x["z"] - table[x["zone"]]) < 1e-6):
+            emit(ctx, r, "Major", f"Zone factor {x['z']:g} does not fit seismic zone {x['zone']}",
+                 f"{x['ev']['doc_title']}, page {x['ev']['page']}, gives zone {x['zone']} with Z = {x['z']:g}; zone {x['zone']} has Z = {table[x['zone']]:g}.",
+                 [_ev(x["ev"], f"zone {x['zone']}, Z = {x['z']:g}")], extracted=x["z"], expected=table[x["zone"]],
+                 action="Use the zone factor of the stated zone in the seismic design of the bridges, or correct the zone.")
+
+
 # =============================================================================================
 # QUANTITIES & COST
 # =============================================================================================

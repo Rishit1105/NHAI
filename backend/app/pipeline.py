@@ -131,6 +131,7 @@ def run_review(folder: Path | None = None, progress=None, files: list[dict] | No
         inventory.append({**f, "entities": ents, "seconds": timings[f["file"]]})
     emit("extract", 1.0, "Extraction complete")
 
+    data["seismic"] = {"statements": _seismic(files, docs)}
     data["gazetteer"] = build_gazetteer(data.get("schedule_a"), docs)
     emit("validate", 0.0, f"Running {len(RULES)} rule families")
     tracked = coverage.track({k: v for k, v in data.items() if k != "gazetteer"})
@@ -151,6 +152,23 @@ def run_review(folder: Path | None = None, progress=None, files: list[dict] | No
             **res["summary"], "documents": len(files), "pages": total_pages, "seconds": round(time.time() - t0, 2),
             "entities": sum(sum(x["entities"].values()) for x in inventory)},
     }
+
+
+def _seismic(files: list[dict], docs: dict) -> list[dict]:
+    """seismic zone statements in the text documents and on the drawings"""
+    from .extract.reports import seismic_statements
+    out = []
+    for role, doc in docs.items():
+        out += seismic_statements(doc.page_text, role, doc.title, doc.path.name)
+    for f in files:
+        if f["role"] in ("gad_drawings", "tcs_drawings") and not f.get("error"):
+            try:
+                import pymupdf
+                with pymupdf.open(f["path"]) as d:
+                    out += seismic_statements([pg.get_text() for pg in d], f["role"], f.get("title") or f["file"], f["file"])
+            except Exception:
+                pass
+    return out
 
 
 def _count_entities(d) -> dict:

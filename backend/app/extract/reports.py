@@ -322,3 +322,22 @@ def extract_alignment(path: Path) -> dict:
             dedup.append(p)
     return {"doc": "alignment_kml", "file": path.name, "points": dedup,
             "start": dedup[0]["ch"] if dedup else None, "end": dedup[-1]["ch"] if dedup else None}
+
+
+ZONE = re.compile(r"seismic\s+zone\s*(?:[-:–]|is|of|no\.?)?\s*(II|III|IV|V|2|3|4|5)\b", re.I)
+ZFAC = re.compile(r"(?:zone\s+factor|\bZ)\s*(?:\(\s*Z\s*\))?\s*[=:]\s*(0\.\d+)", re.I)
+ROMAN = {"2": "II", "3": "III", "4": "IV", "5": "V"}
+
+
+def seismic_statements(pages: list[str], role: str, title: str, file: str) -> list[dict]:
+    """every 'seismic zone ...' statement on the pages, with a zone factor if one is given within 200 characters"""
+    out = []
+    for p, txt in enumerate(pages, start=1):
+        for m in ZONE.finditer(txt):
+            zone = ROMAN.get(m.group(1), m.group(1).upper())
+            near = txt[max(0, m.start() - 200): m.end() + 200]
+            z = ZFAC.search(near)
+            snippet = re.sub(r"\s+", " ", near)[:300]
+            out.append({"zone": zone, "z": float(z.group(1)) if z else None,
+                        "ev": {"doc": role, "doc_title": title, "file": file, "page": p, "table": "Seismic zone", "row_text": snippet, "boxes": [], "search": m.group(0)}})
+    return out
