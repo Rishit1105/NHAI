@@ -36,3 +36,4 @@ backend/data/warehouse.tmp
 backend/data/rulepacks/
 backend/data/osm/
 backend/data/models/
+backend/data/circulars/

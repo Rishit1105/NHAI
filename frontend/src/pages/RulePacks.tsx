@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Check, CircleAlert, FileUp, RefreshCw, Save } from 'lucide-react'
+import { Circulars } from '@/components/Circulars'
 import { toast } from '@/components/Toasts'
 import type { Severity } from '@/lib/api'
 import { useStore } from '@/lib/store'
@@ -149,6 +150,7 @@ export default function RulePacks() {
           </div>}
         </section>
       </div>
+      <Circulars onApplied={() => setK(x => x + 1)} />
     </div>
   )
 }

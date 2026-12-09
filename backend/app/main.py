@@ -12,7 +12,7 @@ import uuid
 from pathlib import Path
 
 import requests
-from fastapi import Depends, FastAPI, File, HTTPException, Query, Request, UploadFile, WebSocket, WebSocketDisconnect
+from fastapi import Depends, FastAPI, File, Form, HTTPException, Query, Request, UploadFile, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response, StreamingResponse
 from pydantic import BaseModel
@@ -627,6 +627,57 @@ def rulepack_activate(body: PackIn, _u: dict = Depends(auth.need("admin"))):
     _m._REV.clear()                 # every review is re-run with the new pack on next use
     db.log("rulepack_activated", {"name": body.name, "engine": engine_version()})
     return {"active": body.name, "engine": engine_version()}
+
+
+@app.get("/api/circulars")
+def list_circulars():
+    from . import circulars
+    return {"circulars": circulars.all_(), "active_pack": rpacks.active_name(), "packs": rpacks.names()}
+
+
+@app.post("/api/circulars")
+async def add_circular(number: str = Form(...), date: str = Form(...), subject: str = Form(...), issued_by: str = Form(""), pack: str = Form(""),
+                       file: UploadFile | None = File(None), u: dict = Depends(auth.need("admin"))):
+    from . import circulars
+    pdf = await file.read() if file else None
+    if pdf and len(pdf) > 30_000_000:
+        raise HTTPException(413, "The PDF is larger than 30 MB.")
+    try:
+        return circulars.add(number, date, subject, issued_by, pack or None, pdf, u.get("name") or "office")
+    except (ValueError, KeyError, rpacks.PackError) as e:
+        raise HTTPException(400, str(e))
+
+
+@app.get("/api/circulars/{cid}.pdf")
+def circular_pdf(cid: str):
+    from . import circulars
+    c = circulars.get(cid) if circulars.ID.match(cid) else None
+    if not c or not c["file"]:
+        raise HTTPException(404, "no PDF for this circular")
+    return FileResponse(circulars.DIR / c["file"], media_type="application/pdf")
+
+
+@app.post("/api/circulars/{cid}/apply")
+def apply_circular(cid: str, u: dict = Depends(auth.need("admin"))):
+    from . import circulars
+    ex, titles = {}, {}
+    for c in list_corridors():
+        if not has_dpr(c["id"]):
+            continue
+        try:
+            ex[c["id"]] = _review_cache(c["id"])["extracted"]
+            titles[c["id"]] = c.get("ref") or c["id"]
+        except Exception:
+            continue
+    try:
+        rep = circulars.apply(cid, ex, titles, u.get("name") or "office")
+    except KeyError:
+        raise HTTPException(404, "no such circular")
+    except (ValueError, rpacks.PackError) as e:
+        raise HTTPException(400, str(e))
+    from .twin import model as _m
+    _m._REV.clear()
+    return rep
 
 
 @app.get("/api/consultants")
