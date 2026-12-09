@@ -9,6 +9,7 @@ import { useStore } from '@/lib/store'
 import { fmtRange, ago } from '@/lib/fmt'
 import { SEVERITIES, SevBadge, SevGlyph } from '@/components/Severity'
 import { MemoText } from '@/components/MemoText'
+import { toast } from '@/components/Toasts'
 import { EvidenceViewer, Stamp } from '@/components/Evidence'
 
 const AREAS: [string, string][] = [['all', 'All areas'], ['technical', 'ii · Technical'], ['schedule', 'iii · Schedules'], ['completeness', 'iv · Completeness'], ['cost', 'Cost'], ['extraction', 'i · Extraction']]
@@ -132,24 +133,28 @@ function Workspace({ o, onSaved, onTwin }: { o: Observation; onSaved: (r: any) =
     try {
       const r = await api.setReview(o.id, { status, comment, severity: status === 'modified' ? sev : null, officer: 'Reviewing Officer' })
       onSaved(r)
-      setToast({ text: { accepted: 'Accepted', modified: 'Modified', rejected: 'Not accepted' }[status] ?? 'Reopened', back: { id: o.id, was: o.review } })
+      const b = { id: o.id, was: o.review }
+      setBack(b)
+      toast({ accepted: 'Accepted', modified: 'Modified', rejected: 'Not accepted' }[status] ?? 'Reopened', { action: { label: 'Undo', key: 'U', run: () => undoRef.current(b) } })
       if (status !== 'pending_review') setFlash(true)
       setAudit(await api.audit(o.id))
-    } catch { setToast({ text: 'The decision was not saved. Try again.' }) } finally { setBusy(false) }
+    } catch { toast('The decision was not saved. Try again.', { tone: 'bad' }) } finally { setBusy(false) }
   }
   // one key per decision; undo puts the earlier decision back, and the record keeps both
-  const [toast, setToast] = useState<{ text: string; back?: { id: string; was: Observation['review'] } } | null>(null)
-  useEffect(() => { if (!toast) return; const t = window.setTimeout(() => setToast(null), 8000); return () => window.clearTimeout(t) }, [toast])
-  const undo = async () => {
-    const b = toast?.back
+  const [back, setBack] = useState<{ id: string; was: Observation['review'] } | null>(null)
+  const undo = async (given?: { id: string; was: Observation['review'] }) => {
+    const b = given ?? back
     if (!b || busy) return
+    setBack(null)
     setBusy(true)
     try {
       onSaved(await api.setReview(b.id, { status: b.was?.status ?? 'pending_review', comment: b.was?.comment ?? '', severity: b.was?.severity ?? null, officer: 'Reviewing Officer' }))
-      setFlash(false); setToast({ text: 'Undone' })
+      setFlash(false); toast('Undone', { tone: 'info' })
       if (b.id === o.id) { setComment(b.was?.comment ?? ''); setSev((b.was?.severity as Severity) || o.severity); setAudit(await api.audit(o.id)) }
-    } catch { setToast({ text: 'Could not undo. Try again.', back: b }) } finally { setBusy(false) }
+    } catch { toast('Could not undo. Try again.', { tone: 'bad' }); setBack(b) } finally { setBusy(false) }
   }
+  const undoRef = useRef(undo)
+  undoRef.current = undo
   useEffect(() => {
     const h = (e: KeyboardEvent) => {
       if (e.repeat || busy || e.metaKey || e.ctrlKey || e.altKey || useUi.getState().palette || (e.target as HTMLElement).closest('input,textarea,select,[role=dialog]')) return
@@ -230,7 +235,6 @@ function Workspace({ o, onSaved, onTwin }: { o: Observation; onSaved: (r: any) =
         </AnimatePresence>
       </div>
 
-      {toast && <div role="status" className="fixed bottom-16 left-1/2 z-50 flex -translate-x-1/2 items-center gap-4 rounded-sm bg-night px-4 py-2.5 text-[13px] text-white shadow-lg">{toast.text}{toast.back && <button className="font-semibold text-saf" onClick={undo} disabled={busy}>Undo <kbd className="font-mono text-[11px]">U</kbd></button>}</div>}
       {/* the decision, always in reach */}
       <footer className="flex shrink-0 items-center gap-2 border-t border-rule bg-sheet-2 py-2 pl-4 pr-[62px]">
         {o.status === 'pending_review'

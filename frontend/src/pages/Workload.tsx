@@ -7,6 +7,7 @@ import { ago } from '@/lib/fmt'
 import { Offline, PageHeader } from '@/components/Common'
 import { SEV_HEX } from '@/components/Severity'
 import { useJson } from '@/twins/shared'
+import { toast } from '@/components/Toasts'
 
 interface Row { cid: string; name: string; synthetic: boolean; findings: number; decided: number; pending: Partial<Record<Severity, number>>; received: number; due: number; days_left: number; state: 'overdue' | 'soon' | 'on track' | 'done'; last_action: number | null; officers: string[]; per_day: number; per_day_needed: number | null }
 interface Board { dprs: Row[]; officers: { officer: string; decisions: number; week: number; by: Record<string, number>; last: number }[]; sla_days: number; soon_days: number; totals: { dprs: number; findings: number; pending: number; overdue: number; soon: number; critical_open: number } }
@@ -31,8 +32,9 @@ export default function Workload() {
   const t = b.totals
   const save = async () => {
     if (!days) return
-    await fetch('/api/workload/sla', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ days }) })
-    setDays(null); setK(x => x + 1)
+    const r = await fetch('/api/workload/sla', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ days }) })
+    if (!r.ok) { toast('Days allowed must be from 1 to 365.', { tone: 'bad' }); return }
+    toast(`Each DPR now has ${days} days. The change is in the audit record.`); setDays(null); setK(x => x + 1)
   }
   return (
     <div className="mx-auto max-w-[1180px] px-6 pb-24 pt-6">
@@ -81,13 +83,13 @@ export default function Workload() {
               : <p className="mt-2 text-[13.5px] text-ink"><b className="text-crit">Changed.</b> Entry {chain.data.broken?.id}: {chain.data.broken?.why}. Every entry after it can no longer be trusted.</p>)}
             {chain.data?.head && <p className="mt-3 break-all font-mono text-[11px] text-ink-3">Latest hash {chain.data.head}</p>}
             <p className="mt-2 text-[12px] leading-relaxed text-ink-3">Write the latest hash down or send it to another office: someone who can rewrite the whole file could rebuild the chain, but not match a hash kept elsewhere.{chain.data?.sealed && ` ${chain.data.sealed.rows} older entries were sealed on ${date(chain.data.sealed.ts)}, when the chain began.`}</p>
-            <button className="btn mt-3" onClick={() => setK(x => x + 1)}>Check again</button>
+            <button className="btn mt-3" onClick={async () => { const v = await (await fetch('/api/audit/verify')).json(); setK(x => x + 1); toast(v.ok ? `All ${v.rows} entries are intact` : `Entry ${v.broken?.id} was changed`, { tone: v.ok ? 'ok' : 'bad' }) }}>Check again</button>
           </div>
 
           <div className="plate p-5">
             <h2 className="text-[17px] font-semibold tracking-[-0.02em] text-ink">Findings for other systems</h2>
             <p className="mt-2 text-[13px] leading-relaxed text-ink-2">Every finding, its evidence and the officer's decision as JSON in the <span className="font-mono text-[12px]">pramaan.observation.v1</span> format, with a SHA-256 of each DPR file.</p>
-            <ul className="mt-3 grid grid-cols-3 gap-1.5 text-[13px]">{b.dprs.map(r => <li key={r.cid}><a className="flex items-center gap-1 text-ink hover:underline" href={`/api/export/observations.json?cid=${r.cid}`} download><Download size={12} />{r.name}</a></li>)}</ul>
+            <ul className="mt-3 grid grid-cols-3 gap-1.5 text-[13px]">{b.dprs.map(r => <li key={r.cid}><a className="flex items-center gap-1 text-ink hover:underline" href={`/api/export/observations.json?cid=${r.cid}`} download onClick={() => toast(`Downloading ${r.name} findings as JSON`, { tone: 'info' })}><Download size={12} />{r.name}</a></li>)}</ul>
             <a className="mt-3 inline-block text-[13px] text-ink-2 underline" href="/api/schema/observation.v1.json" target="_blank" rel="noreferrer">The schema</a>
           </div>
         </aside>

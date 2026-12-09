@@ -5,6 +5,7 @@ import type { Severity } from '@/lib/api'
 import { Offline, PageHeader, Stat } from '@/components/Common'
 import { SEV_HEX } from '@/components/Severity'
 import { useJson } from '@/twins/shared'
+import { toast } from '@/components/Toasts'
 
 interface Dpr { cid: string; name: string; length_km: number; synthetic: number; Critical: number; Major: number; Minor: number; Advisory: number; total: number; per_100_km: number | null; crore_per_km: number | null }
 interface Dash {
@@ -32,7 +33,7 @@ export default function Insights() {
     <div className="mx-auto max-w-[1280px] px-6 pb-24 pt-6">
       <PageHeader title="Every review at a glance" actions={<>
         <Link to="/warehouse" className="btn no-underline"><Database size={14} />Ask in SQL</Link>
-        <a href="/api/warehouse/powerbi.zip" download className="btn no-underline"><Download size={14} />Power BI</a></>}>
+        <a href="/api/warehouse/powerbi.zip" download className="btn no-underline" onClick={() => toast('Preparing the Power BI files: one CSV per table, a Power Query script and a README', { tone: 'info' })}><Download size={14} />Power BI</a></>}>
         From the warehouse, rebuilt when a review or a decision changes. {synthetic && <b className="font-semibold text-ink">Most of these DPRs are synthetic, so the patterns show what the dashboard answers, not facts about real projects.</b>}
       </PageHeader>
 

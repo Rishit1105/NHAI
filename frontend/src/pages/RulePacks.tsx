@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Check, CircleAlert, Save } from 'lucide-react'
+import { Check, CircleAlert, RefreshCw, Save } from 'lucide-react'
+import { toast } from '@/components/Toasts'
 import type { Severity } from '@/lib/api'
 import { useStore } from '@/lib/store'
 import { Offline, PageHeader } from '@/components/Common'
@@ -47,12 +48,28 @@ export default function RulePacks() {
     try {
       const r = await post('/api/rulepacks', { text }); const b = await r.json()
       if (!r.ok) { setRes({ ok: false, errors: b.detail?.errors ?? [String(b.detail)] }); return }
-      setMsg(`Saved as “${b.name}”.`); setOrig(text); setOpen(b.name); setK(x => x + 1)
+      setMsg(null); toast(`Saved as “${b.name}”`); setOrig(text); setOpen(b.name); setK(x => x + 1)
     } finally { setBusy(false) }
   }
   const activate = async (n: string) => {
     setBusy(true)
-    try { await post('/api/rulepacks/activate', { name: n }); useStore.setState({ review: null }); setMsg(`“${n}” is now in use. Every DPR is re-checked with it when next opened.`); setK(x => x + 1) } finally { setBusy(false) }
+    try {
+      const r = await post('/api/rulepacks/activate', { name: n })
+      if (!r.ok) { toast(`“${n}” could not be used: ${(await r.json()).detail}`, { tone: 'bad' }); return }
+      useStore.setState({ review: null }); setK(x => x + 1)
+      toast(`“${n}” is now in use. Each DPR is re-checked with it when next opened.`, { action: { label: 'Re-check all now', run: recheck } })
+    } finally { setBusy(false) }
+  }
+  const recheck = async () => {
+    const r = await post('/api/reviews/refresh', {}); const s = await r.json()
+    toast(`Re-checking ${s.total} DPRs with ${s.workers} workers…`, { tone: 'info' })
+    const poll = window.setInterval(async () => {
+      const st = await (await fetch('/api/reviews/refresh')).json()
+      if (st.running) return
+      window.clearInterval(poll); useStore.setState({ review: null }); setK(x => x + 1)
+      if (st.error) toast(`Re-check stopped: ${st.error}`, { tone: 'bad' })
+      else toast(`${st.dprs} DPRs re-checked in ${Math.round(st.wall_seconds)} s${st.errors?.length ? `; ${st.errors.length} could not be read` : ''}`, { tone: st.errors?.length ? 'bad' : 'ok' })
+    }, 1500)
   }
   const edited = text !== orig
 
@@ -81,6 +98,7 @@ export default function RulePacks() {
             <div className="flex flex-wrap items-center gap-3 border-t border-rule px-4 py-2.5 text-[13px] text-ink-2">
               {name === 'default' ? 'The default pack is built in. Give it a new name: to save your own.' : edited ? 'Changed, not saved.' : 'Saved.'}
               <span className="ml-auto" />
+              <button className="btn" disabled={busy} onClick={recheck} title="Review every DPR again from its files, in parallel"><RefreshCw size={14} />Re-check all DPRs</button>
               <button className="btn" disabled={busy} onClick={check}>Check on {ref}</button>
               <button className="btn btn-primary" disabled={busy || !edited} onClick={save}><Save size={14} />Save</button>
             </div>
@@ -105,7 +123,7 @@ export default function RulePacks() {
             <h2 className="text-[20px] font-semibold tracking-[-0.03em] text-ink">What officers' decisions suggest</h2>
             <p className="mt-1 max-w-[70ch] text-[14px] text-ink-2">{cal.data.decided} of {cal.data.findings} findings have a decision. A rule is only re-graded when at least {cal.data.min} decisions agree strongly enough (90% confidence that most of its findings belong elsewhere).
               {cal.data.pack ? ` ${cal.data.suggestions} ${cal.data.suggestions === 1 ? 'rule qualifies' : 'rules qualify'}.` : ' No rule qualifies yet.'}</p>
-            {cal.data.pack && <button className="btn mt-3" onClick={() => { setText(cal.data!.pack!); setOrig(''); setRes(null); setMsg('The suggestions are in the editor. Check them, then save.'); window.scrollTo({ top: 0 }) }}>Open the suggestions as a rule pack</button>}
+            {cal.data.pack && <button className="btn mt-3" onClick={() => { setText(cal.data!.pack!); setOrig(''); setRes(null); toast('The suggestions are in the editor. Check them, then save.', { tone: 'info' }) }}>Open the suggestions as a rule pack</button>}
             {cal.data.decided > 0 && <div className="mt-4 overflow-x-auto"><table className="tbl">
               <thead><tr><th>Rule</th><th className="r">Decided</th><th className="r">Accepted</th><th className="r">Changed</th><th className="r">Rejected</th><th>Suggestion</th></tr></thead>
               <tbody>{cal.data.rules.filter(r => r.decided > 0).slice(0, 15).map(r => <tr key={r.rule_id}>

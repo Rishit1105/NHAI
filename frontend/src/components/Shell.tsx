@@ -11,6 +11,7 @@ import { NAV, isOn, pageOf } from './nav'
 import { useUi } from '@/lib/ui'
 import { Sahayak } from './Sahayak'
 import { NoDpr } from './NoDpr'
+import { Toaster } from './Toasts'
 
 export function Mark({ size = 26 }: { size?: number }) {
   // an NH kilometre stone: white shaft, yellow cap — the chainage marker every reviewer reads
@@ -115,6 +116,7 @@ export function Shell() {
       </main>
       </div>
       <EvidenceDrawer />
+      <Toaster />
       <Sahayak />
       <Palette />
       <Tour />
