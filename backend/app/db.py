@@ -124,3 +124,24 @@ def get_draft(obs_id: str, hash_: str) -> dict | None:
 def set_draft(obs_id: str, hash_: str, model: str, text: str, ts: float):
     with _lock, _conn() as c:
         c.execute("INSERT OR REPLACE INTO draft(obs_id,hash,model,text,ts) VALUES(?,?,?,?,?)", (obs_id, hash_, model, text, ts))
+
+
+def received(cids: list[str]) -> dict:
+    """when each DPR was first opened; the first call for a DPR records now"""
+    now = time.time()
+    with _lock, _conn() as c:
+        for cid in cids:
+            c.execute("INSERT OR IGNORE INTO meta(k,v) VALUES(?,?)", (f"received:{cid}", json.dumps(now)))
+        return {r["k"][9:]: json.loads(r["v"]) for r in c.execute("SELECT k,v FROM meta WHERE k LIKE 'received:%'")}
+
+
+def get_setting(k: str, default=None):
+    with _lock, _conn() as c:
+        r = c.execute("SELECT v FROM meta WHERE k=?", (f"setting:{k}",)).fetchone()
+        return json.loads(r["v"]) if r else default
+
+
+def set_setting(k: str, v):
+    with _lock, _conn() as c:
+        c.execute("INSERT OR REPLACE INTO meta(k,v) VALUES(?,?)", (f"setting:{k}", json.dumps(v)))
+

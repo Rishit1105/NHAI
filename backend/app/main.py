@@ -20,7 +20,7 @@ from pydantic import BaseModel
 from . import db
 from .benchmark import VERSION as BENCH_VERSION, run as run_benchmark
 from .config import CACHE, UPLOADS
-from . import ask as ask_dpr, carbon, consultants, interop, warehouse, coverage, land, privacy, revisions, safety, submission
+from . import ask as ask_dpr, carbon, consultants, interop, warehouse, workload, coverage, land, privacy, revisions, safety, submission
 from .evidence import find_file, render_page, sheet_window
 from .pipeline import discover, run_review
 from . import portfolio_report
@@ -353,6 +353,36 @@ def warehouse_query(body: SqlIn):
         return warehouse.run(body.sql, body.params)
     except warehouse.QueryError as e:
         raise HTTPException(400, str(e))
+
+
+def _reviewed() -> list[dict]:
+    out = []
+    for c in list_corridors():
+        try:
+            r = _review_cache(c["id"])
+        except Exception:
+            continue
+        out.append({"cid": c["id"], "name": c.get("ref") or c["id"], "synthetic": is_synthetic(c["id"]), "observations": r["observations"]})
+    return out
+
+
+@app.get("/api/workload")
+def get_workload():
+    dprs = _reviewed()
+    return workload.board(dprs, db.get_reviews(), db.received([d["cid"] for d in dprs]), db.audit(100000), sla_days=db.get_setting("sla_days", workload.SLA_DAYS))
+
+
+class SlaIn(BaseModel):
+    days: int
+
+
+@app.post("/api/workload/sla")
+def set_sla(body: SlaIn):
+    if not 1 <= body.days <= 365:
+        raise HTTPException(400, "days must be 1 to 365")
+    db.set_setting("sla_days", body.days)
+    db.log("sla_changed", {"days": body.days})
+    return {"sla_days": body.days}
 
 
 @app.get("/api/consultants")
