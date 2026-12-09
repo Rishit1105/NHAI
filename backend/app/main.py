@@ -12,12 +12,12 @@ import uuid
 from pathlib import Path
 
 import requests
-from fastapi import FastAPI, File, HTTPException, Query, UploadFile, WebSocket, WebSocketDisconnect
+from fastapi import Depends, FastAPI, File, HTTPException, Query, Request, UploadFile, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response, StreamingResponse
 from pydantic import BaseModel
 
-from . import db
+from . import auth, db
 from .benchmark import VERSION as BENCH_VERSION, run as run_benchmark
 from .config import CACHE, UPLOADS
 from . import ask as ask_dpr, carbon, consultants, interop, warehouse, workload, calibrate, batch, peers, coverage, land, privacy, revisions, safety, submission
@@ -35,6 +35,42 @@ from .twin.sim import HUB
 
 app = FastAPI(title="PRAMAAN — Evidence-linked DPR Appraisal & Highway Digital Twin", version="1.0")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+
+
+@app.middleware("http")
+async def _signed_in(request: Request, call_next):
+    if not auth.gate(request.url.path, request):
+        return JSONResponse({"detail": "Sign in first."}, status_code=401)
+    return await call_next(request)
+
+
+class LoginIn(BaseModel):
+    name: str
+    password: str
+
+
+@app.get("/api/auth/me")
+def auth_me(request: Request):
+    u = auth.who(request)
+    return {"enabled": auth.enabled(), "user": u, "roles": list(auth.ROLES)}
+
+
+@app.post("/api/auth/login")
+def auth_login(body: LoginIn):
+    t = auth.login(body.name.strip(), body.password)
+    if not t:
+        raise HTTPException(401, "That name and password do not match.")
+    r = JSONResponse({"ok": True, "user": {"name": body.name.strip()}})
+    r.set_cookie(auth.COOKIE, t, max_age=auth.TTL, httponly=True, samesite="strict")
+    return r
+
+
+@app.post("/api/auth/logout")
+def auth_logout(request: Request):
+    auth.logout(request.cookies.get(auth.COOKIE))
+    r = JSONResponse({"ok": True})
+    r.delete_cookie(auth.COOKIE)
+    return r
 
 if privacy.wanted():
     privacy.lock()
@@ -57,6 +93,7 @@ def _startup():
     from . import chat as _c
     _c.warm()
     db.init()
+    auth.init()
     try:
         _review_cache()
     except Exception as e:  # the sample DPR is not redistributed; the twins, Advisor and Sahayak still run without it
@@ -158,11 +195,12 @@ class ReviewIn(BaseModel):
 
 
 @app.post("/api/review/{obs_id}")
-def post_review(obs_id: str, body: ReviewIn):
+def post_review(obs_id: str, body: ReviewIn, u: dict = Depends(auth.need("officer"))):
     if body.status not in ("accepted", "rejected", "modified", "pending_review"):
         raise HTTPException(400, "bad status")
     prev = db.get_reviews().get(obs_id)
-    return db.set_review(obs_id, body.status, body.officer, body.comment, body.severity, prev)
+    officer = body.officer if u["open"] else u["name"]       # signed in, the record carries who it was, not what the page sent
+    return db.set_review(obs_id, body.status, officer, body.comment, body.severity, prev)
 
 
 @app.get("/api/audit/verify")
@@ -418,7 +456,7 @@ class SlaIn(BaseModel):
 
 
 @app.post("/api/workload/sla")
-def set_sla(body: SlaIn):
+def set_sla(body: SlaIn, _u: dict = Depends(auth.need("admin"))):
     if not 1 <= body.days <= 365:
         raise HTTPException(400, "days must be 1 to 365")
     db.set_setting("sla_days", body.days)
@@ -456,7 +494,7 @@ class BatchIn(BaseModel):
 
 
 @app.post("/api/reviews/refresh")
-def reviews_refresh(body: BatchIn):
+def reviews_refresh(body: BatchIn, _u: dict = Depends(auth.need("admin"))):
     """review every corridor's DPR again from its files, in parallel"""
     cids = [c["id"] for c in list_corridors() if has_dpr(c["id"]) and not c["id"].startswith("up-")]
     db.log("reviews_refresh", {"dprs": len(cids), "workers": body.workers})
@@ -533,7 +571,7 @@ def rulepack_check(body: PackIn):
 
 
 @app.post("/api/rulepacks")
-def rulepack_save(body: PackIn):
+def rulepack_save(body: PackIn, _u: dict = Depends(auth.need("admin"))):
     try:
         d = rpacks.save(body.text)
     except rpacks.PackError as e:
@@ -543,7 +581,7 @@ def rulepack_save(body: PackIn):
 
 
 @app.post("/api/rulepacks/activate")
-def rulepack_activate(body: PackIn):
+def rulepack_activate(body: PackIn, _u: dict = Depends(auth.need("admin"))):
     try:
         rpacks.activate(body.name)
     except (KeyError, rpacks.PackError) as e:
@@ -607,7 +645,7 @@ def _job_runner(job_id: str, folder: Path | None):
 
 
 @app.post("/api/jobs/run-sample")
-def run_sample(cid: str = "nh753b"):
+def run_sample(cid: str = "nh753b", _u: dict = Depends(auth.need("officer"))):
     """re-run the review of a package PRAMAAN already holds"""
     if not has_dpr(cid):
         raise HTTPException(404, "no DPR for this corridor")
@@ -623,7 +661,7 @@ def run_sample(cid: str = "nh753b"):
 
 
 @app.post("/api/jobs/upload")
-async def upload(files: list[UploadFile] = File(...)):
+async def upload(files: list[UploadFile] = File(...), _u: dict = Depends(auth.need("officer"))):
     jid = uuid.uuid4().hex[:10]
     folder = UPLOADS / jid
     folder.mkdir(parents=True, exist_ok=True)
@@ -891,7 +929,7 @@ def get_draft(obs_id: str):
 
 
 @app.post("/api/draft/{obs_id}")
-def write_draft(obs_id: str):
+def write_draft(obs_id: str, _u: dict = Depends(auth.need("officer"))):
     return writer.write(_obs(obs_id))
 
 

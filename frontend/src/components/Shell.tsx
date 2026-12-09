@@ -13,6 +13,7 @@ import { useUi } from '@/lib/ui'
 import { Sahayak } from './Sahayak'
 import { NoDpr } from './NoDpr'
 import { Toaster } from './Toasts'
+import { SignIn, UserBadge, useAuth, useAuthLoad } from './Auth'
 
 export function Mark({ size = 26 }: { size?: number }) {
   // an NH kilometre stone: white shaft, yellow cap — the chainage marker every reviewer reads
@@ -30,6 +31,13 @@ export function Mark({ size = 26 }: { size?: number }) {
 const DPR_PAGES = ['/review', '/observations', '/documents', '/schedules', '/technical', '/completeness', '/cost', '/drawings', '/coverage', '/safety', '/ask', '/land', '/accuracy']
 
 export function Shell() {
+  useAuthLoad()
+  const me = useAuth(s => s.me)
+  if (me?.enabled && !me.user) return <SignIn />
+  return <Frame />
+}
+
+function Frame() {
   usePortfolioPoll()
   const { corridors, corridorId, setCorridor, live, loadReview, review, reviewError, uploadId, openUpload } = useStore()
   const { theme, setTheme, folded, fold, setPalette, setTour } = useUi()
@@ -70,6 +78,7 @@ export function Shell() {
           </div>
         ))}
       </nav>
+      <UserBadge slim={slim} />
       <PrivacyBadge slim={slim} />
     </>
   )
