@@ -512,6 +512,14 @@ def observation_memo(request: Request, cid: str = "nh753b", lang: str = "bi"):
     return HTMLResponse(memo.render(r, db.get_reviews(), lang, is_synthetic(cid), u.get("name")))
 
 
+@app.get("/api/graph")
+def knowledge_graph():
+    """codes, clauses, rules, documents and DPRs, and how they connect"""
+    from . import graph
+    from .config import DOC_ROLES
+    return graph.build(RULES, CODES, _reviewed(), DOC_ROLES)
+
+
 @app.get("/api/sources")
 def data_sources():
     """every outside dataset, its terms, and whether it is on this machine"""

@@ -40,6 +40,7 @@ const HI: Record<string, string> = {
   Submission: 'प्रस्तुति', 'Documents, and what NHAI asked for': 'दस्तावेज़, और NHAI ने क्या माँगा',
   'Data and licences': 'डेटा और लाइसेंस', 'Every outside source and its terms': 'हर बाहरी स्रोत और उसकी शर्तें',
   'Design on imagery': 'उपग्रह चित्र पर डिज़ाइन', 'Structures, crossings and heritage on the map': 'नक्शे पर संरचनाएँ, क्रॉसिंग और धरोहर',
+  'Knowledge graph': 'ज्ञान ग्राफ़', 'Codes, rules, documents and DPRs, connected': 'कोड, नियम, दस्तावेज़ और डीपीआर, आपस में जुड़े',
   Tour: 'परिचय', Search: 'खोजें', Day: 'दिन', Corridor: 'कॉरिडोर',
   'Data never leaves this machine': 'डेटा इस मशीन से बाहर नहीं जाता', 'Offline lock is off': 'ऑफ़लाइन लॉक बंद है',
   'Synthetic DPR.': 'कृत्रिम (सिंथेटिक) डीपीआर।',
