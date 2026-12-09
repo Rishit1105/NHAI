@@ -20,7 +20,7 @@ from pydantic import BaseModel
 from . import db
 from .benchmark import VERSION as BENCH_VERSION, run as run_benchmark
 from .config import CACHE, UPLOADS
-from . import ask as ask_dpr, carbon, consultants, interop, coverage, land, privacy, revisions, safety, submission
+from . import ask as ask_dpr, carbon, consultants, interop, warehouse, coverage, land, privacy, revisions, safety, submission
 from .evidence import find_file, render_page, sheet_window
 from .pipeline import discover, run_review
 from . import portfolio_report
@@ -333,6 +333,26 @@ def export_observations(cid: str = "nh753b"):
 @app.get("/api/schema/observation.v1.json")
 def observation_schema():
     return interop.SCHEMA
+
+
+@app.get("/api/warehouse")
+def warehouse_info():
+    warehouse.ensure()
+    return {"tables": warehouse.tables(), "queries": [{k: q[k] for k in ("key", "title", "params", "chart", "sql")} for q in warehouse.QUERIES], "limit": warehouse.LIMIT}
+
+
+class SqlIn(BaseModel):
+    sql: str
+    params: dict = {}
+
+
+@app.post("/api/warehouse/query")
+def warehouse_query(body: SqlIn):
+    warehouse.ensure()
+    try:
+        return warehouse.run(body.sql, body.params)
+    except warehouse.QueryError as e:
+        raise HTTPException(400, str(e))
 
 
 @app.get("/api/consultants")
