@@ -1,6 +1,6 @@
 # Features
 
-**59 of 89 done** (11 of them verified) · 6 in progress · 24 not started
+**65 of 89 done** (11 of them verified) · 1 in progress · 23 not started
 
 Verified: tested and checked in the app. Done: built and working, with the limit noted. Drawings and BOQs have only been tested on documents PRAMAAN generated.
 
@@ -15,8 +15,8 @@ Verified: tested and checked in the app. Done: built and working, with the limit
 | 5 | Drawings: cross-checks (DRG-01 to 09) | Verified | Spans are not compared with the main report, which gives only counts |
 | 6 | Drawings: evidence on the sheet, zoom and pan | Verified |  |
 | 7 | BOQ: duplicate items | Verified | By wording; no embedding model |
-| 8 | BOQ: quantities worked out again | In progress | Earthwork and crash barrier missing |
-| 9 | BOQ: rate and unit checks | In progress | Screening ranges and rate outliers against the other DPRs (median and MAD); no SOR yet |
+| 8 | BOQ: quantities worked out again | Done | Pavement layers, subgrade, kerb, culverts, underpasses, bridges, flyovers, and the earthwork measurement sheet against the BOQ. Crash-barrier length is not worked out: the DPR does not say where barriers are needed |
+| 9 | BOQ: rate and unit checks | Done | Screening ranges, rate outliers against the other DPRs, and the office's own schedule of rates loaded into a rule pack (none is shipped) |
 | 10 | BOQ: arithmetic at every level | Verified |  |
 | 11 | BOQ: cost per km | Done | Against a screening range and against the other DPRs per km, per lane-km and per m² |
 | 12 | BOQ: cost ledger | Verified |  |
@@ -30,7 +30,7 @@ Verified: tested and checked in the app. Done: built and working, with the limit
 | 20 | Codes: wider IRC coverage | Not started |  |
 | 21 | Docs: concept note | Done | 3 pages |
 | 22 | Docs: technical documentation | Done | 8 pages |
-| 23 | Docs: accuracy assessment | In progress | Planted errors only; no real DPR and no hand-checked set yet |
+| 23 | Docs: accuracy assessment | Done | Planted errors (rules), 243 fields against the generator's values (reading), and officer precision with a 90% interval. No real DPR or scanned set on this machine |
 | 24 | Docs: sample outputs | Done | Synthetic DPRs only |
 | 25 | Docs: demo script | Done | Script written; video not recorded |
 | 26 | Docs: in-app Submission page | Done | Checked in the app |
@@ -109,8 +109,8 @@ Verified: tested and checked in the app. Done: built and working, with the limit
 | 74 | Gati Shakti adapter | Not started |  |
 | 75 | Bhoomi Rashi adapter | Not started |  |
 | 76 | pramaan.observation.v1 schema | Done | JSON Schema, export with file hashes, download links on Workload |
-| 77 | Auth, roles and hash-chained audit | In progress | Hash-chained audit, verified on Workload; no sign-in or roles |
-| 78 | docker-compose | In progress | Compose file and images written; web image builds; backend image fails at apt-get inside Colima |
+| 77 | Auth, roles and hash-chained audit | Done | Local sign-in with viewer, officer and admin roles; on once the first user is added; hash-chained audit |
+| 78 | docker-compose | Done | Backend, nginx web and optional Ollama; tested on Colima: health, app, offline lock and API through nginx. OCR is an opt-in build argument |
 | 79 | Parallel processing and scale test | Done | Process pool; 7 workers review 18 DPRs 3.6× faster than one (docs/SCALE_TEST.md) |
 | 80 | YAML rule packs | Done | YAML packs: parameters, rates, rules on or off, severity; fingerprint in the engine version |
 
@@ -120,7 +120,7 @@ Verified: tested and checked in the app. Done: built and working, with the limit
 |---|---|---|---|
 | 81 | Twin to drawing link | Done | From the bridge twin |
 | 82 | Design overlay on imagery | Not started |  |
-| 83 | Hindi UI across the app | Not started |  |
+| 83 | Hindi UI across the app | In progress | Navigation, top bar and banners in Hindi; page bodies are still English |
 | 84 | Executive one-pager | Done | Print layout not yet tested on paper |
 | 85 | Time-machine slider | Done | 4D twin; simulated programme |
 
@@ -131,4 +131,4 @@ Verified: tested and checked in the app. Done: built and working, with the limit
 | 86 | Redesign: research and direction | Done |  |
 | 87 | Redesign: design system and components | Done |  |
 | 88 | Redesign: app shell and navigation | Done |  |
-| 89 | Redesign: every page rebuilt | In progress | Main pages rebuilt; Advisor, Reports, Submission and the part pages keep their old inner layout |
+| 89 | Redesign: every page rebuilt | Done | Every page in the new layout, Advisor, Reports, Submission and part pages included |

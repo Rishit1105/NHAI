@@ -21,6 +21,15 @@ What PRAMAAN is built with, checked on 8 December 2026 against each package's ow
 | PyMuPDF | AGPL-3.0 (see above) |
 | Tesseract (optional, run as a separate program) | Apache-2.0 |
 
+## Container images, pulled by `docker compose` and not in this repository
+
+| Image | Licence |
+|---|---|
+| `python:3.12-bookworm` (Debian 12) | Python: PSF-2.0; Debian packages under their own free licences |
+| `node:22-alpine` (build stage only) | Node.js: MIT |
+| `nginx:1.27-alpine` | BSD-2-Clause |
+| `ollama/ollama` (optional, `--profile ai`) | MIT |
+
 ## Frontend
 
 | Package | Licence |

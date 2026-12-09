@@ -1,0 +1,35 @@
+# PRAMAAN in containers. Everything stays on this machine:
+#   - the app is published on 127.0.0.1 only
+#   - PRAMAAN_OFFLINE=1 blocks outbound connections except the map-tile proxy
+#   - dpr-samples/ is mounted read-only and never copied into an image (see .dockerignore)
+#   - Ollama shares the backend's network, so the backend still reaches it at localhost and DPR text goes nowhere else
+#
+#   docker compose up --build                 app at http://127.0.0.1:8080
+#   docker compose --profile ai up --build    with a local language model
+#   docker compose exec ollama ollama pull qwen2.5:7b   once, to download the model (Apache-2.0)
+services:
+  backend:
+    build: { context: ., dockerfile: backend/Dockerfile }
+    environment:
+      PRAMAAN_OFFLINE: "${PRAMAAN_OFFLINE:-1}"
+      OLLAMA_URL: http://127.0.0.1:11434
+    volumes:
+      - ./backend/data:/app/backend/data
+      - ./dpr-samples:/app/dpr-samples:ro
+    restart: unless-stopped
+
+  web:
+    build: { context: ., dockerfile: frontend/Dockerfile }
+    ports: ["127.0.0.1:8080:80"]
+    depends_on: [backend]
+    restart: unless-stopped
+
+  ollama:
+    image: ollama/ollama:latest
+    profiles: [ai]
+    network_mode: "service:backend"
+    volumes: [ollama:/root/.ollama]
+    restart: unless-stopped
+
+volumes:
+  ollama: {}

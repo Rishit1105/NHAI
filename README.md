@@ -234,6 +234,16 @@ python backend/scripts/build_corridors.py nh753b
 # 3. restart the backend; the first start runs the review (about 12 s) and caches it
 ```
 
+### Or run it all in Docker
+
+```bash
+docker compose up --build
+```
+
+The app is then at http://127.0.0.1:8080, published on this machine only, with `PRAMAAN_OFFLINE=1` on by default. `backend/data` and `dpr-samples/` are mounted from the checkout (the DPR read-only) and `.dockerignore` keeps both out of every image. For Sahayak's language model add `--profile ai`, then download the model once with `docker compose exec ollama ollama pull qwen2.5:7b`. Ollama shares the backend container's network, so the backend still reaches it at `localhost` and the rule that DPR text only goes to a model on this machine is unchanged.
+
+The backend image leaves out Tesseract, so scanned drawing sheets are not OCR'd inside Docker and the Drawings page says so. Add it with `docker compose build --build-arg WITH_OCR=1 backend` where the Debian mirrors can be reached. To add users inside the container: `docker compose exec backend python scripts/users.py add NAME ROLE`.
+
 ### Configuration
 
 | Variable | Default | Purpose |
@@ -242,6 +252,16 @@ python backend/scripts/build_corridors.py nh753b
 | `OLLAMA_URL` | `http://localhost:11434` | Where Ollama is running |
 | `PRAMAAN_CHAT_MODEL` | largest installed of `qwen2.5:7b`, `qwen2.5:1.5b` | Chat model for Sahayak |
 | `PRAMAAN_EMBED_MODEL` | `nomic-embed-text` | Embedding model for retrieval |
+
+### Users and roles
+
+Sign-in is off until the first user exists, so a demo machine works without accounts. Users are added on the machine itself, never from the web:
+
+```bash
+cd backend && ../.venv/bin/python scripts/users.py add "Asha Rao" officer
+```
+
+Roles: **viewer** reads everything; **officer** also decides findings, drafts memos and uploads DPRs; **admin** also changes rule packs, the review deadline and re-checks every DPR. Once a user exists, every API call needs a session, and a decision records the signed-in name, not the name the page sends. `scripts/users.py list` and `remove NAME` manage the rest; removing the last user turns sign-in off. Passwords are stored as salted PBKDF2-SHA256, and sign-ins and user changes go into the hash-chained audit log.
 
 ---
 

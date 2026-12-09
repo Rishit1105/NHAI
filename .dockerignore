@@ -1,0 +1,12 @@
+# The sample DPR and everything derived from it stays out of every image.
+dpr-samples
+backend/data
+**/.venv
+**/node_modules
+frontend/dist
+docs
+.git
+.env
+*.env
+**/__pycache__
+**/.pytest_cache
