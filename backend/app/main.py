@@ -20,7 +20,7 @@ from pydantic import BaseModel
 from . import db
 from .benchmark import VERSION as BENCH_VERSION, run as run_benchmark
 from .config import CACHE, UPLOADS
-from . import ask as ask_dpr, carbon, consultants, coverage, land, privacy, revisions, safety, submission
+from . import ask as ask_dpr, carbon, consultants, interop, coverage, land, privacy, revisions, safety, submission
 from .evidence import find_file, render_page, sheet_window
 from .pipeline import discover, run_review
 from . import portfolio_report
@@ -317,6 +317,22 @@ def get_carbon(cid: str = "nh753b"):
         if x and x["per_km"]:
             others.append({"cid": c["id"], "ref": c.get("ref") or c["id"], "per_km": x["per_km"]})
     return {**d, "cid": cid, "synthetic": is_synthetic(cid), "corridors": sorted(others, key=lambda o: o["per_km"])}
+
+
+@app.get("/api/export/observations.json")
+def export_observations(cid: str = "nh753b"):
+    """every finding of one DPR in the pramaan.observation.v1 shape"""
+    try:
+        r = current_review(cid)
+    except KeyError:
+        raise HTTPException(404, "no DPR for this corridor")
+    doc = interop.export(cid, r, db.get_reviews(), engine_version(), is_synthetic(cid))
+    return JSONResponse(doc, headers={"Content-Disposition": f"attachment; filename=PRAMAAN_{cid}_observations.v1.json"})
+
+
+@app.get("/api/schema/observation.v1.json")
+def observation_schema():
+    return interop.SCHEMA
 
 
 @app.get("/api/consultants")
