@@ -101,7 +101,9 @@ export default function Documents() {
                 return (
                   <tr key={d.file}>
                     <td><div className="flex items-center gap-2"><I size={15} className={d.ext === 'xlsx' ? 'text-ok' : d.ext === 'pdf' ? 'text-crit' : 'text-reg'} /><span className="font-medium text-ink">{d.file}</span>{d.error && <span className="chip border-crit/40 text-crit" title={d.error}>could not be read</span>}</div></td>
-                    <td className="whitespace-nowrap">{d.role_label}</td>
+                    <td className="whitespace-nowrap">{d.role_label}
+                      {d.classified_by === 'content' && <div className="text-[11px] text-ink-3" title="The file name did not say; the content classifier placed it">from its content, {Math.round((d.content_confidence ?? 0) * 100)}% sure</div>}
+                      {d.mismatch && <div className="text-[11px] font-semibold text-major-ink" title="The file name and the content point to different documents">reads like {String(d.content_role).replace(/_/g, ' ')}</div>}</td>
                     <td className="r num">{d.pages ?? '—'}</td>
                     <td className="text-[11.5px]">{Object.entries(d.entities || {}).filter(([, v]) => v).map(([k, v]) => `${String(v)} ${k.replace(/_/g, ' ')}`).join(' · ') || '—'}</td>
                     <td className="r num text-ink-3">{d.seconds ?? '—'}s</td>

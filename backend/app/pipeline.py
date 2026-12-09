@@ -49,6 +49,14 @@ def classify(path: Path) -> str:
     return "unknown"
 
 
+def _content(p: Path) -> dict | None:
+    try:
+        from .doc_classifier import predict
+        return predict(p)
+    except Exception:
+        return None
+
+
 def discover(folder: Path) -> list[dict]:
     out = []
     for p in sorted(folder.rglob("*")):
@@ -56,6 +64,10 @@ def discover(folder: Path) -> list[dict]:
             if "kml" in p.parts and p.suffix.lower() == ".kml":
                 continue
             role = classify(p)
+            by = "name"
+            guess = _content(p) if p.suffix.lower() in (".pdf", ".xlsx") else None
+            if role == "unknown" and guess and guess["sure"]:
+                role, by = guess["role"], "content"
             pages = None
             if p.suffix.lower() == ".pdf":
                 try:
@@ -63,7 +75,9 @@ def discover(folder: Path) -> list[dict]:
                 except Exception:
                     pass
             out.append({"path": str(p), "file": p.name, "role": role, "role_label": DOC_ROLES.get(role, role),
-                        "size": p.stat().st_size, "pages": pages, "ext": p.suffix.lower().lstrip(".")})
+                        "size": p.stat().st_size, "pages": pages, "ext": p.suffix.lower().lstrip("."), "classified_by": by,
+                        "content_role": guess["role"] if guess else None, "content_confidence": guess["confidence"] if guess else None,
+                        "mismatch": bool(guess and guess["sure"] and by == "name" and guess["role"] != role)})
     return out
 
 
