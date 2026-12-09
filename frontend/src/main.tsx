@@ -14,6 +14,7 @@ const Drawings = lazy(() => import('./pages/Drawings'))
 const Observations = lazy(() => import('./pages/Observations'))
 const Codes = lazy(() => import('./pages/Codes'))
 const Accuracy = lazy(() => import('./pages/Accuracy'))
+const DataSources = lazy(() => import('./pages/DataSources'))
 const Progress = lazy(() => import('./pages/Progress'))
 const Corridors = lazy(() => import('./pages/Corridors'))
 const Reports = lazy(() => import('./pages/Reports'))
@@ -57,6 +58,7 @@ const router = createBrowserRouter([
     { path: 'codes', element: S(Codes) },
     { path: 'submission', element: S(Submission) },
     { path: 'accuracy', element: S(Accuracy) },
+    { path: 'data', element: S(DataSources) },
     { path: 'progress', element: S(Progress) },
     { path: 'corridors', element: S(Corridors) },
     { path: 'safety', element: S(SafetyAudit) },

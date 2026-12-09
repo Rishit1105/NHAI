@@ -482,6 +482,13 @@ def accuracy_precision():
     return {"by_area": extract_eval.precision(dec), "raised": sum(len(d["observations"]) for d in _reviewed())}
 
 
+@app.get("/api/sources")
+def data_sources():
+    """every outside dataset, its terms, and whether it is on this machine"""
+    from . import sources
+    return {"sources": sources.rows()}
+
+
 @app.get("/api/calibration")
 def severity_calibration():
     """what officers' decisions say about each rule's severity"""

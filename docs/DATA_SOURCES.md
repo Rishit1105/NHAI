@@ -5,6 +5,7 @@ Every outside source PRAMAAN uses. Recorded 8 December 2026; updated 9 December 
 | Source | Used for | Terms | Attribution | Status |
 |---|---|---|---|---|
 | [OpenStreetMap](https://www.openstreetmap.org/copyright) | Alignments of nine corridors | ODbL | © OpenStreetMap contributors | Shown on the map |
+| [OpenStreetMap](https://www.openstreetmap.org/copyright), via the [Overpass API](https://wiki.openstreetmap.org/wiki/Overpass_API) | Waterways, railways and heritage features within 500 m of each alignment, for the site screens | ODbL | © OpenStreetMap contributors | Fetched once with `backend/scripts/fetch_osm.py`, which sends only alignment points; not in git |
 | [OSRM demo server](https://github.com/Project-OSRM/osrm-backend/wiki/Api-usage-policy) | Tracing those alignments once, when they were built | Light use with attribution | OSRM | Not called when the app runs |
 | [AWS Terrain Tiles](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) | Ground levels | Open data; each underlying source needs credit | © Mapzen, OpenStreetMap and others; SRTM, 3DEP and GMTED2010 courtesy of USGS | Partly shown: the map credits AWS Terrain Tiles only |
 | [Esri World Imagery](https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9) | Ground pictures | Esri's terms: free to view with credit, **not an open licence** | © Esri and its data providers | Shown. **Terms not yet checked for tile caching; an open fallback is still to be built** |
