@@ -9,6 +9,7 @@ import { int } from '@/lib/fmt'
 import { Mark } from '@/components/Shell'
 import { SevGlyph } from '@/components/Severity'
 import { TWINS } from '@/twins/kinds'
+import { BuiltFor, Problem, Scan } from './landing/Story'
 
 const TwinView = lazy(() => import('@/twin/TwinView').then(m => ({ default: m.TwinView })))
 
@@ -63,6 +64,8 @@ export default function Landing() {
       <Hero t={t} scroller={scroller} />
 
       <main className="relative z-10 bg-paper">
+        <Problem t={t} dprs={dprs} review={review} cid={CID} scroller={scroller} />
+        <Scan t={t} review={review} cid={CID} scroller={scroller} />
         <section className={`${WRAP} py-16 sm:py-24`}>
           <dl className="grid grid-cols-2 border-t border-rule-2 lg:grid-cols-4">
             {([[sum(d => d.pages), t('pages read', 'पृष्ठ पढ़े गए')], [sum(d => d.checks), t('checks run', 'जाँचें की गईं')], [sum(d => d.findings), t('findings, each with its source', 'निष्कर्ष, हर एक स्रोत सहित')], [review?.rules.length ?? null, t('rules, all explainable', 'नियम, सभी स्पष्ट')]] as const).map(([v, l], i) => (
@@ -93,7 +96,8 @@ export default function Landing() {
           </div>
         </section>
 
-        <section className={`${WRAP} flex flex-col items-start gap-8 py-20 sm:py-28`}>
+        <BuiltFor t={t} />
+        <section className={`${WRAP} flex flex-col items-start gap-8 border-t border-rule-2 py-20 sm:py-28`}>
           <motion.h2 {...rise} className={H2}>{t('Start with a DPR. End with a road you can trust.', 'डीपीआर से शुरू करें। भरोसेमंद सड़क पर पहुँचें।')}</motion.h2>
           <div className="flex flex-wrap gap-3"><Link to="/review" className="flex h-12 items-center gap-2.5 rounded-sm bg-saf px-6 text-[15.5px] font-semibold text-night no-underline hover:bg-saf-2">{t('Review a DPR', 'डीपीआर की समीक्षा करें')} <ArrowRight size={17} /></Link>
             <Link to="/twins" className="flex h-12 items-center rounded-sm border border-ink px-6 text-[15.5px] font-semibold text-ink no-underline hover:bg-sheet">{t('Explore the twins', 'डिजिटल ट्विन देखें')}</Link>
