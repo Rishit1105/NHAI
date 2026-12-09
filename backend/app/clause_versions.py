@@ -24,9 +24,13 @@ def init():
 
 
 def _builtin(cid: str) -> dict:
+    from .code_register import added
     from .rules.codes import CODES
-    c = CODES[cid]
-    return {"version": 1, "record": {k: c.get(k) for k in FIELDS}, "note": "Built in", "by": None, "at": None}
+    if cid in CODES:
+        c = CODES[cid]
+        return {"version": 1, "record": {k: c.get(k) for k in FIELDS}, "note": "Built in", "by": None, "at": None}
+    a = added()[cid]
+    return {"version": 1, "record": {k: a.get(k) for k in FIELDS}, "note": "Added by an officer", "by": a["added_by"], "at": a["added_at"]}
 
 
 def _load() -> dict[str, list[dict]]:
@@ -42,8 +46,9 @@ def _load() -> dict[str, list[dict]]:
 
 
 def history(cid: str) -> list[dict]:
+    from .code_register import added
     from .rules.codes import CODES
-    if cid not in CODES:
+    if cid not in CODES and cid not in added():
         raise KeyError(cid)
     return [_builtin(cid), *_load().get(cid, [])]
 

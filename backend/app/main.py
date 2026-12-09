@@ -219,11 +219,37 @@ def get_codes():
     used = {}
     for r in RULES:
         used.setdefault(r.clause, []).append(r.id)
+    from . import code_register
     out = []
-    for k, v in CODES.items():
+    for k, v in [*CODES.items(), *code_register.added().items()]:
         cur = cv.current(k)
-        out.append({"id": k, **v, **(cur["record"] if cur else {}), "version": cur["version"] if cur else 1, "rules": used.get(k, [])})
+        out.append({"id": k, **v, **(cur["record"] if cur else {}), "version": cur["version"] if cur else 1, "rules": used.get(k, []),
+                    "origin": "built in" if k in CODES else "officer"})
     return out
+
+
+@app.get("/api/codes/register")
+def codes_register():
+    from . import code_register
+    return code_register.register()
+
+
+class NewClause(BaseModel):
+    code: str
+    clause: str
+    title: str
+    text: str
+    verified_from: str
+    effective_from: str | None = None
+
+
+@app.post("/api/codes")
+def clause_add(body: NewClause, u: dict = Depends(auth.need("admin"))):
+    from . import code_register
+    try:
+        return code_register.add(body.model_dump(), u.get("name") or "office")
+    except ValueError as e:
+        raise HTTPException(400, str(e))
 
 
 class ClauseIn(BaseModel):

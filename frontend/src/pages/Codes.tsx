@@ -5,6 +5,7 @@ import { api } from '@/lib/api'
 import { useStore } from '@/lib/store'
 import { H1, T } from '@/components/Common'
 import { ClauseVersions } from '@/components/ClauseVersions'
+import { CodeRegister } from '@/components/CodeRegister'
 
 const GROUPS = ['IRC codes', 'Contract schedules', 'MoRTH, NHAI and consistency']
 const group = (c: string) => c.startsWith('IRC') ? GROUPS[0] : c.startsWith('Sch') ? GROUPS[1] : GROUPS[2]
@@ -33,11 +34,13 @@ export default function Codes() {
       </aside>
       <div className="min-h-0 min-w-0 flex-1 overflow-y-auto px-5 py-7 sm:px-10">
         <p className="max-w-[64ch] text-[14.5px] text-ink-2">Every limit a rule applies is recorded here, with where its value was verified. Each clause keeps its versions; findings cite the latest one.</p>
+        <CodeRegister onAdded={() => setK(x => x + 1)} />
         {!codes ? <div className="skeleton mt-6 h-96" /> : list.length === 0 ? <p className="mt-8 text-[15px] text-ink-2">No clause matches. <button className="font-semibold text-reg underline" onClick={() => { setQ(''); setPick(null) }}>Show all</button></p> : (
           <div className="mt-6 max-w-[920px] border-t-2 border-ink">
             {list.map(c => { const n = count(c.rules); return (
               <article key={c.id} className="grid gap-x-8 gap-y-1 border-b border-rule-2 py-5 md:grid-cols-[190px_minmax(0,1fr)]">
                 <div><div className="text-[15px] font-semibold text-ink">{c.code}</div><div className="text-[13px] text-ink-2">{c.clause}</div>
+                  {c.origin === 'officer' && <div className="mt-1 text-[12px] font-semibold text-reg">Added by an officer</div>}
                   {c.rules.length > 0 && <div className="mt-2 font-mono text-[12px] text-ink-3">{c.rules.join(' ')}</div>}
                   {n > 0 && <Link to={`/observations?obs=${review!.observations.find(o => c.rules.includes(o.rule_id))!.id}`} className="mt-0.5 block text-[12.5px] font-semibold no-underline hover:underline">{n} finding{n > 1 ? 's' : ''}</Link>}</div>
                 <div className="min-w-0"><h2 className="text-[18px] font-semibold leading-snug tracking-[-0.02em] text-ink">{c.title}</h2>
