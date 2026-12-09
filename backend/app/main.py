@@ -20,7 +20,7 @@ from pydantic import BaseModel
 from . import db
 from .benchmark import VERSION as BENCH_VERSION, run as run_benchmark
 from .config import CACHE, UPLOADS
-from . import ask as ask_dpr, carbon, consultants, interop, warehouse, workload, calibrate, coverage, land, privacy, revisions, safety, submission
+from . import ask as ask_dpr, carbon, consultants, interop, warehouse, workload, calibrate, batch, coverage, land, privacy, revisions, safety, submission
 from .evidence import find_file, render_page, sheet_window
 from .pipeline import discover, run_review
 from . import portfolio_report
@@ -404,6 +404,23 @@ def severity_calibration():
     """what officers' decisions say about each rule's severity"""
     fs = [{"id": o["id"], "rule_id": o["rule_id"], "severity": o["severity"]} for d in _reviewed() for o in d["observations"]]
     return calibrate.calibrate(fs, db.get_reviews(), {r.id: r.title for r in RULES})
+
+
+class BatchIn(BaseModel):
+    workers: int | None = None
+
+
+@app.post("/api/reviews/refresh")
+def reviews_refresh(body: BatchIn):
+    """review every corridor's DPR again from its files, in parallel"""
+    cids = [c["id"] for c in list_corridors() if has_dpr(c["id"]) and not c["id"].startswith("up-")]
+    db.log("reviews_refresh", {"dprs": len(cids), "workers": body.workers})
+    return batch.start(cids, body.workers)
+
+
+@app.get("/api/reviews/refresh")
+def reviews_refresh_state():
+    return batch.STATE
 
 
 @app.get("/api/rulepacks")
