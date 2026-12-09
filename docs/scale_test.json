@@ -1,0 +1,61 @@
+{
+ "date": "2026-12-09 10:07",
+ "machine": "Darwin arm64, 8 logical CPUs",
+ "python": "3.12.13",
+ "dprs": 18,
+ "pages": 1154,
+ "runs": [
+  {
+   "workers": 1,
+   "dprs": 18,
+   "errors": [],
+   "wall_seconds": 90.52,
+   "cpu_seconds": 90.48,
+   "pages": 1154,
+   "pages_per_second": 12.7,
+   "dprs_per_minute": 11.9,
+   "cpus": 8,
+   "speedup": 1.0,
+   "efficiency": 1.0
+  },
+  {
+   "workers": 2,
+   "dprs": 18,
+   "errors": [],
+   "wall_seconds": 48.13,
+   "cpu_seconds": 91.9,
+   "pages": 1154,
+   "pages_per_second": 24.0,
+   "dprs_per_minute": 22.4,
+   "cpus": 8,
+   "speedup": 1.88,
+   "efficiency": 0.94
+  },
+  {
+   "workers": 4,
+   "dprs": 18,
+   "errors": [],
+   "wall_seconds": 38.7,
+   "cpu_seconds": 142.71,
+   "pages": 1154,
+   "pages_per_second": 29.8,
+   "dprs_per_minute": 27.9,
+   "cpus": 8,
+   "speedup": 2.34,
+   "efficiency": 0.58
+  },
+  {
+   "workers": 7,
+   "dprs": 18,
+   "errors": [],
+   "wall_seconds": 25.3,
+   "cpu_seconds": 157.01,
+   "pages": 1154,
+   "pages_per_second": 45.6,
+   "dprs_per_minute": 42.7,
+   "cpus": 8,
+   "speedup": 3.58,
+   "efficiency": 0.51
+  }
+ ]
+}
