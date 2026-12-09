@@ -164,6 +164,11 @@ def post_review(obs_id: str, body: ReviewIn):
     return db.set_review(obs_id, body.status, body.officer, body.comment, body.severity, prev)
 
 
+@app.get("/api/audit/verify")
+def audit_verify():
+    return db.verify()
+
+
 @app.get("/api/audit")
 def get_audit(obs_id: str | None = None, limit: int = 200):
     return db.audit(limit, obs_id)
