@@ -1,6 +1,6 @@
 # Features
 
-**84 of 89 done** (11 of them verified) · 2 in progress · 3 not started
+**85 of 89 done** (11 of them verified) · 1 in progress · 3 not started
 
 Verified: tested and checked in the app. Done: built and working, with the limit noted. Drawings and BOQs have only been tested on documents PRAMAAN generated.
 
@@ -65,7 +65,7 @@ Verified: tested and checked in the app. Done: built and working, with the limit
 | 45 | Consultant quality index | Done | Fictional consultants, one DPR each; no turnaround time |
 | 46 | Screen: forest and environment | Done | Length of the alignment inside mapped forest and protected areas (OSM, ODbL), drawn on Design on imagery; labelled as a map screen, not the forest record |
 | 47 | Screen: drainage adequacy | Done | Waterways from OpenStreetMap crossing the alignment, against Schedule B bridges and culverts (rivers and canals need a bridge). A screen, not a hydraulic check: no catchment or discharge |
-| 48 | Screen: flood and soil | In progress | Wetlands and water bodies crossed, from OSM, on Design on imagery. Soil (ISRIC SoilGrids) not added: it is a new outside service and needs the owner's approval |
+| 48 | Screen: flood and soil | Done (flood only) | Wetlands and water bodies crossed, from OSM, on Design on imagery. Soil left out by the owner's decision (9 Dec 2026): no SoilGrids or other soil service |
 | 49 | Screen: seismic zone | Not started | Blocked: the IS 1893 zone map is not openly licensed and no synthetic DPR states a zone; zones will not be guessed |
 | 50 | Screen: railway and utility crossings | Done | Railways from OpenStreetMap crossing the alignment, against Schedule B structures; underground lines left out. Utility crossings are not covered: no open utility data |
 | 51 | Screen: heritage | Done | Heritage features from OpenStreetMap within 300 m, marked against the 100 m and 300 m areas of the AMASR Act; whether a site is protected is for the ASI |
