@@ -181,6 +181,12 @@ def _quantities(ctx):
             if v:
                 out.append((f"{names[-1]} on the main carriageway", rf"(?=.*(?:{pat}))(?=.*(?:{main}))(?!.*flyover)", "cum", ar[0] * v["mcw"] / 1000, 0.9, up,
                             f"{v['mcw']:g} mm over {ar[0]:,.0f} m² of flexible main carriageway (Schedule B lengths and widths)", [v["ev"], sb("tcs")[0]["ev"]]))
+        # subgrade runs under the whole formation, so it may be up to 60 % more than the paved area needs; never less
+        v = ctx.get("dpr_main", "pavement_flexible", "Subgrade")
+        if v and v.get("mcw"):
+            out.append(("Subgrade", r"\bsub-?\s?grade\b", "cum", (ar[0] + ar[1]) * v["mcw"] / 1000, 0.95, 1.6,
+                        f"{v['mcw']:g} mm under {ar[0] + ar[1]:,.0f} m² of main carriageway (Schedule B); the formation is wider, so up to 60 % more is accepted",
+                        [v["ev"], sb("tcs")[0]["ev"]]))
         for n, pat in (("PQC", r"pavement quality concrete|\bPQC\b"), ("DLC", r"dry lean|\bDLC\b")):
             v = ctx.get("dpr_main", "pavement_rigid", n)
             if v and v.get("mcw") and ar[1]:
@@ -204,7 +210,7 @@ def _quantities(ctx):
 
 
 @rule("CST-07", "BOQ quantities worked out again", "cost", "SCH-CONSIST",
-      "Pavement layers, kerb, culverts, underpasses, bridges and flyovers: the billed quantity against one worked out from Schedule B and the DPR.")
+      "Pavement layers, subgrade, kerb, culverts, underpasses, bridges and flyovers: the billed quantity against one worked out from Schedule B and the DPR.")
 def cst07(ctx, r):
     items = [(b, i) for b in bills(ctx) for i in b["items"]]
     for what, pat, unit, want, lo, hi, how, evs in _quantities(ctx):
