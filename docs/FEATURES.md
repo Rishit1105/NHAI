@@ -1,6 +1,6 @@
 # Features
 
-**41 of 89 done** · 6 in progress · 42 not started
+**42 of 89 done** · 7 in progress · 40 not started
 
 Verified: tested and checked in the app. Done: built and working, with the limit noted. Drawings and BOQs have only been tested on documents PRAMAAN generated.
 
@@ -108,8 +108,8 @@ Verified: tested and checked in the app. Done: built and working, with the limit
 | 73 | eOffice adapter | Not started |  |
 | 74 | Gati Shakti adapter | Not started |  |
 | 75 | Bhoomi Rashi adapter | Not started |  |
-| 76 | pramaan.observation.v1 schema | Not started |  |
-| 77 | Auth, roles and hash-chained audit | Not started |  |
+| 76 | pramaan.observation.v1 schema | Done | JSON Schema and export by API; no button in the app yet |
+| 77 | Auth, roles and hash-chained audit | In progress | Hash-chained audit and verify done; no sign-in or roles |
 | 78 | docker-compose | Not started |  |
 | 79 | Parallel processing and scale test | Not started |  |
 | 80 | YAML rule packs | Not started |  |
