@@ -24,6 +24,7 @@ const SafetyAudit = lazy(() => import('./pages/SafetyAudit'))
 const Revisions = lazy(() => import('./pages/Revisions'))
 const Ask = lazy(() => import('./pages/Ask'))
 const Land = lazy(() => import('./pages/Land'))
+const Carbon = lazy(() => import('./pages/Carbon'))
 const Consultants = lazy(() => import('./pages/Consultants'))
 const Brief = lazy(() => import('./pages/Brief'))
 const Submission = lazy(() => import('./pages/Submission'))
@@ -57,6 +58,7 @@ const router = createBrowserRouter([
     { path: 'safety', element: S(SafetyAudit) },
     { path: 'ask', element: S(Ask) },
     { path: 'land', element: S(Land) },
+    { path: 'carbon', element: S(Carbon) },
     { path: 'consultants', element: S(Consultants) },
     { path: 'revisions', element: S(Revisions) },
     { path: 'brief', element: S(Brief) },
