@@ -1,6 +1,6 @@
 # Features
 
-**71 of 89 done** (11 of them verified) · 1 in progress · 17 not started
+**76 of 89 done** (11 of them verified) · 1 in progress · 12 not started
 
 Verified: tested and checked in the app. Done: built and working, with the limit noted. Drawings and BOQs have only been tested on documents PRAMAAN generated.
 
@@ -25,8 +25,8 @@ Verified: tested and checked in the app. Done: built and working, with the limit
 | 15 | Writer: local-LLM observation text | Done | Falls back to the rule's wording |
 | 16 | Writer: figure verifier | Done | Checks figures and references, not every meaning |
 | 17 | Codes: versioned clause records | Not started |  |
-| 18 | Codes: circular upload and re-check | Not started |  |
-| 19 | Codes: knowledge graph | Not started |  |
+| 18 | Codes: circular upload and re-check | Done | Rule packs page: record a circular (number, date, subject, PDF kept locally with SHA-256) and the rule pack that carries it; Apply makes the pack active, re-runs every DPR and keeps a per-DPR report of findings added, removed and re-graded. PRAMAAN does not interpret a circular itself |
+| 19 | Codes: knowledge graph | Done | `/graph`: codes → clauses → rules → documents read → DPRs with findings, from what is already held; hover or pin a node to follow it |
 | 20 | Codes: wider IRC coverage | Not started |  |
 | 21 | Docs: concept note | Done | 3 pages |
 | 22 | Docs: technical documentation | Done | 8 pages |
@@ -63,7 +63,7 @@ Verified: tested and checked in the app. Done: built and working, with the limit
 |---|---|---|---|
 | 44 | DPR revision tracker | Verified | Synthetic revisions only; no real resubmission seen yet |
 | 45 | Consultant quality index | Done | Fictional consultants, one DPR each; no turnaround time |
-| 46 | Screen: forest and environment | Not started |  |
+| 46 | Screen: forest and environment | Done | Length of the alignment inside mapped forest and protected areas (OSM, ODbL), drawn on Design on imagery; labelled as a map screen, not the forest record |
 | 47 | Screen: drainage adequacy | Done | Waterways from OpenStreetMap crossing the alignment, against Schedule B bridges and culverts (rivers and canals need a bridge). A screen, not a hydraulic check: no catchment or discharge |
 | 48 | Screen: flood and soil | Not started |  |
 | 49 | Screen: seismic zone | Not started |  |
@@ -73,8 +73,8 @@ Verified: tested and checked in the app. Done: built and working, with the limit
 | 53 | Sustainability | Done | UK 2026 factors (OGL); asphalt, aggregates and concrete only, about a third of the BOQ by cost; no fly ash or steel slag factor |
 | 54 | Land acquisition estimator | Done | By land use; no village boundaries |
 | 55 | Ask the DPR | Done | Quotes lines from the DPR; does not write its own sentences |
-| 56 | Voice input | Not started |  |
-| 57 | Bilingual observation memo | Not started |  |
+| 56 | Voice input | Done | Microphone on Ask the DPR; Whisper base via faster-whisper on this machine, no audio leaves it. English reliable; Hindi rough with this model size |
+| 57 | Bilingual observation memo | Done | `/api/memo.html`, linked from Observations: Hindi and English frame, findings kept verbatim in English (stated on the memo), accepted findings only once any are decided, synthetic and draft banners |
 | 58 | Workload and SLA board | Done | Days allowed is an office setting (21 to start), counted from when PRAMAAN first opens the DPR |
 
 ## Phase 4 · AI/ML depth
