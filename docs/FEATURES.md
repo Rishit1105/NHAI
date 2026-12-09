@@ -1,6 +1,6 @@
 # Features
 
-**82 of 89 done** (11 of them verified) · 1 in progress · 6 not started
+**84 of 89 done** (11 of them verified) · 2 in progress · 3 not started
 
 Verified: tested and checked in the app. Done: built and working, with the limit noted. Drawings and BOQs have only been tested on documents PRAMAAN generated.
 
@@ -65,7 +65,7 @@ Verified: tested and checked in the app. Done: built and working, with the limit
 | 45 | Consultant quality index | Done | Fictional consultants, one DPR each; no turnaround time |
 | 46 | Screen: forest and environment | Done | Length of the alignment inside mapped forest and protected areas (OSM, ODbL), drawn on Design on imagery; labelled as a map screen, not the forest record |
 | 47 | Screen: drainage adequacy | Done | Waterways from OpenStreetMap crossing the alignment, against Schedule B bridges and culverts (rivers and canals need a bridge). A screen, not a hydraulic check: no catchment or discharge |
-| 48 | Screen: flood and soil | Not started |  |
+| 48 | Screen: flood and soil | In progress | Wetlands and water bodies crossed, from OSM, on Design on imagery. Soil (ISRIC SoilGrids) not added: it is a new outside service and needs the owner's approval |
 | 49 | Screen: seismic zone | Not started | Blocked: the IS 1893 zone map is not openly licensed and no synthetic DPR states a zone; zones will not be guessed |
 | 50 | Screen: railway and utility crossings | Done | Railways from OpenStreetMap crossing the alignment, against Schedule B structures; underground lines left out. Utility crossings are not covered: no open utility data |
 | 51 | Screen: heritage | Done | Heritage features from OpenStreetMap within 300 m, marked against the 100 m and 300 m areas of the AMASR Act; whether a site is protected is for the ASI |
@@ -83,9 +83,9 @@ Verified: tested and checked in the app. Done: built and working, with the limit
 |---|---|---|---|
 | 59 | Document classifier | Done | TF-IDF and logistic regression on content; places files the name rules cannot and flags misnamed files. 198 of 198 held-out synthetic documents correct; one generator's layouts |
 | 60 | Engineering NER | Done | Written rules for chainages, codes, clauses, quantities, amounts, layers, structures, lanes; 40 hand-labelled sentences (rules tuned on them). Index of each DPR on Ask the DPR |
-| 61 | Table extraction model | Not started |  |
+| 61 | Table extraction model | Done (measured) | Cell accuracy on 3 tables × 9 synthetic DPRs (8,216 cells): PRAMAAN reader 100%, PyMuPDF table finder 64.9%. No learned model: Table Transformer needs PyTorch, too large for this disk. Synthetic, unruled tables only |
 | 62 | Severity calibration | Done | Wilson interval on officer decisions; no decisions yet, so it suggests nothing |
-| 63 | Agentic orchestration | Not started |  |
+| 63 | Agentic orchestration | Done | `/agents`: planner, per-document extractors, checker, critic, writer as a deterministic state machine with a live, fingerprinted trace. Critic re-reads cited regions of Critical/Major findings: 141 confirmed, 8 worked out, 0 false alarms across 9 DPRs |
 | 64 | RAG evaluation | Done | 72 questions with true values from the generator; 100% found at rank 1, 45 of 45 unanswerable refused; synthetic only |
 | 65 | Overrun model: SHAP and calibration | Done | Exact SHAP from XGBoost; ECE for late-by-12; cost calibration after the next retrain |
 
