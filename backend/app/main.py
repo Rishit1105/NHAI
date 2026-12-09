@@ -601,6 +601,7 @@ def site_screens(cid: str = "nh753b"):
     out = screens.screen(cid, r)
     out["synthetic"] = is_synthetic(cid)
     out["forest"] = screens.forest(cid) if screens.forest_available(cid) else None
+    out["wet"] = screens.wet(cid) if screens.wet_available(cid) else None
     return out
 
 

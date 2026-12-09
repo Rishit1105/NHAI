@@ -199,10 +199,31 @@ def forest_available(cid: str) -> bool:
     return (OSM / f"{cid}_forest.json").exists()
 
 
+def wet_available(cid: str) -> bool:
+    return (OSM / f"{cid}_wet.json").exists()
+
+
+def _forest_kind(tags: dict) -> str:
+    return "protected area" if tags.get("boundary") == "protected_area" or tags.get("leisure") == "nature_reserve" else "forest"
+
+
+def _wet_kind(tags: dict) -> str:
+    return "wetland" if tags.get("natural") == "wetland" else "water body"
+
+
 def forest(cid: str, step: float = 20.0) -> dict:
     """how much of the alignment runs through mapped forest or protected areas, and where"""
+    return _through(cid, "_forest", _forest_kind, step)
+
+
+def wet(cid: str, step: float = 20.0) -> dict:
+    """how much of the alignment runs through mapped wetlands, lakes, ponds and reservoirs, and where"""
+    return _through(cid, "_wet", _wet_kind, step)
+
+
+def _through(cid: str, suffix: str, kind_of, step: float) -> dict:
     corr = json.loads((CORR / f"{cid}.json").read_text("utf-8"))
-    osm = json.loads((OSM / f"{cid}_forest.json").read_text("utf-8"))
+    osm = json.loads((OSM / f"{cid}{suffix}.json").read_text("utf-8"))
     pts = corr["points"]
     samples = []
     ch = pts[0]["ch"]
@@ -219,7 +240,7 @@ def forest(cid: str, step: float = 20.0) -> dict:
         lons = [p[1] for r in rings for p in r]
         box = (min(lats), max(lats), min(lons), max(lons))
         hit = [c for c, la, lo in samples if box[0] <= la <= box[1] and box[2] <= lo <= box[3] and any(_inside(la, lo, r) for r in rings)]
-        kind = "protected area" if tags.get("boundary") == "protected_area" or tags.get("leisure") == "nature_reserve" else "forest"
+        kind = kind_of(tags)
         runs = []
         for c in hit:
             if runs and c - runs[-1][1] <= step * 1.5:
@@ -231,5 +252,6 @@ def forest(cid: str, step: float = 20.0) -> dict:
                       "lat": sum(lats) / len(lats), "lon": sum(lons) / len(lons)})
     areas.sort(key=lambda a: -a["crossed_m"])
     return {"cid": cid, "fetched": osm.get("fetched"), "licence": osm.get("licence"), "step_m": step, "areas": areas,
-            "summary": {"areas": len(areas), "crossed": sum(a["crossed_m"] > 0 for a in areas), "forest_m": sum(a["crossed_m"] for a in areas if a["kind"] == "forest"),
-                        "protected_m": sum(a["crossed_m"] for a in areas if a["kind"] == "protected area")}}
+            "summary": {"areas": len(areas), "crossed": sum(a["crossed_m"] > 0 for a in areas),
+                        **{k.replace(" ", "_").replace("protected_area", "protected") + "_m": sum(a["crossed_m"] for a in areas if a["kind"] == k)
+                           for k in ("forest", "protected area", "wetland", "water body")}}}

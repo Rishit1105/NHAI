@@ -10,9 +10,11 @@ interface Near { kind: string; ch: number; gap_m: number; ev: Evidence | null }
 interface Cross { kind: 'waterway' | 'railway'; type: string; name: string | null; osm: string; ch: number; lat: number; lon: number; near_m: number; nearest: Near | null; covered: boolean }
 interface Her { name: string | null; type: string; osm: string; lat: number; lon: number; ch: number; distance_m: number; zone: 'prohibited' | 'regulated' }
 interface Struct { ch: number; kind: string; lat: number; lon: number; ev: Evidence | null }
-interface Area { name: string | null; kind: 'forest' | 'protected area'; designation: string | null; osm: string; crossed_m: number; runs: { from: number; to: number }[] }
+interface Area { name: string | null; kind: 'forest' | 'protected area' | 'wetland' | 'water body'; designation: string | null; osm: string; crossed_m: number; runs: { from: number; to: number }[] }
+const COLOR: Record<Area['kind'], string> = { forest: '#16a34a', 'protected area': '#7c3aed', wetland: '#0e7490', 'water body': '#2563eb' }
 interface Data {
   forest: null | { fetched: string; areas: Area[]; summary: { areas: number; crossed: number; forest_m: number; protected_m: number } }
+  wet: null | { fetched: string; areas: Area[]; summary: { areas: number; crossed: number; wetland_m: number; water_body_m: number } }
   alignment: [number, number, number][]; structures: Struct[]; crossings: Cross[]; heritage: Her[]; fetched: string; licence: string; synthetic: boolean
   summary: { waterways: number; waterways_uncovered: number; railways: number; railways_uncovered: number; heritage: number; heritage_100: number }
 }
@@ -71,9 +73,9 @@ export default function Overlay() {
           <svg className="absolute inset-0 h-full w-full" aria-label={`Map at ${fmtCh(here)}`}>
             <polyline points={line.map(p => p.join(',')).join(' ')} fill="none" stroke="#fff" strokeWidth={7} strokeOpacity={0.85} />
             <polyline points={line.map(p => p.join(',')).join(' ')} fill="none" stroke="#e2641a" strokeWidth={3} />
-            {d.forest?.areas.flatMap(a => a.runs.map(r => {
+            {[...(d.forest?.areas ?? []), ...(d.wet?.areas ?? [])].flatMap(a => a.runs.map(r => {
               const seg = d.alignment.filter(p => p[0] >= r.from && p[0] <= r.to).map(p => P(p[1], p[2]))
-              return seg.length > 1 && <polyline key={a.osm + r.from} points={seg.map(p => p.join(',')).join(' ')} fill="none" stroke={a.kind === 'forest' ? '#16a34a' : '#7c3aed'} strokeWidth={6} strokeOpacity={0.9}><title>{`${a.name ?? a.kind}: ${fmtCh(r.from)} to ${fmtCh(r.to)}`}</title></polyline>
+              return seg.length > 1 && <polyline key={a.osm + r.from} points={seg.map(p => p.join(',')).join(' ')} fill="none" stroke={COLOR[a.kind]} strokeWidth={6} strokeOpacity={0.9}><title>{`${a.name ?? a.kind}: ${fmtCh(r.from)} to ${fmtCh(r.to)}`}</title></polyline>
             }))}
             {d.structures.map(st => { const p = P(st.lat, st.lon); return inView(p) && <g key={st.kind + st.ch} transform={`translate(${p[0]},${p[1]})`}>
               <rect x={-6} y={-6} width={12} height={12} fill="#1f5f94" stroke="#fff" strokeWidth={1.5} />
@@ -98,6 +100,8 @@ export default function Overlay() {
             <span className="flex items-center gap-1"><span className="h-2.5 w-2.5 rotate-45 bg-[#7c3aed]" />heritage</span>
             {d.forest && <span className="flex items-center gap-1"><span className="h-1.5 w-4 bg-[#16a34a]" />through forest</span>}
             {d.forest && <span className="flex items-center gap-1"><span className="h-1.5 w-4 bg-[#7c3aed]" />through a protected area</span>}
+            {d.wet && <span className="flex items-center gap-1"><span className="h-1.5 w-4 bg-[#0e7490]" />through a wetland</span>}
+            {d.wet && <span className="flex items-center gap-1"><span className="h-1.5 w-4 bg-[#2563eb]" />through a water body</span>}
           </div>
           <div className="absolute bottom-2 right-2 bg-paper/90 px-2 py-0.5 text-[10.5px] text-ink-3">Imagery © Esri · Features © OpenStreetMap contributors (ODbL)</div>
         </div>
@@ -123,6 +127,12 @@ export default function Overlay() {
             <div className="text-[12px] text-ink-2">{d.forest.summary.crossed ? <><span className="num font-semibold">{(d.forest.summary.forest_m / 1000).toFixed(2)} km</span> through mapped forest, <span className="num font-semibold">{(d.forest.summary.protected_m / 1000).toFixed(2)} km</span> through protected areas. Diverting forest land needs clearance; check the forest records, not just the map.</> : 'The alignment does not cross any mapped forest or protected area.'}</div>
             <ul className="mt-1.5 space-y-1">{d.forest.areas.filter(a => a.crossed_m > 0).slice(0, 6).map(a => <li key={a.osm}>
               <button className="text-left text-[12px] text-ink hover:text-reg" onClick={() => setCh(a.runs[0].from)}><b className="font-semibold">{a.name ?? (a.kind === 'forest' ? 'Unnamed forest' : 'Unnamed protected area')}</b> · {a.kind}{a.designation && `, ${a.designation}`} · <span className="num">{a.crossed_m} m</span> from {fmtCh(a.runs[0].from)}</button></li>)}</ul>
+          </div>}
+          {d.wet && <div className="border-t border-rule-2 px-3 py-2.5">
+            <div className="text-[13px] font-semibold text-ink">Wet ground</div>
+            <div className="text-[12px] text-ink-2">{d.wet.summary.crossed ? <><span className="num font-semibold">{(d.wet.summary.wetland_m / 1000).toFixed(2)} km</span> through mapped wetland, <span className="num font-semibold">{(d.wet.summary.water_body_m / 1000).toFixed(2)} km</span> across lakes, ponds or reservoirs. Embankment over wet ground needs ground improvement, cross drainage and a check of the design flood level.</> : `The alignment does not cross any mapped wetland or water body; ${d.wet.summary.areas} lie within 500 m.`}</div>
+            <ul className="mt-1.5 space-y-1">{d.wet.areas.filter(a => a.crossed_m > 0).slice(0, 6).map(a => <li key={a.osm}>
+              <button className="text-left text-[12px] text-ink hover:text-reg" onClick={() => setCh(a.runs[0].from)}><b className="font-semibold">{a.name ?? (a.kind === 'wetland' ? 'Unnamed wetland' : 'Unnamed water body')}</b> · {a.kind} · <span className="num">{a.crossed_m} m</span> from {fmtCh(a.runs[0].from)}</button></li>)}</ul>
           </div>}
           <p className="border-t border-rule px-3 py-2 text-[11.5px] leading-relaxed text-ink-3">"Near" is PRAMAAN's own screening distance: 300 m for a river, 200 m for a canal, 150 m for a stream, 250 m for a railway. Rivers and canals need a bridge, not a culvert. OpenStreetMap is community-mapped and may be incomplete.</p>
         </aside>

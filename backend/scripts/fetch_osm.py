@@ -2,6 +2,7 @@
 
     python scripts/fetch_osm.py [cid ...]            waterways, railways, heritage
     python scripts/fetch_osm.py --forest [cid ...]   forest land and protected areas
+    python scripts/fetch_osm.py --wet [cid ...]      wetlands, lakes, ponds and reservoirs
 
 Sends only points along the corridor's public alignment (data/corridors/*.json) to the Overpass API; never DPR content.
 Saves data/osm/<cid>.json: waterways, railways and heritage features within RADIUS m of the alignment.
@@ -62,11 +63,25 @@ def query_forest(poly):
 out tags geom;"""
 
 
+def query_wet(poly):
+    a = f"(around:{RADIUS},{poly})"
+    return f"""[out:json][timeout:240];
+(
+  way["natural"="wetland"]{a};
+  relation["natural"="wetland"]{a};
+  way["natural"="water"]{a};
+  relation["natural"="water"]{a};
+  way["landuse"="reservoir"]{a};
+  way["landuse"="basin"]{a};
+);
+out tags geom;"""
+
+
 def main(cids):
     OUT.mkdir(parents=True, exist_ok=True)
-    forest = "--forest" in cids
+    mode = next((c for c in cids if c in ("--forest", "--wet")), None)
     cids = [c for c in cids if not c.startswith("--")] or sorted(p.stem for p in CORR.glob("*.json"))
-    q, suffix = (query_forest, "_forest") if forest else (query, "")
+    q, suffix = {"--forest": (query_forest, "_forest"), "--wet": (query_wet, "_wet")}.get(mode, (query, ""))
     for cid in cids:
         r = None
         for attempt in range(4):

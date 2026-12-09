@@ -28,7 +28,7 @@ def _osm_dates() -> list[str]:
 
 def rows() -> list[dict]:
     corr = _count(DATA / "corridors", "*.json")
-    osm = len([p for p in (DATA / "osm").glob("*.json") if not p.stem.endswith("_forest")]) if (DATA / "osm").exists() else 0
+    osm = len([p for p in (DATA / "osm").glob("*.json") if not p.stem.endswith(("_forest", "_wet"))]) if (DATA / "osm").exists() else 0
     tiles = _count(CACHE / "tiles", "**/*") if (CACHE / "tiles").exists() else 0
     return [
         {"name": "OpenStreetMap: corridor alignments", "url": "https://www.openstreetmap.org/copyright", "use": "Alignments of the nine corridors",

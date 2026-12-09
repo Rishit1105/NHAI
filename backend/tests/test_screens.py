@@ -58,3 +58,12 @@ def test_forest_length_through_a_polygon(tmp_path, monkeypatch):
     a = f["areas"][0]
     assert a["kind"] == "protected area" and abs(a["crossed_m"] - 1000) <= 40 and len(a["runs"]) == 1 and abs(a["runs"][0]["from"] - 1000) <= 20
     assert f["summary"]["protected_m"] == a["crossed_m"]
+
+
+def test_wetland_kinds(tmp_path, monkeypatch):
+    sq = [(27.99, lon_at(500)), (27.99, lon_at(800)), (28.01, lon_at(800)), (28.01, lon_at(500)), (27.99, lon_at(500))]
+    way = {"type": "way", "id": 9, "tags": {"natural": "water", "water": "pond"}, "geometry": [{"lat": a, "lon": b} for a, b in sq]}
+    setup(tmp_path, monkeypatch, [])
+    (tmp_path / "osm" / "t_wet.json").write_text(json.dumps({"fetched": "x", "elements": [way]}))
+    w = S.wet("t")
+    assert w["areas"][0]["kind"] == "water body" and abs(w["summary"]["water_body_m"] - 300) <= 40 and w["summary"]["wetland_m"] == 0
