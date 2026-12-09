@@ -89,6 +89,7 @@ export default function Accuracy() {
           </div>
         </div>
         <Reading />
+        <Tables />
         <Officers />
       </>}
       {!b && <div className="mt-8"><div className="skeleton h-28 w-72" /><p className="mt-4 text-[14px] text-ink-2">{busy ? 'Planting errors and running the checks. This takes a few seconds.' : 'The test did not run. Try again.'}</p></div>}
@@ -114,6 +115,26 @@ function Reading() {
       {e.wrong.length > 0 && <table className="tbl mt-4"><thead><tr><th>DPR</th><th>Field</th><th className="r">True</th><th className="r">Read</th></tr></thead>
         <tbody>{e.wrong.map(w => <tr key={w.cid + w.field}><td>{w.cid}</td><td>{w.field}</td><td className="r num">{w.true}</td><td className="r num">{w.read ?? 'not found'}</td></tr>)}</tbody></table>}
       <p className="mt-3 max-w-[70ch] text-[12.5px] text-ink-3">These are clean text PDFs and workbooks laid out by one generator, so a perfect score here says the reader handles that layout, not that it will read every consultant's DPR. Scanned pages and other layouts need a hand-checked set from real DPRs, which this machine does not have.</p>
+    </section>
+  )
+}
+
+interface Rd { cells: number; correct: number; accuracy: number; rows: number; rows_exact: number }
+
+/** table reading: cell accuracy of two readers against tables the generator printed */
+function Tables() {
+  const t = useJson<{ readers: Record<'pramaan' | 'pymupdf', Rd>; corridors: string[] }>('/api/accuracy/tables').data
+  if (!t) return null
+  const { pramaan: a, pymupdf: b } = t.readers
+  return (
+    <section className="mt-12 border-t border-rule pt-8">
+      <h2 className="text-[22px] font-semibold tracking-[-0.03em] text-ink">Reading tables</h2>
+      <p className="mt-1 max-w-[70ch] text-[14px] leading-relaxed text-ink-2">Three tables in each of {t.corridors.length} synthetic DPRs (the TCS schedule, and Schedule B's TCS and service-road tables), cell by cell against the rows the generator printed. PRAMAAN's own reader is compared with PyMuPDF's table finder, the kind of library tool usually used for this.</p>
+      <Figures>
+        <Stat label="PRAMAAN reader, cells right" value={`${a.correct.toLocaleString('en-IN')} / ${a.cells.toLocaleString('en-IN')}`} sub={`${pct(a.accuracy, 1)} · ${a.rows_exact} of ${a.rows} rows exact`} />
+        <Stat label="PyMuPDF table finder" value={`${b.correct.toLocaleString('en-IN')} / ${b.cells.toLocaleString('en-IN')}`} sub={`${pct(b.accuracy, 1)} · ${b.rows_exact} of ${b.rows} rows exact`} />
+      </Figures>
+      <p className="mt-3 max-w-[70ch] text-[12.5px] text-ink-3">These tables have no ruling lines and come from PRAMAAN's own generator, which suits PRAMAAN's reader. A learned table model (such as Table Transformer) was not tried: it needs PyTorch and a model download larger than this machine has room for. Ruled or scanned tables from real DPRs need their own hand-checked set.</p>
     </section>
   )
 }

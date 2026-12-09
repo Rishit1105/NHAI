@@ -561,6 +561,23 @@ def accuracy_extraction():
     return extract_eval.evaluate(cids)
 
 
+@app.get("/api/accuracy/tables")
+def accuracy_tables():
+    """cell accuracy of two table readers against tables the synthetic generator printed"""
+    from . import table_eval
+    cids = [c["id"] for c in list_corridors() if is_synthetic(c["id"])]
+    key = ("tables", tuple(cids))
+    if key not in _ACC:
+        r = table_eval.evaluate(cids)
+        for v in r["readers"].values():
+            v.pop("tables")
+        _ACC[key] = r
+    return _ACC[key]
+
+
+_ACC: dict = {}
+
+
 @app.get("/api/accuracy/precision")
 def accuracy_precision():
     """how many decided findings officers accepted, with a 90 % interval"""
