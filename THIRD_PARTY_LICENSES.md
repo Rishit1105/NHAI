@@ -23,6 +23,7 @@ What PRAMAAN is built with, checked on 8 December 2026 against each package's ow
 | faster-whisper, CTranslate2 (voice input, optional) | MIT |
 | PyAV (decodes recordings) | BSD-3-Clause |
 | python-docx (the memo as a Word file) | MIT |
+| pandoc (builds the submission PDFs on the developer's machine; not shipped) | GPL-2.0-or-later |
 | Whisper "base" weights, CTranslate2 conversion `Systran/faster-whisper-base` (in `backend/data/models/whisper-base`, not in the repo) | MIT |
 
 ## Container images, pulled by `docker compose` and not in this repository
