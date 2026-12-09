@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { ChevronDown, Info, RotateCcw } from 'lucide-react'
-import { api, type OverrunInfo, type OverrunInput, type OverrunOut } from '@/lib/api'
+import { api, type OverrunInfo, type OverrunInput, type OverrunOut, type OverrunWhy, type ShapPart } from '@/lib/api'
 import { useStore } from '@/lib/store'
 import { PageHeader, Stat } from '@/components/Common'
 
@@ -32,6 +32,9 @@ export default function Forecast() {
   const [out, setOut] = useState<OverrunOut | null>(null)
   const [busy, setBusy] = useState(false)
   const [more, setMore] = useState(false)
+  const [why, setWhy] = useState<OverrunWhy | null>(null)
+  const [cal, setCal] = useState<{ late12: { ece: number | null } } | null>(null)
+  useEffect(() => { api.overrunCalibration().then(setCal).catch(() => {}) }, [])
   const seq = useRef(0)
 
   useEffect(() => { api.overrunInfo().then(setInfo).catch(e => setErr(String(e.message ?? e))) }, [])
@@ -43,6 +46,7 @@ export default function Forecast() {
     const n = ++seq.current
     setBusy(true)
     const t = setTimeout(() => {
+      api.overrunExplain(x).then(w => { if (n === seq.current) setWhy(w) }).catch(() => setWhy(null))
       api.overrun(x).then(r => { if (n === seq.current) { setOut(r); setErr(null) } })
         .catch(e => { if (n === seq.current) setErr(String(e.message ?? e)) })
         .finally(() => { if (n === seq.current) setBusy(false) })
@@ -147,6 +151,15 @@ export default function Forecast() {
                 </div>
               </div>
 
+              {why && <div className="border-t border-rule-2 pt-5">
+                <div className="text-[18px] font-semibold tracking-[-0.02em] text-ink">Why the model says this</div>
+                <div className="text-[11.5px] text-ink-3">Exact SHAP values from the trees: each input's push, in log-odds, from the average project to this one. They add up to the forecast.</div>
+                <div className="mt-4 grid gap-8 md:grid-cols-2">
+                  <Shap part={why.cost} head="Cost more than 5% over sanction" fmt={p => `${Math.round(p * 100)}%`} />
+                  <Shap part={why.time} head={`Monthly chance of finishing, months ${why.time.window?.[0]} to ${why.time.window?.[1]}`} fmt={p => `${(p * 100).toFixed(1)}%`} note="Green finishes sooner, red later." upIsGood />
+                </div>
+              </div>}
+
               <div className="panel">
                 <button className="flex w-full items-center justify-between px-4 py-2.5 text-left" onClick={() => setMore(m => !m)}>
                   <span className="flex items-center gap-2 text-[13px] font-semibold text-ink"><Info size={14} className="text-reg" />How far to trust this</span>
@@ -158,7 +171,7 @@ export default function Forecast() {
                 <AnimatePresence initial={false}>
                   {more && info && (
                     <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.28, ease: EASE }} className="overflow-hidden">
-                      <Trust info={info} />
+                      <Trust info={info} ece={cal?.late12.ece ?? null} />
                     </motion.div>
                   )}
                 </AnimatePresence>
@@ -255,7 +268,7 @@ function Drivers({ rows, unit }: { rows: { text: string; v: number; sub: string 
   )
 }
 
-function Trust({ info }: { info: OverrunInfo }) {
+function Trust({ info, ece }: { info: OverrunInfo; ece: number | null }) {
   const m = info.metrics
   return (
     <div className="grid gap-5 border-t border-rule px-4 py-4 text-[12px] text-ink-2 lg:grid-cols-3">
@@ -286,7 +299,7 @@ function Trust({ info }: { info: OverrunInfo }) {
             </div>
           ))}
         </div>
-        <div className="mt-1 text-[10.5px] text-ink-4">bar = observed share, line = predicted, five groups of projects</div>
+        <div className="mt-1 text-[10.5px] text-ink-4">bar = observed share, line = predicted, five groups of projects{ece != null && <>; expected calibration error <b className="num text-ink">{(ece * 100).toFixed(1)} pts</b></>}</div>
       </div>
       <div>
         <div className="mb-1.5 font-semibold text-ink">Limits</div>
@@ -298,6 +311,22 @@ function Trust({ info }: { info: OverrunInfo }) {
           <li>Average effect of each input on the finish date: {info.importance.slice(0, 4).map(d => `${d.label.toLowerCase()} ${d.months.toFixed(1)} mo`).join(', ')}.</li>
         </ul>
       </div>
+    </div>
+  )
+}
+
+function Shap({ part, head, fmt, note, upIsGood }: { part: ShapPart; head: string; fmt: (p: number) => string; note?: string; upIsGood?: boolean }) {
+  const top = Math.max(...part.rows.map(r => Math.abs(r.logodds)), 0.01)
+  return (
+    <div>
+      <div className="text-[13.5px] font-semibold text-ink">{head}</div>
+      <div className="mt-1 text-[12px] text-ink-3">Average project <b className="num text-ink">{fmt(part.base_p)}</b>, this one <b className="num text-ink">{fmt(part.p)}</b>.{note && ` ${note}`}</div>
+      <ul className="mt-3 space-y-1.5">{part.rows.map(r => (
+        <li key={r.feature} className="grid grid-cols-[minmax(0,1fr)_120px_48px] items-center gap-2 text-[12.5px]">
+          <span className="truncate text-ink-2" title={r.text}>{r.text}</span>
+          <span className="relative h-3 bg-rule"><span className="absolute top-0 h-full" style={{ left: r.logodds < 0 ? `${50 - (Math.abs(r.logodds) / top) * 50}%` : '50%', width: `${(Math.abs(r.logodds) / top) * 50}%`, background: (r.logodds > 0) !== !!upIsGood ? 'var(--color-crit)' : 'var(--color-ok)' }} /><span className="absolute inset-y-0 left-1/2 w-px bg-ink-3" /></span>
+          <span className="num text-right text-ink">{r.logodds > 0 ? '+' : ''}{r.logodds.toFixed(2)}</span>
+        </li>))}</ul>
     </div>
   )
 }

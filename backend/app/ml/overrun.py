@@ -361,6 +361,11 @@ def train(n_iter=10, seed=11):
         if best_c is None or a > best_c[0]:
             best_c = (a, hp, oof)
     cost_auc, hp_cost, oof_cost = best_c
+    cb = np.quantile(oof_cost, np.linspace(0, 1, 6))
+    calib_cost = []
+    for a, b in zip(cb[:-1], cb[1:]):
+        kk = (oof_cost >= a) & (oof_cost <= b)
+        calib_cost.append({"predicted": round(float(oof_cost[kk].mean()), 3), "observed": round(float(yc[kk].mean()), 3), "n": int(kk.sum())})
     cost_model = xgb.XGBClassifier(**PARAMS, **hp_cost).fit(Xc, yc)
 
     MODELS.mkdir(exist_ok=True)
@@ -390,9 +395,9 @@ def train(n_iter=10, seed=11):
             "hazard_auc": round(ev["hazard_auc"], 3), "hazard_auc_clock_only": round(clock_only["hazard_auc"], 3),
             "hazard_auc_same_clock": round(ev["same_clock"], 3), "hazard_auc_same_clock_clock_only": round(clock_only["same_clock"], 3),
             "cost_auc": round(cost_auc, 3), "cost_ap": round(average_precision_score(yc, oof_cost), 3),
-            "cost_rate": round(float(yc.mean()), 3),
+            "cost_rate": round(float(yc.mean()), 3), "cost_brier": round(float(np.mean((oof_cost - yc) ** 2)), 3),
         },
-        "calibration": calib,
+        "calibration": calib, "calibration_cost": calib_cost,
         "observed_delay_completed": {"n": int(len(done)),
                                      "median": float(np.median(done.event - done.orig_end)) if len(done) else None},
         "cost_overrun_when_it_happens": {"median_pct": round(float(np.median(pos)), 1) if len(pos) else 0.0,
@@ -536,6 +541,71 @@ def predict(inputs: dict) -> dict:
         "features": {k: (None if isinstance(v, float) and v != v else v) for k, v in f.items()},
         "risk": "High" if p_late >= 0.5 else "Medium" if p_late >= 0.25 else "Low",
     }
+
+
+# ----------------------------------------------------------------------------- explanations (exact TreeSHAP)
+GROUP = {"north_east": "state", "hill_state": "state", "elapsed": "clock", "elapsed_ratio": "clock", "past_plan": "clock"}
+
+
+def _contribs(booster, X):
+    """XGBoost's built-in TreeSHAP: one column per feature and a last column for the base value, in log-odds"""
+    return booster.predict(_xgb().DMatrix(X, enable_categorical=True), pred_contribs=True)
+
+
+def _rows(names, phi, f, top=8):
+    agg: dict[str, float] = {}
+    for n, v in zip(names, phi):
+        agg[GROUP.get(n, n)] = agg.get(GROUP.get(n, n), 0.0) + float(v)
+    out = []
+    for k, v in agg.items():
+        if k == "clock":
+            out.append({"feature": "clock", "label": "Months since sanction", "text": "Where in its life the project is", "logodds": round(v, 3)})
+        else:
+            out.append({"feature": k, "label": LABELS[k], "text": _phrase(k, f[k]), "logodds": round(v, 3)})
+    out.sort(key=lambda r: -abs(r["logodds"]))
+    rest = out[top:]
+    out = out[:top]
+    if rest:
+        out.append({"feature": "other", "label": "Everything else", "text": f"{len(rest)} smaller inputs together", "logodds": round(sum(r["logodds"] for r in rest), 3)})
+    return out
+
+
+def explain(inputs: dict) -> dict:
+    """Why the model says what it says for this project, as exact SHAP values (log-odds; they add up to the prediction).
+
+    cost: the chance that the cost ends more than 5 % over sanction.
+    time: the monthly chance of completion, averaged over the 12 months after the planned finish, which decide whether
+          the project ends more than a year late. A negative value means a later finish."""
+    c = _load()
+    meta, f = c["meta"], featurise(inputs)
+    cats = meta["categories"]
+    b = c["cost_overrun"]
+    X = _frame([{k: f[k] for k in PROJECT}], cats)[b.feature_names]
+    phi = _contribs(b, X)[0]
+    base, total = float(phi[-1]), float(phi.sum())
+    cost = {"base_logodds": round(base, 3), "logodds": round(total, 3), "p": round(1 / (1 + math.exp(-total)), 3),
+            "base_p": round(1 / (1 + math.exp(-base)), 3), "rows": _rows(b.feature_names, phi[:-1], f)}
+    h = c["time_hazard"]
+    plan = f["duration"]
+    rows = [{**f, "elapsed": float(e), "elapsed_ratio": e / plan, "past_plan": float(e - plan)} for e in range(int(plan), int(plan) + 12)]
+    Xt = _frame(rows, cats)[h.feature_names]
+    pt = _contribs(h, Xt).mean(axis=0)
+    tb, tt = float(pt[-1]), float(pt.sum())
+    time_ = {"base_logodds": round(tb, 3), "logodds": round(tt, 3), "p": round(1 / (1 + math.exp(-tt)), 4), "base_p": round(1 / (1 + math.exp(-tb)), 4),
+             "rows": _rows(h.feature_names, pt[:-1], f), "window": [int(plan), int(plan) + 11]}
+    return {"cost": cost, "time": time_, "method": "TreeSHAP (XGBoost pred_contribs), exact for these tree models"}
+
+
+def calibration() -> dict:
+    """reliability of the out-of-fold predictions saved at training, with Brier score and expected calibration error"""
+    m = info()
+    out = {}
+    for key, bins, brier in (("late12", m.get("calibration") or [], m["metrics"].get("late12_brier")), ("cost", m.get("calibration_cost") or [], m["metrics"].get("cost_brier"))):
+        n = sum(b["n"] for b in bins)
+        out[key] = {"bins": bins, "n": n, "brier": brier,
+                    "ece": round(sum(b["n"] * abs(b["predicted"] - b["observed"]) for b in bins) / n, 3) if n else None,
+                    "base_rate": m["metrics"].get("late12_rate" if key == "late12" else "cost_rate")}
+    return out
 
 
 if __name__ == "__main__":

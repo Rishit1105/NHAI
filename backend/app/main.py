@@ -885,6 +885,20 @@ def overrun_info():
     return overrun.info()
 
 
+@app.post("/api/overrun/explain")
+def overrun_explain(body: OverrunIn):
+    if not overrun.available():
+        raise HTTPException(503, "overrun model not trained: run python -m app.ml.overrun train")
+    return overrun.explain(body.model_dump())
+
+
+@app.get("/api/overrun/calibration")
+def overrun_calibration():
+    if not overrun.available():
+        raise HTTPException(503, "overrun model not trained")
+    return overrun.calibration()
+
+
 @app.post("/api/overrun/predict")
 def overrun_predict(body: OverrunIn):
     if not overrun.available():

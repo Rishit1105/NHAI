@@ -186,6 +186,9 @@ export interface DprRow {
   findings: number; by_severity: Partial<Record<Severity, number>>; test_checked: number
 }
 
+export interface ShapPart { base_logodds: number; logodds: number; p: number; base_p: number; rows: { feature: string; label: string; text: string; logodds: number }[]; window?: [number, number] }
+export interface OverrunWhy { cost: ShapPart; time: ShapPart; method: string }
+
 export const api = {
   dprs: () => j<DprRow[]>('/api/dprs'),
   risk: (obs: string) => j<Risk>(`/api/risk/${obs}`),
@@ -218,6 +221,8 @@ export const api = {
   runSample: () => j<{ job: string }>(`/api/jobs/run-sample?cid=${dprCid}`, { method: 'POST' }),
   overrunInfo: () => j<OverrunInfo>('/api/overrun/info'),
   overrunPrefill: (cid: string) => j<{ cid: string; inputs: OverrunInput; sources: Record<string, string>; synthetic: boolean }>(`/api/overrun/prefill?cid=${cid}`),
+  overrunExplain: (x: OverrunInput) => j<OverrunWhy>('/api/overrun/explain', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(x) }),
+  overrunCalibration: () => j<Record<'late12' | 'cost', { n: number; brier: number | null; ece: number | null; base_rate: number }>>('/api/overrun/calibration'),
   overrun: (x: OverrunInput) => j<OverrunOut>('/api/overrun/predict', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(x) }),
   sheet: (file: string, sheet: string, cell: string, full = false) =>
     j<{ sheet: string; origin: [number, number]; cols: string[]; rows: any[][]; highlight: string[] }>(
