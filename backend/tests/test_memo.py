@@ -17,3 +17,13 @@ def test_only_accepted_once_an_officer_has_decided():
     a, b = r["observations"][0]["id"], r["observations"][1]["id"]
     h = memo.render(r, {a: {"status": "accepted"}, b: {"status": "rejected"}}, "en")
     assert h.count('class="obs ') == 1 and "मसौदा" not in h and "class=\"flag\"" not in h and "<html lang=\"en\">" in h
+
+
+def test_word_memo():
+    import io
+    from docx import Document
+    r = _review_cache("nh275")
+    d = Document(io.BytesIO(memo.docx(r, {}, "bi", synthetic=True)))
+    text = "\n".join(p.text for p in d.paragraphs)
+    assert "टिप्पणी ज्ञापन" in text and r["observations"][0]["title"] in text and "कृत्रिम" in text
+    assert len(d.tables) == 2 + sum(1 for o in r["observations"] if o.get("status", "pending_review") == "pending_review")

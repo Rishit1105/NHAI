@@ -98,3 +98,73 @@ table{{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px}} th{
 {''.join(rows)}
 <div class="sign"><div>{L('officer')}{(': ' + _e(officer)) if officer else ''}</div><div>{L('signature')} / {L('date')}</div></div>
 </body></html>"""
+
+
+def docx(review: dict, reviews: dict, lang: str = "bi", synthetic: bool = False, officer: str | None = None) -> bytes:
+    """the same memo as a Word file, for an eOffice eFile: Hindi set in a Devanagari font, findings verbatim in English"""
+    import io as _io
+
+    from docx import Document
+    from docx.enum.text import WD_ALIGN_PARAGRAPH
+    from docx.oxml.ns import qn
+    from docx.shared import Pt, RGBColor
+
+    obs, draft = pick(review["observations"], reviews)
+    obs.sort(key=lambda o: (SEV_ORDER.index(o["severity"]) if o["severity"] in SEV_ORDER else 9, o.get("ch_from") or 0))
+    doc = Document()
+    st = doc.styles["Normal"]
+    st.font.name, st.font.size = "Calibri", Pt(10.5)
+    st.element.get_or_add_rPr().get_or_add_rFonts().set(qn("w:cs"), "Nirmala UI")         # Devanagari; Word falls back to any installed Hindi font
+
+    def lab(k: str) -> str:
+        return f"{HI[k]} / {EN[k]}" if lang == "bi" and EN.get(k) else (HI[k] if lang == "bi" else EN[k])
+
+    def para(text, size=10.5, bold=False, color=None, align=None):
+        p = doc.add_paragraph()
+        r = p.add_run(text)
+        r.font.size, r.bold = Pt(size), bold
+        r._element.get_or_add_rPr().get_or_add_rFonts().set(qn("w:cs"), "Nirmala UI")
+        if color:
+            r.font.color.rgb = RGBColor(*color)
+        if align:
+            p.alignment = align
+        return p
+
+    para(lab("title"), 18, True)
+    para(lab("subject"), 11.5, True)
+    t = doc.add_table(rows=3, cols=2)
+    t.style = "Table Grid"
+    for i, (k, v) in enumerate((("project", review["package"].get("name", "DPR")), ("date", time.strftime("%d.%m.%Y")), ("count", str(len(obs))))):
+        t.cell(i, 0).text, t.cell(i, 1).text = lab(k), v
+    for k, on in (("synthetic", synthetic), ("draft", draft)):
+        if on:
+            para(lab(k), 9.5, True, (0x9a, 0x5b, 0x0a))
+    if lang == "bi":
+        para(HI["intro"])
+    para(EN["intro"])
+    if lang == "bi":
+        para(HI["note"], 9, color=(0x5b, 0x62, 0x66))
+    for n, o in enumerate(obs, 1):
+        sev = lab(o["severity"]) if o["severity"] in SEV_ORDER else o["severity"]
+        para(f"{n}.  {sev}  ·  {o['rule_id']}  ·  {lab(o['status'])}", 9.5, True, (0xb4, 0x23, 0x18) if o["severity"] == "Critical" else None)
+        para(o["title"], 11, True)
+        para(o["observation"])
+        req = o.get("requirement")
+        req = (req.get("ref") or " ".join(x for x in (req.get("code"), req.get("clause")) if x)) if isinstance(req, dict) else req
+        ev = (o.get("evidence") or [{}])[0]
+        src = (ev.get("doc_title") or ev.get("file") or "") + (f", {EN['page']} {ev['page']}" if ev.get("page") else f", {EN['sheet']} {ev.get('sheet')} {ev.get('cell') or ''}" if ev.get("sheet") else "")
+        where = _ch(o.get("ch_from")) + (f" – {_ch(o['ch_to'])}" if o.get("ch_to") and o.get("ch_to") != o.get("ch_from") else "")
+        tb = doc.add_table(rows=4, cols=2)
+        tb.style = "Table Grid"
+        for i, (k, v) in enumerate((("in_dpr", o.get("extracted")), ("required", f"{o.get('expected') or ''}{' · ' + req if req else ''}"),
+                                     ("where", f"{where or '—'}  ·  {lab('evidence')}: {src or '—'}"), ("action", o.get("action")))):
+            tb.cell(i, 0).text, tb.cell(i, 1).text = lab(k), "" if v is None else str(v)
+    doc.add_paragraph()
+    s = doc.add_table(rows=1, cols=2)
+    s.cell(0, 0).text = lab("officer") + (f": {officer}" if officer else "")
+    s.cell(0, 1).text = f"{lab('signature')} / {lab('date')}"
+    for c in s.rows[0].cells:
+        c.paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.LEFT
+    buf = _io.BytesIO()
+    doc.save(buf)
+    return buf.getvalue()

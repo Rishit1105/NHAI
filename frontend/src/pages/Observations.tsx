@@ -57,7 +57,8 @@ export default function Observations() {
           <div className="flex items-baseline justify-between"><h1 className={`${H1} !text-[28px]`}><T>Observations</T></h1><span className="num text-[13px] text-ink-3">{decided} of {review.observations.length} decided</span></div>
           <div className="mt-1 flex items-center gap-2 text-[12px] text-ink-3"><T>Memo to the consultant:</T>
             <a className="font-semibold text-ink hover:text-reg" href={`/api/memo.html?cid=${uploadId ?? corridorId}&lang=bi`} target="_blank" rel="noreferrer" lang="hi">हिंदी + English</a>
-            <a className="font-semibold text-ink hover:text-reg" href={`/api/memo.html?cid=${uploadId ?? corridorId}&lang=en`} target="_blank" rel="noreferrer">English</a></div>
+            <a className="font-semibold text-ink hover:text-reg" href={`/api/memo.html?cid=${uploadId ?? corridorId}&lang=en`} target="_blank" rel="noreferrer">English</a>
+            <a className="font-semibold text-ink hover:text-reg" href={`/api/memo.docx?cid=${uploadId ?? corridorId}&lang=bi`} download title="Word file for the eOffice eFile">Word</a></div>
           <div className="mt-2.5 h-1 bg-rule"><div className="h-full bg-stamp transition-[width] duration-500" style={{ width: `${decided / Math.max(1, review.observations.length) * 100}%` }} /></div>
           <div className="relative mt-3"><Search size={14} className="absolute left-2.5 top-[9px] text-ink-3" />
             <input className="field w-full !pl-8" placeholder="Search title, rule, document…" value={q} onChange={e => setQ(e.target.value)} aria-label="Search observations" /></div>

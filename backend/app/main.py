@@ -735,6 +735,22 @@ def agents_trace(rid: str):
     return r
 
 
+@app.get("/api/memo.docx")
+def observation_memo_docx(request: Request, cid: str = "nh753b", lang: str = "bi"):
+    """the memo as a Word file for an eOffice eFile"""
+    from . import memo
+    if lang not in ("bi", "en"):
+        raise HTTPException(400, "lang is bi or en")
+    try:
+        r = current_review(cid)
+    except KeyError:
+        raise HTTPException(404, "no DPR for this corridor")
+    u = auth.who(request) or {}
+    data = memo.docx(r, db.get_reviews(), lang, is_synthetic(cid), u.get("name"))
+    return Response(data, media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                    headers={"Content-Disposition": f"attachment; filename=PRAMAAN_{cid}_memo_{lang}_{time.strftime('%Y%m%d')}.docx"})
+
+
 @app.get("/api/sources")
 def data_sources():
     """every outside dataset, its terms, and whether it is on this machine"""
@@ -878,6 +894,17 @@ def circular_pdf(cid: str):
     if not c or not c["file"]:
         raise HTTPException(404, "no PDF for this circular")
     return FileResponse(circulars.DIR / c["file"], media_type="application/pdf")
+
+
+@app.get("/api/circulars/{cid}/mentions")
+def circular_mentions(cid: str):
+    from . import circulars
+    if not circulars.ID.match(cid):
+        raise HTTPException(404, "no such circular")
+    try:
+        return circulars.mentions(cid)
+    except KeyError:
+        raise HTTPException(404, "no such circular")
 
 
 @app.post("/api/circulars/{cid}/apply")

@@ -9,6 +9,14 @@ interface Impact { from_pack: string; to_pack: string; at: number; added: number
 interface Circ { id: string; number: string; date: string; subject: string; issued_by: string | null; pack: string | null; file: string | null; sha256: string | null; applied: number | null; impact: Impact | null }
 interface List { circulars: Circ[]; active_pack: string; packs: string[] }
 
+interface Men { codes: string[]; clauses: { id: string; code: string; clause: string; title: string }[]; note: string }
+
+function Mentions({ id }: { id: string }) {
+  const m = useJson<Men>(`/api/circulars/${id}/mentions`).data
+  if (!m || (!m.codes.length && !m.clauses.length)) return null
+  return <div className="mt-1 text-[12px] text-ink-2" title={m.note}>Names {m.clauses.length > 0 && <>clauses <b className="font-semibold text-ink">{m.clauses.map(c => `${c.code} ${c.clause} (${c.title})`).join('; ')}</b>{m.codes.length > 0 && ' and '}</>}{m.codes.length > 0 && <>codes {m.codes.join(', ')}</>}. <span className="text-ink-3">Found by matching its text; check what it changes.</span></div>
+}
+
 /** circulars, the rule pack each one is put into effect by, and what applying it changed */
 export function Circulars({ onApplied }: { onApplied?: () => void }) {
   const [k, setK] = useState(0)
@@ -59,6 +67,7 @@ export function Circulars({ onApplied }: { onApplied?: () => void }) {
               {c.pack ? <button className="btn btn-sm" disabled={busy === c.id} onClick={() => apply(c)} title={`Make ${c.pack} active and re-check every DPR`}><Play size={13} />{busy === c.id ? 'Applying…' : c.pack === d.active_pack ? `Apply again (${c.pack})` : `Apply (${c.pack})`}</button>
                 : <span className="text-[12px] text-ink-3">No rule pack linked</span>}</span>
           </div>
+          {c.file && <Mentions id={c.id} />}
           {c.impact && <div className="mt-1.5 text-[12.5px] text-ink-2">Applied {new Date(c.impact.at * 1000).toLocaleString('en-GB')}: {c.impact.from_pack} → {c.impact.to_pack}. <b>{c.impact.added}</b> findings added, <b>{c.impact.removed}</b> removed, <b>{c.impact.severity_changed}</b> changed severity.
             <button className="ml-2 underline" onClick={() => setShown(s => s === c.id ? null : c.id)}>{shown === c.id ? 'Hide' : 'By DPR'}</button></div>}
           {c.impact && shown === c.id && <table className="tbl mt-2"><thead><tr><th>DPR</th><th className="r">Before</th><th className="r">After</th><th>What changed</th></tr></thead>

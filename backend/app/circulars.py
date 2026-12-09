@@ -100,3 +100,33 @@ def apply(cid: str, extracted: dict[str, dict], titles: dict[str, str], by: str)
     db.log("circular applied", {"id": cid, "number": c["number"], "from_pack": before_name, "to_pack": c["pack"],
                                 "added": rep["added"], "removed": rep["removed"], "severity_changed": rep["severity_changed"]}, by)
     return rep
+
+
+def mentions(cid: str) -> dict:
+    """codes and library clauses the circular's own text names, found by matching text on this machine; a suggestion for
+    the officer, not a reading of what the circular changes"""
+    import pymupdf
+
+    from .code_register import REGISTER, _base, added
+    from .rules.codes import CODES
+    c = get(cid)
+    if not c:
+        raise KeyError(cid)
+    if not c["file"]:
+        return {"codes": [], "clauses": [], "note": "No PDF recorded for this circular."}
+    with pymupdf.open(DIR / c["file"]) as d:
+        text = " ".join(p.get_text() for p in d)
+    flat = re.sub(r"\s+", " ", text)
+    norm = re.sub(r"\s*:\s*", ":", flat.upper())
+
+    def where(code: str) -> list[int]:
+        base = re.sub(r"\s*:\s*", ":", _base(code).upper())
+        return [m.start() for m in re.finditer(re.escape(base) + r"(?![\d])", norm)]
+    codes = sorted({code for code, _, _ in REGISTER if where(code)} | {_base(v["code"]) for v in list(CODES.values()) + list(added().values()) if where(v["code"].split("/")[0])})
+    clauses = []
+    for k, v in [*CODES.items(), *added().items()]:
+        nums = re.findall(r"\d+(?:\.\d+)+", v.get("clause") or "")
+        hits = [i for part in v["code"].split("/") for i in where(part)]
+        if nums and hits and any(re.search(r"(?<![\d.])" + re.escape(n) + r"(?!\d|\.\d)", norm[max(0, i - 50): i + 400]) for i in hits for n in nums):
+            clauses.append({"id": k, "code": v["code"], "clause": v["clause"], "title": v["title"]})
+    return {"codes": codes, "clauses": clauses, "note": "Found by matching the circular's text. PRAMAAN does not decide what a circular changes."}
