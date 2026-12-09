@@ -578,6 +578,31 @@ def accuracy_tables():
 _ACC: dict = {}
 
 
+@app.get("/api/accuracy/layout")
+def accuracy_layout():
+    """the drawing layout model's measured scores"""
+    from . import layout_model
+    m = layout_model.load()
+    if not m:
+        raise HTTPException(404, "The layout model has not been trained. Run backend/scripts/train_layout.py.")
+    return m["report"]
+
+
+@app.get("/api/drawings/layout")
+def drawing_layout(file: str, page: int, cid: str = "nh753b"):
+    """each line of text on a drawing sheet labelled by the layout model"""
+    from . import layout_model
+    p = find_file(file, cid)
+    if not p or p.suffix.lower() != ".pdf":
+        raise HTTPException(404, "no such drawing file in this DPR")
+    try:
+        return {"file": p.name, "page": page, "lines": layout_model.predict(p, page)}
+    except FileNotFoundError as e:
+        raise HTTPException(404, str(e))
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
 @app.get("/api/accuracy/precision")
 def accuracy_precision():
     """how many decided findings officers accepted, with a 90 % interval"""

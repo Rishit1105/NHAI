@@ -90,6 +90,7 @@ export default function Accuracy() {
         </div>
         <Reading />
         <Tables />
+        <Layout />
         <Officers />
       </>}
       {!b && <div className="mt-8"><div className="skeleton h-28 w-72" /><p className="mt-4 text-[14px] text-ink-2">{busy ? 'Planting errors and running the checks. This takes a few seconds.' : 'The test did not run. Try again.'}</p></div>}
@@ -135,6 +136,29 @@ function Tables() {
         <Stat label="PyMuPDF table finder" value={`${b.correct.toLocaleString('en-IN')} / ${b.cells.toLocaleString('en-IN')}`} sub={`${pct(b.accuracy, 1)} · ${b.rows_exact} of ${b.rows} rows exact`} />
       </Figures>
       <p className="mt-3 max-w-[70ch] text-[12.5px] text-ink-3">These tables have no ruling lines and come from PRAMAAN's own generator, which suits PRAMAAN's reader. A learned table model (such as Table Transformer) was not tried: it needs PyTorch and a model download larger than this machine has room for. Ruled or scanned tables from real DPRs need their own hand-checked set.</p>
+    </section>
+  )
+}
+
+interface Lay { lines: number; accuracy: number; macro_f1: number; baseline_accuracy: number; corridors: string[]; classes: Record<string, { n: number; precision: number; recall: number; f1: number }>
+  unseen_layout?: { accuracy: number; macro_f1: number; title_block_recall: number; classes: Record<string, number> } }
+
+/** the drawing layout model: corridors held out, then a title-block layout held out */
+function Layout() {
+  const l = useJson<Lay>('/api/accuracy/layout').data
+  if (!l) return null
+  const u = l.unseen_layout
+  return (
+    <section className="mt-12 border-t border-rule pt-8">
+      <h2 className="text-[22px] font-semibold tracking-[-0.03em] text-ink">Drawing layout model</h2>
+      <p className="mt-1 max-w-[70ch] text-[14px] leading-relaxed text-ink-2">A gradient-boosted tree model labels each line of text on a drawing sheet: title, heading, dimension, level, label, note, title block, drawing list or stamp. It learns from position, font, text shape and the lines and boxes around the text. Labels come from the drawing generator, which records what it drew where.</p>
+      <Figures>
+        <Stat label="Corridors held out" value={pct(l.accuracy, 1)} sub={`${l.lines.toLocaleString('en-IN')} lines, ${l.corridors.length} corridors in 3 folds; guessing the commonest label gets ${pct(l.baseline_accuracy, 0)}`} />
+        {u && <Stat label="A title-block layout it never saw" value={pct(u.accuracy, 1)} sub={`macro F1 ${u.macro_f1.toFixed(2)}; finds ${pct(u.title_block_recall, 0)} of title-block text`} />}
+      </Figures>
+      {u && <table className="tbl mt-4"><thead><tr><th>Label</th><th className="r">Lines</th><th className="r">F1, corridors held out</th><th className="r">F1, layout held out</th></tr></thead>
+        <tbody>{Object.entries(l.classes).map(([k, v]) => <tr key={k}><td>{k.replace('_', ' ')}</td><td className="r num">{v.n.toLocaleString('en-IN')}</td><td className="r num">{v.f1.toFixed(2)}</td><td className="r num">{(u.classes[k] ?? 0).toFixed(2)}</td></tr>)}</tbody></table>}
+      <p className="mt-3 max-w-[70ch] text-[12.5px] text-ink-3">Every sheet here comes from one generator, so the first score mostly shows the model learned that generator. The second is the honest one: shown a title-block layout it was not trained on, it loses most title-block text. Real consultants' drawings will need hand-labelled sheets. Scanned sheets have no text layer and are not covered. A picture-based detector such as DocLayout-YOLO was not tried: it needs PyTorch, more than this machine has room for.</p>
     </section>
   )
 }
