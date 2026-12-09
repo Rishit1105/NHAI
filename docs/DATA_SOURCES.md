@@ -1,6 +1,6 @@
 # Data sources
 
-Every outside source PRAMAAN uses. Recorded 8 December 2026.
+Every outside source PRAMAAN uses. Recorded 8 December 2026; updated 9 December 2026.
 
 | Source | Used for | Terms | Attribution | Status |
 |---|---|---|---|---|
@@ -11,4 +11,5 @@ Every outside source PRAMAAN uses. Recorded 8 December 2026.
 | MoSPI IPMD Flash Reports | Training the overrun model | Government publication; **reuse terms not yet confirmed** | Ministry of Statistics and Programme Implementation | Reports stay off git; only the trained model is committed |
 | IRC and MoRTH standards | Clauses cited by the rules | Copyright of IRC and MoRTH | Code and clause number | Cited in short, not reproduced |
 | NHAI sample DPR (NH-753B) | Hackathon appraisal only | May not be shared, published or used otherwise | — | Never in git, never sent off the machine |
+| [UK Government GHG Conversion Factors 2026](https://www.gov.uk/government/publications/greenhouse-gas-reporting-conversion-factors-2026), full set, sheet Material use | Carbon of aggregates, asphalt and concrete in the BOQ | Open Government Licence v3.0 | Contains public sector information licensed under the Open Government Licence v3.0. Department for Energy Security and Net Zero | Six values copied into `backend/app/carbon.py`; the spreadsheet is not in the repo. UK factors, shown as such |
 | Synthetic DPRs | Demonstration and testing | Made by PRAMAAN | — | Stamped on every page |

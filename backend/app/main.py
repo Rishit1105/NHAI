@@ -4,6 +4,7 @@ from __future__ import annotations
 import asyncio
 import io
 import json
+import re
 import shutil
 import threading
 import time
@@ -19,7 +20,7 @@ from pydantic import BaseModel
 from . import db
 from .benchmark import VERSION as BENCH_VERSION, run as run_benchmark
 from .config import CACHE, UPLOADS
-from . import ask as ask_dpr, consultants, coverage, land, privacy, revisions, safety, submission
+from . import ask as ask_dpr, carbon, consultants, coverage, land, privacy, revisions, safety, submission
 from .evidence import find_file, render_page, sheet_window
 from .pipeline import discover, run_review
 from . import portfolio_report
@@ -282,6 +283,35 @@ def get_land(cid: str = "nh753b", slope: float = Query(2.0, ge=1, le=4), margin:
 def get_land_sheet(cid: str = "nh753b", slope: float = Query(2.0, ge=1, le=4), margin: float = Query(3.0, ge=0, le=15)):
     return Response(land.to_csv(_land(cid, slope, margin)), media_type="text/csv; charset=utf-8",
                     headers={"Content-Disposition": "attachment; filename=PRAMAAN_land_estimate.csv"})
+
+
+def _size(cid: str, ex: dict) -> tuple[float | None, int | None]:
+    """length from the DPR, lanes from the corridor's description ("2L → 6L" is 6)"""
+    km = (((ex.get("dpr_main") or {}).get("key_features") or {}).get("road_length") or {}).get("value")
+    meta = next((c for c in list_corridors() if c["id"] == cid), {})
+    lanes = max((int(n) for n in re.findall(r"(\d+)L", meta.get("lanes") or "")), default=None)
+    return (km * 1000 if km else meta.get("length_m")), lanes
+
+
+@app.get("/api/carbon")
+def get_carbon(cid: str = "nh753b"):
+    try:
+        r = current_review(cid)
+    except KeyError:
+        raise HTTPException(404, "no DPR for this corridor")
+    d = carbon.estimate(r["extracted"], *_size(cid, r["extracted"]))
+    if d is None:
+        raise HTTPException(404, "This DPR has no bill of quantities")
+    others = []
+    for c in list_corridors():
+        try:
+            ex = current_review(c["id"])["extracted"]
+            x = carbon.estimate(ex, *_size(c["id"], ex))
+        except Exception:
+            continue
+        if x and x["per_km"]:
+            others.append({"cid": c["id"], "ref": c.get("ref") or c["id"], "per_km": x["per_km"]})
+    return {**d, "cid": cid, "synthetic": is_synthetic(cid), "corridors": sorted(others, key=lambda o: o["per_km"])}
 
 
 @app.get("/api/consultants")
