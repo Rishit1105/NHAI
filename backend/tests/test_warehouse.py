@@ -52,3 +52,25 @@ def test_time_limit(wh):
 def test_row_limit(wh):
     r = W.run("WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 900) SELECT i FROM n", {}, wh)
     assert len(r["rows"]) == W.LIMIT and r["more"]
+
+
+def test_power_bi(wh):
+    import csv
+    import io
+    import zipfile
+    z = zipfile.ZipFile(io.BytesIO(W.power_bi(wh)))
+    names = set(z.namelist())
+    assert {"dim_dpr.csv", "fact_finding.csv", "PRAMAAN.pq", "README.md"} <= names
+    rows = list(csv.reader(io.StringIO(z.read("fact_finding.csv").decode("utf-8-sig"))))
+    assert rows[0][0] == "obs_id" and len(rows) == 1 + 7
+    pq = z.read("PRAMAAN.pq").decode()
+    assert pq.count("// ---- query:") == len(W.tables(wh)) and 'Int64.Type' in pq and '"length_km", type number' in pq
+    assert "fact_finding[rule_id]" in z.read("README.md").decode()
+
+
+def test_dashboard(wh):
+    d = W.dashboard(wh)
+    assert d["kpi"]["dprs"] == 3 and d["kpi"]["findings"] == 7 and d["kpi"]["km"] == 40
+    a = next(r for r in d["by_dpr"] if r["cid"] == "a")
+    assert a["Major"] == 3 and a["per_100_km"] == 30.0 and a["crore_per_km"] == 0.0
+    assert d["rules"][0]["findings"] == 7 and sum(r["n"] for r in d["areas"]) == 7

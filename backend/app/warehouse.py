@@ -84,7 +84,8 @@ def build(rows: list[tuple[str, dict]] | None = None, reviews: dict | None = Non
     """rows: (cid, review). By default every cached review of a corridor, with the officer decisions."""
     from . import consultants, db
     if rows is None:
-        rows = [(p.stem[len("review_"):], json.loads(p.read_text("utf-8"))) for p in _sources()]
+        from .twin.model import has_dpr
+        rows = [(p.stem[len("review_"):], json.loads(p.read_text("utf-8"))) for p in _sources() if has_dpr(p.stem[len("review_"):])]   # an old cache of a DPR no longer here stays out
     reviews = db.get_reviews() if reviews is None else reviews
     audit = db.audit(100000) if audit is None else audit
     tmp = path.with_suffix(".tmp")
@@ -166,3 +167,78 @@ def run(sql: str, params: dict | None = None, path: Path = PATH, seconds: float 
     finally:
         c.close()
     return {"columns": cols, "rows": [list(r) for r in rows[:LIMIT]], "more": len(rows) > LIMIT}
+
+
+# ---------------------------------------------------------------------------------- Power BI
+RELATIONS = [("fact_finding", "cid", "dim_dpr", "cid"), ("fact_finding", "rule_id", "dim_rule", "rule_id"),
+             ("fact_check", "cid", "dim_dpr", "cid"), ("fact_check", "rule_id", "dim_rule", "rule_id"),
+             ("fact_boq_item", "cid", "dim_dpr", "cid"), ("fact_decision", "obs_id", "fact_finding", "obs_id")]
+MEASURES = [
+    ("Findings", "COUNTROWS(fact_finding)"),
+    ("Critical findings", 'CALCULATE([Findings], fact_finding[severity_final] = "Critical")'),
+    ("Findings per 100 km", "DIVIDE([Findings] * 100, SUM(dim_dpr[length_km]))"),
+    ("Pass rate", "DIVIDE(SUM(fact_check[passed]), SUM(fact_check[checks]))"),
+    ("Decided share", 'DIVIDE(CALCULATE([Findings], fact_finding[status] <> "pending_review"), [Findings])'),
+    ("BOQ crore", "SUM(fact_boq_item[amount]) / 1e7"),
+]
+_M = {"TEXT": "type text", "REAL": "type number", "INTEGER": "Int64.Type"}
+
+
+def power_bi(path: Path = PATH) -> bytes:
+    """a zip for Power BI Desktop: one CSV per table, a Power Query script that types them, and the model to build"""
+    import csv
+    import io
+    import zipfile
+    buf = io.BytesIO()
+    ts = tables(path)
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z, _ro(path) as c:
+        for t in ts:
+            s = io.StringIO()
+            w = csv.writer(s, lineterminator="\n")
+            w.writerow([col["name"] for col in t["columns"]])
+            w.writerows(c.execute(f"SELECT * FROM {t['name']}"))
+            z.writestr(f"{t['name']}.csv", "\ufeff" + s.getvalue())
+        q = ["// PRAMAAN warehouse for Power BI. In Power BI Desktop: Get data > Blank query > Advanced editor, paste one",
+             "// block per table (each block is one query, named after the table), and set Folder to where you unzipped this.",
+             'Folder = "C:\\PRAMAAN\\"', ""]
+        for t in ts:
+            types = ", ".join(f'{{"{col["name"]}", {_M.get(col["type"].upper(), "type text")}}}' for col in t["columns"])
+            q += [f"// ---- query: {t['name']}", "let",
+                  f'    Source = Csv.Document(File.Contents(Folder & "{t["name"]}.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),',
+                  "    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),",
+                  f'    Typed = Table.TransformColumnTypes(Headers, {{{types}}}, "en-US")', "in", "    Typed", ""]
+        z.writestr("PRAMAAN.pq", "\n".join(q))
+        rd = ["# PRAMAAN warehouse for Power BI", "", f"Exported {time.strftime('%Y-%m-%d %H:%M')} from this machine. Most DPRs in it are synthetic (see dim_dpr.synthetic).", "",
+              "## Tables", ""] + [f"- `{t['name']}`: {t['rows']} rows ({', '.join(col['name'] for col in t['columns'])})" for t in ts] + [
+              "", "## Relationships (Model view, many-to-one, single direction)", ""] + [f"- `{a}[{b}]` → `{c}[{d}]`" for a, b, c, d in RELATIONS] + [
+              "", "## Measures (DAX, on fact_finding)", ""] + [f"- `{n} = {e}`" for n, e in MEASURES] + [
+              "", "Load the queries in `PRAMAAN.pq` so that column types are set; dates in fact_decision are UTC."]
+        z.writestr("README.md", "\n".join(rd) + "\n")
+    return buf.getvalue()
+
+
+# ---------------------------------------------------------------------------------- dashboard
+DASH = {
+    "kpi": """SELECT (SELECT COUNT(*) FROM dim_dpr) AS dprs, (SELECT ROUND(SUM(length_km), 1) FROM dim_dpr) AS km,
+  (SELECT COUNT(*) FROM fact_finding) AS findings, (SELECT COUNT(*) FROM fact_finding WHERE severity_final = 'Critical' AND status = 'pending_review') AS critical_open,
+  (SELECT ROUND(1.0 * SUM(passed) / SUM(checks), 4) FROM fact_check) AS pass_rate,
+  (SELECT ROUND(1.0 * SUM(status <> 'pending_review') / COUNT(*), 4) FROM fact_finding) AS decided,
+  (SELECT ROUND(SUM(amount) / 1e7, 0) FROM fact_boq_item) AS boq_crore""",
+    "by_dpr": """SELECT d.cid, d.name, d.length_km, d.synthetic, SUM(f.severity_final = 'Critical') AS Critical, SUM(f.severity_final = 'Major') AS Major,
+  SUM(f.severity_final = 'Minor') AS Minor, SUM(f.severity_final = 'Advisory') AS Advisory, COUNT(f.obs_id) AS total,
+  ROUND(COUNT(f.obs_id) * 100.0 / NULLIF(d.length_km, 0), 1) AS per_100_km,
+  (SELECT ROUND(SUM(b.amount) / 1e7 / NULLIF(d.length_km, 0), 2) FROM fact_boq_item b WHERE b.cid = d.cid) AS crore_per_km
+FROM dim_dpr d LEFT JOIN fact_finding f USING (cid) GROUP BY d.cid ORDER BY total DESC""",
+    "rules": """SELECT r.rule_id, r.title, r.area, COUNT(*) AS findings, COUNT(DISTINCT f.cid) AS dprs
+FROM fact_finding f JOIN dim_rule r USING (rule_id) GROUP BY r.rule_id ORDER BY findings DESC, dprs DESC LIMIT 10""",
+    "areas": """SELECT r.area, f.cid, COUNT(*) AS n FROM fact_finding f JOIN dim_rule r USING (rule_id) GROUP BY r.area, f.cid""",
+}
+
+
+def dashboard(path: Path = PATH) -> dict:
+    out = {}
+    for k, q in DASH.items():
+        r = run(q, {}, path)
+        out[k] = [dict(zip(r["columns"], row)) for row in r["rows"]]
+    out["kpi"] = out["kpi"][0]
+    return out

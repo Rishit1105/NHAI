@@ -347,6 +347,19 @@ class SqlIn(BaseModel):
     params: dict = {}
 
 
+@app.get("/api/warehouse/dashboard")
+def warehouse_dashboard():
+    warehouse.ensure()
+    return warehouse.dashboard()
+
+
+@app.get("/api/warehouse/powerbi.zip")
+def warehouse_powerbi():
+    warehouse.ensure()
+    return Response(warehouse.power_bi(), media_type="application/zip",
+                    headers={"Content-Disposition": f"attachment; filename=PRAMAAN_warehouse_{time.strftime('%Y%m%d')}.zip"})
+
+
 @app.post("/api/warehouse/query")
 def warehouse_query(body: SqlIn):
     warehouse.ensure()

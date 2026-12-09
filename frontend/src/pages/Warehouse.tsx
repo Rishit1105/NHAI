@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Play, Table2 } from 'lucide-react'
+import { Download, Play, Table2 } from 'lucide-react'
 import { Offline, PageHeader } from '@/components/Common'
 import { useJson } from '@/twins/shared'
 
@@ -45,7 +45,7 @@ export default function Warehouse() {
 
   return (
     <div className="mx-auto max-w-[1280px] px-6 pb-24 pt-6">
-      <PageHeader title={<>Ask every review at once: <span className="num">{findings}</span> findings across <span className="num">{dprs}</span> DPRs</>}>
+      <PageHeader actions={<a href="/api/warehouse/powerbi.zip" download className="btn no-underline"><Download size={14} />Power BI</a>} title={<>Ask every review at once: <span className="num">{findings}</span> findings across <span className="num">{dprs}</span> DPRs</>}>
         A read-only SQL warehouse, rebuilt whenever a review or an officer decision changes. Pick a saved question or write your own SELECT.
       </PageHeader>
       <div className="grid gap-10 lg:grid-cols-[280px_1fr]">
