@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { Evidence } from '@/lib/api'
 import { useStore } from '@/lib/store'
 import { crore, int } from '@/lib/fmt'
-import { PageHeader, Src } from '@/components/Common'
+import { Empty, PageHeader, Src } from '@/components/Common'
 import { useJson } from '@/twins/shared'
 
 interface Item { bill: string; code: string; desc: string; qty: number; material: string; density: number; tonnes: number; co2_t: number; evidence: Evidence }
@@ -24,7 +24,7 @@ export default function Carbon() {
   const cid = uploadId ?? corridorId
   const q = useJson<Data>(`/api/carbon?cid=${cid}`)
   const [share, setShare] = useState<Record<string, number>>({ Asphalt: 20, Aggregates: 20 })
-  if (q.error) return <p className="p-8 text-[15px] text-ink-2">This DPR has no bill of quantities, so there is nothing to weigh.</p>
+  if (q.error) return <Empty title="Nothing to weigh">This DPR has no bill of quantities in cubic metres, so its materials cannot be weighed. Check that the cost workbook was uploaded with the package.</Empty>
   const d = q.data
   if (!d) return <div className="skeleton m-6 h-[70vh]" />
   const saved = d.recycle.map(r => ({ ...r, s: share[r.material] ?? 0, t: (r.tonnes * (share[r.material] ?? 0) / 100) * (r.primary - r.recycled) / 1000 }))

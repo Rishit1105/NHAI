@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Play, Table2 } from 'lucide-react'
-import { PageHeader } from '@/components/Common'
+import { Offline, PageHeader } from '@/components/Common'
 import { useJson } from '@/twins/shared'
 
 interface Param { name: string; label: string; options: string[]; default: string }
@@ -34,7 +34,7 @@ export default function Warehouse() {
   }
   useEffect(() => { if (info.data && !cur) pick(info.data.queries[0]) }, [info.data])  // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (info.error) return <p className="p-8 text-[15px] text-ink-2">The warehouse did not load. Check that the server is running, then reload.</p>
+  if (info.error) return <Offline what="The warehouse" />
   const d = info.data
   if (!d) return <div className="skeleton m-6 h-[70vh]" />
   const findings = d.tables.find(t => t.name === 'fact_finding')?.rows ?? 0

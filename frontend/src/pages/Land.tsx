@@ -3,7 +3,7 @@ import { Download } from 'lucide-react'
 import type { Evidence } from '@/lib/api'
 import { useStore } from '@/lib/store'
 import { crore, fmtCh, fmtRange } from '@/lib/fmt'
-import { H1, Src } from '@/components/Common'
+import { Empty, H1, Src } from '@/components/Common'
 import { Band, Sheet, Stage, useJson, useRibbon } from '@/twins/shared'
 
 interface Bin { from: number; to: number; need: number; have: number; extra: number; use: string; road: number; side: number; bank: number; margin: number }
@@ -36,7 +36,7 @@ export default function Land() {
   const [ch, setCh] = useState<number | null>(null)
   useEffect(() => setCh(null), [cid])
 
-  if (q.error) return <p className="p-8 text-[15px] text-ink-2">Schedule A of this DPR gives no right of way, so there is nothing to estimate from.</p>
+  if (q.error) return <Empty title="Nothing to estimate from">Schedule A of this DPR gives no right of way, so the land needed cannot be compared with it. Check that Schedule A is in the package.</Empty>
   if (!d) return <div className="skeleton m-6 h-[70vh]" />
   const at = (c: number) => d.bins[Math.max(0, Math.min(d.bins.length - 1, Math.floor((c - d.from) / 100)))]
   const cur = ch === null ? null : at(ch)

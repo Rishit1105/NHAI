@@ -7,7 +7,7 @@ import { SEVERITIES, SEV_HEX, SevGlyph } from '@/components/Severity'
 /** the appraisal on one printed page */
 export default function Brief() {
   const { review, reviewError, corridors, corridorId, uploadId } = useStore()
-  if (reviewError) return <p className="p-8 text-[13px] text-ink-3">The appraisal did not load.</p>
+  if (reviewError) return null    // the shell shows what to do when there is no DPR
   if (!review) return <div className="skeleton m-8 h-[600px]" />
   const c = uploadId ? undefined : corridors.find(x => x.id === corridorId)
   const live = review.observations.filter(o => o.status !== 'rejected')

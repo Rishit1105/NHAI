@@ -4,7 +4,7 @@ import { Download, ShieldCheck, ShieldX } from 'lucide-react'
 import type { Severity } from '@/lib/api'
 import { useStore } from '@/lib/store'
 import { ago } from '@/lib/fmt'
-import { PageHeader } from '@/components/Common'
+import { Offline, PageHeader } from '@/components/Common'
 import { SEV_HEX } from '@/components/Severity'
 import { useJson } from '@/twins/shared'
 
@@ -25,7 +25,7 @@ export default function Workload() {
   const [days, setDays] = useState<number | null>(null)
   const nav = useNavigate()
   const setCorridor = useStore(s => s.setCorridor)
-  if (q.error) return <p className="p-8 text-[15px] text-ink-2">The board did not load. Check that the server is running, then reload.</p>
+  if (q.error) return <Offline what="The workload board" />
   const b = q.data
   if (!b) return <div className="skeleton m-6 h-[70vh]" />
   const t = b.totals

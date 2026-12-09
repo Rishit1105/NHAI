@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { ArrowRight, ChevronDown } from 'lucide-react'
 import type { Severity } from '@/lib/api'
 import { useStore } from '@/lib/store'
-import { PageHeader } from '@/components/Common'
+import { Empty, Offline, PageHeader } from '@/components/Common'
 import { SEV_HEX } from '@/components/Severity'
 import { useJson } from '@/twins/shared'
 
@@ -19,10 +19,10 @@ export default function Consultants() {
   const [open, setOpen] = useState<string | null>(null)
   const nav = useNavigate()
   const setCorridor = useStore(s => s.setCorridor)
-  if (q.error) return <p className="p-8 text-[15px] text-ink-2">The scorecard did not load. Check that the server is running, then reload.</p>
+  if (q.error) return <Offline what="The scorecard" />
   const d = q.data
   if (!d) return <div className="skeleton m-6 h-[70vh]" />
-  if (!d.consultants.length) return <p className="p-8 text-[15px] text-ink-2">No DPR has been reviewed yet.</p>
+  if (!d.consultants.length) return <Empty title="No DPR has been reviewed yet">The scorecard ranks consultants once their DPRs have been reviewed. Upload a package on the DPR review page.</Empty>
   const best = d.consultants[0], last = d.consultants[d.consultants.length - 1]
   const max = last.lost || 1
   const times = best.lost > 0 ? last.lost / best.lost : 0

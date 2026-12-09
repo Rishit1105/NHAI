@@ -129,3 +129,22 @@ export function Stat({ label, value, sub }: { label: string; value: React.ReactN
   )
 }
 export const fmtSide = (o: { from: number; to: number }) => fmtRange(o.from, o.to)
+
+/** what a page shows when it has nothing to show: what happened, and what to do next */
+export function Empty({ icon: Icon, title, children, actions, className = '' }: { icon?: React.ElementType; title: string; children?: React.ReactNode; actions?: React.ReactNode; className?: string }) {
+  return (
+    <div role="status" className={`mx-auto my-10 max-w-[560px] border-t-2 border-ink px-1 pt-5 ${className}`}>
+      {Icon && <Icon size={22} className="mb-3 text-ink-3" aria-hidden />}
+      <h2 className="text-[22px] font-semibold leading-tight tracking-[-0.025em] text-ink">{title}</h2>
+      {children && <div className="mt-2 text-[15px] leading-relaxed text-ink-2">{children}</div>}
+      {actions && <div className="mt-5 flex flex-wrap gap-2">{actions}</div>}
+    </div>
+  )
+}
+
+/** the server did not answer */
+export function Offline({ what }: { what: string }) {
+  return <Empty title={`${what} did not load`} actions={<button className="btn" onClick={() => location.reload()}>Reload</button>}>
+    The PRAMAAN server did not answer. Start it with <code className="font-mono text-[13px]">uvicorn app.main:app</code> in <code className="font-mono text-[13px]">backend/</code>, or with <code className="font-mono text-[13px]">docker compose up</code>, then reload.
+  </Empty>
+}

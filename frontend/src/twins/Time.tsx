@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { Empty } from '@/components/Common'
 import * as THREE from 'three'
 import { Pause, Play } from 'lucide-react'
 import type { Geometry, TwinModel } from '@/lib/api'
@@ -23,7 +24,7 @@ export default function Time({ cid, geo, model }: { cid: string; geo: Geometry; 
     return () => window.clearInterval(t)
   }, [play, T, last, start])
   useEffect(() => { if (play && k >= last) setPlay(false) }, [play, k, last])
-  if (q.error) return <div className="p-8 text-[13px] text-ink-3">The construction programme did not load.</div>
+  if (q.error) return <Empty title="No construction programme">This corridor has no programme to play. It needs a DPR with Schedule B, or a live site feed.</Empty>
   if (!T || !rb) return <div className="skeleton m-6 h-96" />
   const f = T.frames[k]
   const done = f.road.filter(v => v >= 0.99).length, doing = f.road.filter(v => v > 0.01 && v < 0.99).length

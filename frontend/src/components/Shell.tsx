@@ -10,6 +10,7 @@ import { Palette } from './Palette'
 import { NAV, isOn, pageOf } from './nav'
 import { useUi } from '@/lib/ui'
 import { Sahayak } from './Sahayak'
+import { NoDpr } from './NoDpr'
 
 export function Mark({ size = 26 }: { size?: number }) {
   // an NH kilometre stone: white shaft, yellow cap — the chainage marker every reviewer reads
@@ -28,7 +29,7 @@ const DPR_PAGES = ['/review', '/observations', '/documents', '/schedules', '/tec
 
 export function Shell() {
   usePortfolioPoll()
-  const { corridors, corridorId, setCorridor, live, loadReview, review, uploadId, openUpload } = useStore()
+  const { corridors, corridorId, setCorridor, live, loadReview, review, reviewError, uploadId, openUpload } = useStore()
   const { theme, setTheme, folded, fold, setPalette, setTour } = useUi()
   const loc = useLocation()
   const [drawer, setDrawer] = useState(false)
@@ -109,7 +110,7 @@ export function Shell() {
               <b>Synthetic DPR.</b> PRAMAAN generated this package from the corridor's real alignment, with seeded defects, to demonstrate the appraisal. It is not an NHAI document.
             </div>
           )}
-          <div className="min-h-0 flex-1"><Outlet key={DPR_PAGES.some(p => loc.pathname.startsWith(p)) ? uploadId ?? corridorId : 'twin'} /></div>
+          <div className="min-h-0 flex-1">{reviewError && !review && DPR_PAGES.concat(['/brief', '/carbon']).some(p => loc.pathname.startsWith(p)) ? <NoDpr /> : <Outlet key={DPR_PAGES.some(p => loc.pathname.startsWith(p)) ? uploadId ?? corridorId : 'twin'} />}</div>
         </motion.div>
       </main>
       </div>

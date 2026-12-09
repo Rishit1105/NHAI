@@ -4,7 +4,7 @@ import { ArrowLeft, Download } from 'lucide-react'
 import type { Evidence } from '@/lib/api'
 import { useStore } from '@/lib/store'
 import { fmtCh, fmtRange } from '@/lib/fmt'
-import { H1, Src } from '@/components/Common'
+import { Empty, H1, Src } from '@/components/Common'
 import { Band, Pin, Sheet, Stage, useJson, useRibbon } from '@/twins/shared'
 
 type Level = 'High' | 'Medium' | 'Low'
@@ -31,7 +31,7 @@ export default function SafetyAudit() {
   useEffect(() => { setPick(null); setKm(null); setKind('') }, [cid])
   const d = q.data
   const shown = useMemo(() => (d?.issues ?? []).filter(i => (!kind || i.check === kind) && (km === null || !d!.km[km] || inKm(i, d!.km[km]))), [d, kind, km])
-  if (q.error) return <p className="p-8 text-[15px] text-ink-2">This DPR has no curve report or schedules, so there is nothing to screen.</p>
+  if (q.error) return <Empty title="Nothing to screen">This DPR has no curve report or schedules, so curves and junctions cannot be checked. Add the horizontal and vertical curve reports to the package.</Empty>
   if (!d) return <div className="skeleton m-6 h-[70vh]" />
 
   const cur = d.issues.find(i => i.no === pick)
