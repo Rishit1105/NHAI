@@ -39,6 +39,7 @@ const HI: Record<string, string> = {
   Accuracy: 'सटीकता', 'How often the checks catch seeded errors': 'जाँचें जानबूझकर डाली गई त्रुटियाँ कितनी बार पकड़ती हैं',
   Submission: 'प्रस्तुति', 'Documents, and what NHAI asked for': 'दस्तावेज़, और NHAI ने क्या माँगा',
   'Data and licences': 'डेटा और लाइसेंस', 'Every outside source and its terms': 'हर बाहरी स्रोत और उसकी शर्तें',
+  'Design on imagery': 'उपग्रह चित्र पर डिज़ाइन', 'Structures, crossings and heritage on the map': 'नक्शे पर संरचनाएँ, क्रॉसिंग और धरोहर',
   Tour: 'परिचय', Search: 'खोजें', Day: 'दिन', Corridor: 'कॉरिडोर',
   'Data never leaves this machine': 'डेटा इस मशीन से बाहर नहीं जाता', 'Offline lock is off': 'ऑफ़लाइन लॉक बंद है',
   'Synthetic DPR.': 'कृत्रिम (सिंथेटिक) डीपीआर।',

@@ -482,6 +482,21 @@ def accuracy_precision():
     return {"by_area": extract_eval.precision(dec), "raised": sum(len(d["observations"]) for d in _reviewed())}
 
 
+@app.get("/api/screens")
+def site_screens(cid: str = "nh753b"):
+    """waterway and railway crossings and heritage near the alignment, from OSM, against Schedule B's structures"""
+    from . import screens
+    if not screens.available(cid):
+        raise HTTPException(404, "No OpenStreetMap data for this corridor yet. Run backend/scripts/fetch_osm.py.")
+    try:
+        r = current_review(cid)
+    except KeyError:
+        r = None
+    out = screens.screen(cid, r)
+    out["synthetic"] = is_synthetic(cid)
+    return out
+
+
 @app.get("/api/sources")
 def data_sources():
     """every outside dataset, its terms, and whether it is on this machine"""

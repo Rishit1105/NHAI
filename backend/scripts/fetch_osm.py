@@ -38,7 +38,7 @@ def query(poly):
     return f"""[out:json][timeout:180];
 (
   way["waterway"~"^(river|stream|canal|drain|ditch)$"]{a};
-  way["railway"~"^(rail|light_rail|subway|narrow_gauge)$"]{a};
+  way["railway"~"^(rail|light_rail|narrow_gauge)$"]{a};
   node["historic"~"^(monument|archaeological_site|fort|castle|ruins|memorial|temple|tomb)$"]{a};
   way["historic"~"^(monument|archaeological_site|fort|castle|ruins|tomb)$"]{a};
   node["heritage"]{a};

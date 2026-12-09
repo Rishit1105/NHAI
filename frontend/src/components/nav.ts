@@ -1,4 +1,4 @@
-import { BadgeCheck, BookOpen, Library, Box, CalendarClock, ClipboardCheck, ChartColumn, Database, SlidersHorizontal, FileCheck2, FileSearch, FileText, FolderOpen, GitCompare, Grid3x3, HardHat, LandPlot, Leaf, LayoutDashboard, Lightbulb, MessageSquareQuote, PencilRuler, Route, ShieldAlert, TrendingUp, Users, type LucideIcon } from 'lucide-react'
+import { BadgeCheck, BookOpen, Library, Map, Box, CalendarClock, ClipboardCheck, ChartColumn, Database, SlidersHorizontal, FileCheck2, FileSearch, FileText, FolderOpen, GitCompare, Grid3x3, HardHat, LandPlot, Leaf, LayoutDashboard, Lightbulb, MessageSquareQuote, PencilRuler, Route, ShieldAlert, TrendingUp, Users, type LucideIcon } from 'lucide-react'
 
 export interface NavItem { to: string; label: string; sub: string; icon: LucideIcon; match?: string[] }
 export const NAV: { title: string; items: NavItem[] }[] = [
@@ -16,6 +16,7 @@ export const NAV: { title: string; items: NavItem[] }[] = [
   { title: 'Digital twins', items: [
     { to: '/twins', label: 'Twins', sub: 'Bridge, pavement, flood, safety and 4D', icon: Box },
     { to: '/progress', label: 'Live site', sub: 'Construction as it advances', icon: HardHat, match: ['/progress', '/part'] },
+    { to: '/overlay', label: 'Design on imagery', sub: 'Structures, crossings and heritage on the map', icon: Map },
     { to: '/corridors', label: 'Corridors', sub: 'Every corridor loaded', icon: Route },
   ] },
   { title: 'Decide', items: [
