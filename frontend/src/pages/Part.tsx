@@ -1,6 +1,7 @@
 import { useEffect, useMemo } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { motion } from 'motion/react'
+import { H1 } from '@/components/Common'
 import { AlertTriangle, ArrowLeft, CalendarClock, ChevronLeft, ChevronRight, HardHat, Lightbulb, OctagonPause, Truck } from 'lucide-react'
 import { useStore } from '@/lib/store'
 import { buildParts, fmtDate, fmtDays, STATUS_DOT, STATUS_LABEL, type PartInfo } from '@/lib/parts'
@@ -29,7 +30,7 @@ export default function Part() {
   if (!m) return <div className="p-8 text-[13px] text-ink-3">Loading corridor…</div>
   if (!part) return (
     <div className="mx-auto max-w-[720px] px-6 py-16">
-      <h1 className="text-[20px] font-semibold text-ink">No part {pid} on this corridor</h1>
+      <h1 className={H1}>No part {pid} on this corridor</h1>
       <p className="mt-2 text-[13px] text-ink-3">Codes run RW-001 onward for road packages, and by kind (VUP-, MNB-, BXC-…) for structures.</p>
       <Link to="/progress" className="btn mt-4">Back to Live site</Link>
     </div>
@@ -51,22 +52,22 @@ export default function Part() {
         </div>
       </div>
       <motion.div key={part.pid} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.36, ease: EASE }} className="mt-1 flex flex-wrap items-end gap-x-4 gap-y-1">
-        <h1 className="text-[24px] font-semibold tracking-[-0.015em] text-ink">{part.code} <span className="font-normal text-ink-2">· {part.name}</span></h1>
+        <h1 className={H1}>{part.code} <span className="font-normal text-ink-3">{part.name}</span></h1>
         <span className="ch pb-1 text-[13px] text-ink-2">{fmtCh(part.from)} – {fmtCh(part.to)} <span className="text-ink-3">({int(part.to - part.from)} m)</span></span>
-        <span className="mb-1 inline-flex items-center gap-1.5 rounded-full border border-rule bg-sheet px-2 py-0.5 text-[12px] font-semibold text-ink-2">
-          <span className="h-2 w-2 rounded-full" style={{ background: STATUS_DOT[part.status] }} />{STATUS_LABEL[part.status]}{part.working && <span className="font-normal text-reg">· {part.status === 'stalled' ? 'crew standing by' : 'crew on site'}</span>}
+        <span className="mb-2 inline-flex items-center gap-1.5 border border-rule-2 bg-sheet px-2 py-0.5 text-[12px] font-semibold text-ink-2">
+          <span className="h-2 w-2" style={{ background: STATUS_DOT[part.status] }} />{STATUS_LABEL[part.status]}{part.working && <span className="font-normal text-reg">· {part.status === 'stalled' ? 'crew standing by' : 'crew on site'}</span>}
         </span>
       </motion.div>
 
       <div className="mt-3 grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_400px]">
         <TwinView key={`${cid}-${part.pid}`} cid={cid} part={twinPart} className="h-[calc(100vh-200px)] min-h-[520px]" />
-        <aside className="flex min-h-0 flex-col overflow-hidden rounded-xl border border-rule bg-sheet xl:h-[calc(100vh-200px)] xl:min-h-[520px]">
+        <aside className="plate flex min-h-0 flex-col overflow-hidden xl:h-[calc(100vh-200px)] xl:min-h-[520px]">
           <div className="border-b border-rule px-4 py-3">
             <div className="flex items-end justify-between">
-              <div><div className="label">Work done</div><div className="num text-[30px] font-semibold leading-none text-ink">{pct(part.progress, 0)}</div></div>
+              <div><div className="label">Work done</div><div className="num text-[44px] font-semibold leading-none tracking-[-0.05em] text-ink">{pct(part.progress, 0)}</div></div>
               <div className="text-right text-[12px] text-ink-3">{part.status === 'complete' ? 'All layers complete' : <>Now building<div className="text-[13.5px] font-semibold text-ink">{part.stage}</div></>}</div>
             </div>
-            <div className="mt-2.5 h-2 overflow-hidden rounded-full bg-rule"><motion.div className="h-full rounded-full bg-reg" initial={false} animate={{ width: `${part.progress * 100}%` }} transition={{ duration: 0.8, ease: EASE }} /></div>
+            <div className="mt-3 h-2 overflow-hidden bg-rule"><motion.div className="h-full bg-saf" initial={false} animate={{ width: `${part.progress * 100}%` }} transition={{ duration: 0.8, ease: EASE }} /></div>
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto">
             <StatusUpdate part={part} st={st} />
@@ -172,7 +173,7 @@ function StructDetail({ part, m }: { part: PartInfo; m: TwinModel }) {
           {m.struct_stages.map(g => {
             const v = sp[g] ?? 0, on = part.stage === g && part.status !== 'complete'
             return (
-              <div key={g} className={`rounded-lg border px-2 py-2 ${on ? 'border-reg bg-reg-wash' : 'border-rule'}`}>
+              <div key={g} className={`rounded-[2px] border px-2 py-2 ${on ? 'border-reg bg-reg-wash' : 'border-rule'}`}>
                 <div className={`truncate text-[11px] ${on ? 'font-semibold text-reg' : 'text-ink-3'}`} title={g}>{g}</div>
                 <div className="num text-[17px] font-semibold text-ink">{Math.round(v * 100)}%</div>
                 <div className="mt-1 h-1 overflow-hidden rounded-full bg-rule"><motion.div className="h-full bg-reg" initial={false} animate={{ width: `${v * 100}%` }} transition={{ duration: 0.6, ease: EASE }} /></div>
@@ -201,7 +202,7 @@ function Crews({ part }: { part: PartInfo }) {
       {part.crews.length === 0 ? <p className="text-[12px] text-ink-3">{part.status === 'complete' ? 'Work complete; no crew deployed.' : 'No crew deployed on this part right now.'}</p> : (
         <ul className="space-y-1.5">
           {part.crews.map((c, i) => (
-            <li key={i} className="rounded-lg border border-rule px-2.5 py-2 text-[12px]">
+            <li key={i} className="rounded-[2px] border border-rule px-2.5 py-2 text-[12px]">
               <div className="flex items-center justify-between"><span className="font-semibold text-ink">{c.crew}</span><span className="ch text-ink-3">{fmtCh(c.ch)}</span></div>
               <div className="mt-0.5 flex items-center gap-3 text-ink-2">
                 <span className="flex items-center gap-1"><HardHat size={13} className="text-ink-3" /><span className="num">{c.workers}</span> workers</span>
@@ -267,7 +268,7 @@ function StatusUpdate({ part, st }: { part: PartInfo; st: TwinState | null }) {
         {stop ? <OctagonPause size={15} className="mt-0.5 shrink-0" /> : <CalendarClock size={15} className="mt-0.5 shrink-0 text-reg" />}<span>{headline}</span>
       </p>
       {e && part.status !== 'complete' && (
-        <div className="mt-3 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-rule bg-rule">
+        <div className="mt-3 grid grid-cols-2 gap-px overflow-hidden rounded-[2px] border border-rule bg-rule">
           <div className="bg-sheet px-3 py-2"><div className="label">Time to complete</div><div className="num text-[18px] font-semibold text-ink">{fmtDays(e.eta_days)}</div><div className="text-[11px] text-ink-3">by {fmtDate(e.eta)}</div></div>
           <div className="bg-sheet px-3 py-2"><div className="label">Against plan</div>
             <div className={`num text-[18px] font-semibold ${delay > 14 ? 'text-crit' : delay > 3 ? 'text-major-ink' : 'text-ok'}`}>{delay > 3 ? `+${delay} days` : delay < -3 ? `${delay} days` : 'On time'}</div>
@@ -277,7 +278,7 @@ function StatusUpdate({ part, st }: { part: PartInfo; st: TwinState | null }) {
       {open.length > 0 && (
         <ul className="mt-3 space-y-1.5">
           {open.map((i, k) => (
-            <li key={k} className={`rounded-lg border px-2.5 py-2 text-[12px] ${i.type === 'stoppage' ? 'border-crit/30 bg-crit-tint' : 'border-major/30 bg-major-tint'}`}>
+            <li key={k} className={`rounded-[2px] border px-2.5 py-2 text-[12px] ${i.type === 'stoppage' ? 'border-crit/30 bg-crit-tint' : 'border-major/30 bg-major-tint'}`}>
               <div className="flex items-center gap-1.5 font-semibold text-ink"><AlertTriangle size={13} className={i.type === 'stoppage' ? 'text-crit' : 'text-major-ink'} />{i.type === 'stoppage' ? 'Stoppage' : 'Quality NCR'} · {i.category}<span className="ml-auto font-normal text-ink-3">{i.layer}</span></div>
               <div className="mt-0.5 leading-snug text-ink-2">{i.title}</div>
               <div className="mt-1 text-[11px] text-ink-3">since {fmtDate(i.since)}{i.clears ? ` · expected to clear ${fmtDate(i.clears)}` : ''} · {i.impact_days} days impact</div>

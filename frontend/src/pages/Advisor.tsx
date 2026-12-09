@@ -112,11 +112,11 @@ export default function Advisor() {
         ? <FixAdvisor obsId={obs} onPick={id => setQ({ obs: id }, { replace: true })} />
         : (
           <div className="grid min-h-0 flex-1 gap-4 lg:grid-cols-[320px_minmax(0,1fr)]">
-            <aside className="panel flex min-h-0 flex-col overflow-hidden">
+            <aside className="plate flex min-h-0 flex-col overflow-hidden">
               {x ? <Inputs x={x} set={set} reset={() => base && setX(base)} dirty={JSON.stringify(x) !== JSON.stringify(base)} /> : <div className="p-5 text-[13px] text-ink-3">Loading inputs…</div>}
             </aside>
             <section className="flex min-h-0 flex-col">
-              {err && <div className="panel mb-3 shrink-0 border-crit/40 bg-crit-tint p-3 text-[13px] text-crit">The advisor service did not answer: {err}</div>}
+              {err && <div className="plate mb-3 shrink-0 border-crit/40 bg-crit-tint p-3 text-[13px] text-crit">The advisor service did not answer: {err}</div>}
               {out ? <Result out={out} busy={busy} /> : !err && <div className="p-5 text-[13px] text-ink-3">Working out the design…</div>}
             </section>
           </div>
@@ -256,7 +256,7 @@ function Result({ out, busy }: { out: AdvisorOut; busy: boolean }) {
   return (
     <div className={`flex min-h-0 flex-1 flex-col gap-3 transition-opacity ${busy ? 'opacity-70' : ''}`}>
       {/* the decision */}
-      <motion.div layout="position" className="panel shrink-0 overflow-hidden">
+      <motion.div layout="position" className="plate shrink-0 overflow-hidden">
         <div className="grid gap-0 md:grid-cols-[minmax(0,1fr)_minmax(0,420px)]">
           <div className="px-5 py-4">
             <AnimatePresence mode="wait">
@@ -292,7 +292,7 @@ function Result({ out, busy }: { out: AdvisorOut; busy: boolean }) {
 
       <div className="grid min-h-0 flex-1 gap-3 xl:grid-cols-[280px_minmax(0,1fr)]">
         {section && (
-          <div className="panel flex min-h-0 flex-col overflow-hidden">
+          <div className="plate flex min-h-0 flex-col overflow-hidden">
             <div className="shrink-0 px-4 pt-3.5">
               <div className="panel-title">{out.design?.type ?? 'Recommended section'}</div>
               <div className="label mt-0.5">Layers to scale, top to bottom</div>
@@ -300,7 +300,7 @@ function Result({ out, busy }: { out: AdvisorOut; busy: boolean }) {
             <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-3.5"><Section layers={section} /></div>
           </div>
         )}
-        <div className={`panel flex min-h-0 min-w-0 flex-col overflow-hidden ${section ? '' : 'xl:col-span-2'}`}>
+        <div className={`plate flex min-h-0 min-w-0 flex-col overflow-hidden ${section ? '' : 'xl:col-span-2'}`}>
           <div className="flex shrink-0 gap-1 border-b border-rule px-2" role="tablist">
             {tabs.map(t => (
               <button key={t.k} role="tab" aria-selected={tab === t.k} onClick={() => setTab(t.k)}
