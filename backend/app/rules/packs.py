@@ -95,8 +95,8 @@ def validate(d: dict) -> list[str]:
     ids = {r.id for r in RULES}
     errs = []
     for k in d:
-        if k not in ("name", "description", "rules", "params", "based_on"):
-            errs.append(f"{k}: not a pack key (use name, description, rules, params)")
+        if k not in ("name", "description", "rules", "params", "based_on", "sor"):
+            errs.append(f"{k}: not a pack key (use name, description, rules, params, sor)")
     if not isinstance(d.get("name"), str) or not NAME.match(d["name"]):
         errs.append("name: lower-case letters, digits and hyphens, up to 40 characters")
     rules = d.get("rules") or {}
@@ -117,6 +117,7 @@ def validate(d: dict) -> list[str]:
                 errs.append(f"rules.{rid}.severity: one of {', '.join(SEVERITIES)}")
             elif k not in ("enabled", "severity"):
                 errs.append(f"rules.{rid}.{k}: only enabled and severity can be set")
+    errs += _sor_errors(d.get("sor"))
     params = d.get("params") or {}
     if not isinstance(params, dict):
         return errs + ["params: must map names to values"]
@@ -144,6 +145,77 @@ def validate(d: dict) -> list[str]:
         elif isinstance(dv, int) and not isinstance(v, int):
             errs.append(f"params.{k}: a whole number")
     return errs
+
+
+UNITS = ("cum", "sqm", "m", "nos", "t", "kg", "ls", "km")
+
+
+def _sor_errors(sor) -> list[str]:
+    """sor: {source: 'MoRTH SOR 2024, Karnataka', tolerance: 0.15, items: [{item: ..., unit: cum, rate: 330, code: '3.01'}]}"""
+    if sor is None:
+        return []
+    if not isinstance(sor, dict):
+        return ["sor: give source, tolerance and items"]
+    errs = []
+    for k in sor:
+        if k not in ("source", "tolerance", "items"):
+            errs.append(f"sor.{k}: only source, tolerance and items")
+    if not isinstance(sor.get("source"), str) or not sor["source"].strip():
+        errs.append("sor.source: name the schedule of rates and its year, so every finding can cite it")
+    t = sor.get("tolerance", 0.15)
+    if isinstance(t, bool) or not isinstance(t, (int, float)) or not 0 <= t <= 1:
+        errs.append("sor.tolerance: a share from 0 to 1, e.g. 0.15 for 15 %")
+    items = sor.get("items")
+    if not isinstance(items, list) or not items:
+        return errs + ["sor.items: a list of {item, unit, rate}"]
+    for n, it in enumerate(items, 1):
+        if not isinstance(it, dict):
+            errs.append(f"sor.items[{n}]: give item, unit and rate")
+            continue
+        if not isinstance(it.get("item"), str) or len(it["item"].strip()) < 3:
+            errs.append(f"sor.items[{n}].item: the item's description")
+        if it.get("unit") not in UNITS:
+            errs.append(f"sor.items[{n}].unit: one of {', '.join(UNITS)}")
+        r = it.get("rate")
+        if isinstance(r, bool) or not isinstance(r, (int, float)) or r <= 0:
+            errs.append(f"sor.items[{n}].rate: a rate above zero, in rupees per unit")
+        for k in it:
+            if k not in ("item", "unit", "rate", "code"):
+                errs.append(f"sor.items[{n}].{k}: only item, unit, rate and code")
+    return errs
+
+
+def sor_from_csv(text: str, source: str, tolerance: float = 0.15) -> dict:
+    """a CSV with columns item, unit, rate (and code, if any) as a pack's sor section; raises PackError"""
+    import csv
+    import io
+    rows = list(csv.DictReader(io.StringIO(text.lstrip("\ufeff"))))
+    if not rows:
+        raise PackError(["The CSV has no rows. Give a header row: item, unit, rate (and code)."])
+    low = [{(k or "").strip().lower(): (v or "").strip() for k, v in r.items()} for r in rows]
+    miss = [c for c in ("item", "unit", "rate") if c not in low[0]]
+    if miss:
+        raise PackError([f"The CSV needs the column(s) {', '.join(miss)}."])
+    items, errs = [], []
+    for n, r in enumerate(low, 2):
+        try:
+            rate = float(r["rate"].replace(",", ""))
+        except ValueError:
+            errs.append(f"row {n}: rate '{r['rate']}' is not a number")
+            continue
+        it = {"item": r["item"], "unit": r["unit"].lower(), "rate": rate}
+        if r.get("code"):
+            it["code"] = r["code"]
+        items.append(it)
+    sor = {"source": source, "tolerance": tolerance, "items": items}
+    errs += _sor_errors(sor)
+    if errs:
+        raise PackError(errs[:20])
+    return sor
+
+
+def sor() -> dict | None:
+    return current().get("sor")
 
 
 def _range(v, lo, hi) -> bool:

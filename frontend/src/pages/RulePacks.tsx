@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Check, CircleAlert, RefreshCw, Save } from 'lucide-react'
+import { Check, CircleAlert, FileUp, RefreshCw, Save } from 'lucide-react'
 import { toast } from '@/components/Toasts'
 import type { Severity } from '@/lib/api'
 import { useStore } from '@/lib/store'
@@ -27,6 +27,15 @@ export default function RulePacks() {
   const [res, setRes] = useState<Checked | null>(null)
   const [msg, setMsg] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [sorSrc, setSorSrc] = useState('')
+  const importSor = async (f: File) => {
+    if (/^sor:/m.test(text)) { toast('This pack already has a schedule of rates. Delete its sor: section first.', { tone: 'bad' }); return }
+    if (!sorSrc.trim()) { toast('Name the schedule of rates and its year first, so findings can cite it.', { tone: 'bad' }); return }
+    const r = await fetch('/api/rulepacks/sor', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ csv: await f.text(), source: sorSrc }) }).then(r => r.json())
+    if (!r.ok) { setRes({ ok: false, errors: r.errors } as Checked); return }
+    setText(t => t.replace(/\s*$/, '\n\n') + r.yaml); setRes(null)
+    toast(`${r.items} rates added to the editor. Check them, then save the pack under a new name.`, { tone: 'info' })
+  }
   const name = open ?? list.data?.active ?? null
 
   useEffect(() => {
@@ -87,7 +96,8 @@ export default function RulePacks() {
               : <button className="text-[12.5px] text-ink-2 underline" disabled={busy} onClick={() => activate(p)}>Use</button>}</li>)}</ul>
           <h2 className="mt-8 text-[13px] font-semibold uppercase tracking-[0.08em] text-ink-3">Settings a pack can change</h2>
           <ul className="mt-2 space-y-3 text-[12.5px] text-ink-2">{L.params.map(p => <li key={p.key}><div className="font-mono text-[11.5px] text-ink">{p.key}</div>{p.about}. <span className="text-ink-3">{JSON.stringify(p.default)} {p.unit} to start.</span></li>)}
-            <li><div className="font-mono text-[11.5px] text-ink">boq.rates</div>Screening rate range for each common BOQ item.</li></ul>
+            <li><div className="font-mono text-[11.5px] text-ink">boq.rates</div>Screening rate range for each common BOQ item.</li>
+            <li><div className="font-mono text-[11.5px] text-ink">sor</div>Your office's schedule of rates: source, tolerance and items. Optional.</li></ul>
         </aside>
 
         <section className="min-w-0">
@@ -102,6 +112,12 @@ export default function RulePacks() {
               <button className="btn" disabled={busy} onClick={check}>Check on {ref}</button>
               <button className="btn btn-primary" disabled={busy || !edited} onClick={save}><Save size={14} />Save</button>
             </div>
+          </div>
+          <div className="mt-3 flex flex-wrap items-center gap-2 text-[13px] text-ink-2">
+            <span>Schedule of rates:</span>
+            <input className="field min-w-[220px] flex-1" placeholder="Its name and year, e.g. the State SOR it comes from" value={sorSrc} onChange={e => setSorSrc(e.target.value)} aria-label="Name of the schedule of rates" />
+            <label className="btn cursor-pointer"><FileUp size={14} />Add from CSV<input type="file" accept=".csv,text/csv" className="sr-only" onChange={e => { const f = e.target.files?.[0]; if (f) importSor(f); e.target.value = '' }} /></label>
+            <span className="w-full text-[12px] text-ink-3">Columns item, unit, rate and, if you have it, code. Rule CST-14 then compares every BOQ rate with the closest item in the same unit. PRAMAAN ships no schedule of rates.</span>
           </div>
           {msg && <p role="status" className="mt-4 border-l-2 border-ok pl-3 text-[14px] text-ink">{msg}</p>}
           {res && !res.ok && <div role="alert" className="mt-4 border-l-2 border-crit pl-3">

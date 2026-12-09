@@ -477,6 +477,24 @@ def _tally(res: dict) -> dict:
             "by_rule": dict(Counter(o["rule_id"] for o in res["observations"]))}
 
 
+class SorIn(BaseModel):
+    csv: str
+    source: str
+    tolerance: float = 0.15
+
+
+@app.post("/api/rulepacks/sor")
+def rulepack_sor(body: SorIn):
+    """a schedule-of-rates CSV as the sor: section of a rule pack, for the editor; nothing is saved"""
+    import yaml
+    try:
+        sor = rpacks.sor_from_csv(body.csv, body.source.strip(), body.tolerance)
+    except rpacks.PackError as e:
+        return {"ok": False, "errors": e.errors}
+    text = "# Schedule of rates loaded from a CSV. Findings cite the source named here.\n" + yaml.safe_dump({"sor": sor}, sort_keys=False, allow_unicode=True, width=200)
+    return {"ok": True, "errors": [], "yaml": text, "items": len(sor["items"])}
+
+
 @app.post("/api/rulepacks/check")
 def rulepack_check(body: PackIn):
     """validate a pack and show what it would change on one DPR, without saving anything"""

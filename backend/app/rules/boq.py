@@ -7,7 +7,7 @@ from collections import defaultdict
 from rapidfuzz import fuzz
 
 from .engine import _ev, check, emit, inr, rule
-from .packs import param, rate_range
+from .packs import param, rate_range, sor
 
 def MANY():
     return int(param("boq.group_after"))     # past this many findings of one kind in a sheet, they are reported as one
@@ -342,3 +342,40 @@ def cst13(ctx, r):
                      f"'{mb['sheet']}' measures {total:,.0f} m³ of embankment, but the BOQ bills only {got:,.0f} m³. A measurement sheet cannot hold more than the BOQ it supports.",
                      [ev(ctx, b, i, ("qty",)) for b, i in billed[:2]] + [_ev(mb["items"][0]["ev"], mb["sheet"])], extracted=f"{got:,.0f} cum", expected=f"at least {total:,.0f} cum",
                      action="Bring the BOQ quantity and the measurement sheet into agreement.", confidence=0.8)
+
+
+def _sor_match(desc: str, unit: str, items: list[dict]):
+    """the schedule item whose wording is closest to this BOQ item, in the same unit, if it is close enough"""
+    best, score = None, 0
+    for it in items:
+        if it["unit"] != unit:
+            continue
+        sc = fuzz.token_set_ratio(desc.lower(), it["item"].lower())
+        if sc > score:
+            best, score = it, sc
+    return (best, score) if score >= 85 else (None, score)
+
+
+@rule("CST-14", "Rates against the schedule of rates", "cost", "NHAI-COST",
+      "When the active rule pack carries the office's schedule of rates, each BOQ rate is compared with the matching item, within the pack's tolerance.")
+def cst14(ctx, r):
+    s = sor()
+    if not s:
+        return
+    tol = s.get("tolerance", 0.15)
+    for b in bills(ctx):
+        for i in b["items"]:
+            if not i["rate"] or not i["desc"]:
+                continue
+            m, score = _sor_match(i["desc"], i["unit_std"], s["items"])
+            if not m:
+                continue
+            gap = i["rate"] / m["rate"] - 1
+            if check(ctx, r, abs(gap) <= tol):
+                continue
+            ref = f"{s['source']}{', item ' + str(m['code']) if m.get('code') else ''}"
+            emit(ctx, r, "Major" if abs(gap) > 2 * tol else "Minor", f"{b['sheet']}: {name(i)} is {abs(gap) * 100:.0f}% {'above' if gap > 0 else 'below'} the schedule of rates",
+                 f"{name(i)[0].upper() + name(i)[1:]} is priced at {rs(i['rate'])} per {i['unit']}. {ref} gives {rs(m['rate'])} per {m['unit']} for '{m['item']}' "
+                 f"(wording match {score:.0f}%). The pack allows {tol * 100:.0f}% either way.",
+                 [ev(ctx, b, i, ("rate",))], extracted=f"{rs(i['rate'])} per {m['unit']}", expected=f"{rs(m['rate'])} ± {tol * 100:.0f}% ({s['source']})",
+                 action="Ask for the rate analysis behind this rate, or correct it to the schedule.", confidence=0.85 if score >= 95 else 0.7)
