@@ -26,6 +26,7 @@ const Ask = lazy(() => import('./pages/Ask'))
 const Land = lazy(() => import('./pages/Land'))
 const Warehouse = lazy(() => import('./pages/Warehouse'))
 const Workload = lazy(() => import('./pages/Workload'))
+const RulePacks = lazy(() => import('./pages/RulePacks'))
 const Carbon = lazy(() => import('./pages/Carbon'))
 const Consultants = lazy(() => import('./pages/Consultants'))
 const Brief = lazy(() => import('./pages/Brief'))
@@ -62,6 +63,7 @@ const router = createBrowserRouter([
     { path: 'land', element: S(Land) },
     { path: 'workload', element: S(Workload) },
     { path: 'warehouse', element: S(Warehouse) },
+    { path: 'rulepacks', element: S(RulePacks) },
     { path: 'carbon', element: S(Carbon) },
     { path: 'consultants', element: S(Consultants) },
     { path: 'revisions', element: S(Revisions) },
