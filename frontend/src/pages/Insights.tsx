@@ -1,3 +1,4 @@
+import { T } from '@/components/Common'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Database, Download } from 'lucide-react'
@@ -45,7 +46,7 @@ export default function Insights() {
       </div>
 
       <section className="mt-12">
-        <h2 className="text-[20px] font-semibold tracking-[-0.03em] text-ink">Findings by DPR</h2>
+        <h2 className="text-[20px] font-semibold tracking-[-0.03em] text-ink"><T>Findings by DPR</T></h2>
         <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-[12.5px] text-ink-2" aria-label="Legend">{SEVS.map(s => <span key={s} className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-[2px]" style={{ background: SEV_HEX[s] }} />{s}</span>)}</div>
         <ul className="mt-4 space-y-2">{d.by_dpr.map(r => (
           <li key={r.cid} className="grid grid-cols-[88px_1fr_44px] items-center gap-3 text-[13px]" onMouseEnter={() => setHot(r.cid)} onMouseLeave={() => setHot(null)}>
@@ -63,7 +64,7 @@ export default function Insights() {
 
       <div className="mt-12 grid gap-12 lg:grid-cols-[1fr_1.15fr]">
         <section>
-          <h2 className="text-[20px] font-semibold tracking-[-0.03em] text-ink">Most common findings</h2>
+          <h2 className="text-[20px] font-semibold tracking-[-0.03em] text-ink"><T>Most common findings</T></h2>
           <ol className="mt-3 border-t border-rule-2">{d.rules.map(r => (
             <li key={r.rule_id} className="grid grid-cols-[1fr_auto] gap-x-3 border-b border-rule py-2 text-[13.5px]">
               <span className="text-ink">{r.title}<span className="block text-[11.5px] text-ink-3">{area(r.area)} · in {r.dprs} of {k.dprs} DPRs</span></span>
@@ -72,7 +73,7 @@ export default function Insights() {
         <section>
           <h2 className="text-[20px] font-semibold tracking-[-0.03em] text-ink">Where each DPR goes wrong</h2>
           <div className="mt-3 overflow-x-auto"><table className="w-full border-collapse text-[12.5px]">
-            <thead><tr><th className="py-1.5 pr-2 text-left font-medium text-ink-3">Area</th>{d.by_dpr.map(r => <th key={r.cid} className={`px-0.5 py-1.5 text-center font-medium ${hot === r.cid ? 'text-ink' : 'text-ink-3'}`}>{short(r.name)}</th>)}</tr></thead>
+            <thead><tr><th className="py-1.5 pr-2 text-left font-medium text-ink-3"><T>Area</T></th>{d.by_dpr.map(r => <th key={r.cid} className={`px-0.5 py-1.5 text-center font-medium ${hot === r.cid ? 'text-ink' : 'text-ink-3'}`}>{short(r.name)}</th>)}</tr></thead>
             <tbody>{areas.map(a => <tr key={a}>
               <td className="py-[2px] pr-2 text-ink-2">{area(a)}</td>
               {d.by_dpr.map(r => { const n = cell(a, r.cid); return (

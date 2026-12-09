@@ -1,3 +1,4 @@
+import { T } from '@/components/Common'
 import { useMemo } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
@@ -52,7 +53,7 @@ export default function Dashboard() {
                 <button className="btn btn-primary mt-4" onClick={() => nav(`/observations?obs=${sel.id}`)}>Open the evidence <ArrowRight size={14} /></button>
               </div>
             ) : worst.length > 0 && <>
-              <h2 className="shrink-0 px-5 pb-1.5 pt-3.5 text-[14px] font-semibold text-ink">Look at these first</h2>
+              <h2 className="shrink-0 px-5 pb-1.5 pt-3.5 text-[14px] font-semibold text-ink"><T>Look at these first</T></h2>
               <ul className="min-h-0 overflow-y-auto pb-1">{worst.map(o => (
                 <li key={o.id}><button onClick={() => { selectObs(o.id); setFocus(corridorId, o.ch_from!) }} className="flex w-full items-start gap-3 border-t border-rule px-5 py-2 text-left hover:bg-reg-wash">
                   <span className="mt-1"><SevGlyph s={o.severity_final} size={10} /></span><span className="min-w-0 flex-1"><span className="block truncate text-[13px] font-medium text-ink">{o.title}</span><span className="ch text-[12px] text-ink-3">{fmtRange(o.ch_from!, o.ch_to)}</span></span>

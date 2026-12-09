@@ -1,3 +1,4 @@
+import { T } from './Common'
 import { useEffect, useState } from 'react'
 import { create } from 'zustand'
 import { LogOut } from 'lucide-react'
@@ -41,7 +42,7 @@ export function SignIn() {
     <main className="grid min-h-full place-items-center bg-paper px-5">
       <form onSubmit={go} className="w-full max-w-[380px]">
         <div className="flex items-center gap-2.5"><Mark /><span className="text-[15px] font-bold tracking-[0.08em] text-ink">PRAMAAN</span></div>
-        <h1 className="mt-8 text-[34px] font-semibold leading-none tracking-[-0.04em] text-ink">Sign in</h1>
+        <h1 className="mt-8 text-[34px] font-semibold leading-none tracking-[-0.04em] text-ink"><T>Sign in</T></h1>
         <p className="mt-2 text-[14px] text-ink-2">Users are kept on this machine. Ask the administrator for an account.</p>
         <label className="mt-6 block text-[13px] font-medium text-ink">Name<input className="field mt-1 w-full" autoComplete="username" value={name} onChange={e => setName(e.target.value)} required autoFocus /></label>
         <label className="mt-3 block text-[13px] font-medium text-ink">Password<input className="field mt-1 w-full" type="password" autoComplete="current-password" value={pw} onChange={e => setPw(e.target.value)} required /></label>

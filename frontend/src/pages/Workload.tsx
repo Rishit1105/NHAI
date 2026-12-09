@@ -1,3 +1,4 @@
+import { T } from '@/components/Common'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Download, ShieldCheck, ShieldX } from 'lucide-react'
@@ -44,7 +45,7 @@ export default function Workload() {
       </PageHeader>
 
       <div className="overflow-x-auto"><table className="tbl min-w-[860px]">
-        <thead><tr><th>DPR</th><th>Decided</th><th>Waiting</th><th>Received</th><th>Due</th><th className="r">Pace needed</th></tr></thead>
+        <thead><tr><th>DPR</th><th><T>Decided</T></th><th><T>Waiting</T></th><th><T>Received</T></th><th><T>Due</T></th><th className="r">Pace needed</th></tr></thead>
         <tbody>{b.dprs.map(r => <tr key={r.cid} className="cursor-pointer" onClick={() => { setCorridor(r.cid); nav('/observations') }}>
           <td><span className="font-semibold text-ink">{r.name}</span>{r.synthetic && <span className="ml-2 text-[11px] text-ink-3">synthetic</span>}
             <div className="text-[11.5px] text-ink-3">{r.last_action ? `Last decision ${ago(r.last_action)}${r.officers.length ? ` by ${r.officers.join(', ')}` : ''}` : 'Not started'}</div></td>
@@ -58,7 +59,7 @@ export default function Workload() {
 
       <div className="mt-12 grid gap-12 lg:grid-cols-[1fr_380px]">
         <section>
-          <h2 className="text-[20px] font-semibold tracking-[-0.03em] text-ink">Officers</h2>
+          <h2 className="text-[20px] font-semibold tracking-[-0.03em] text-ink"><T>Officers</T></h2>
           {b.officers.length ? <ul className="mt-3 border-t border-rule-2">{b.officers.map(o => <li key={o.officer} className="grid grid-cols-[1fr_auto] gap-x-4 border-b border-rule py-3">
             <span className="font-semibold text-ink">{o.officer}</span><span className="num text-[22px] font-semibold tracking-[-0.03em] text-ink">{o.decisions}</span>
             <span className="text-[12.5px] text-ink-3">{Object.entries(o.by).map(([a, n]) => `${n} ${ACT[a] ?? a}`).join(', ')} · {o.week} this week · last {ago(o.last)}</span><span className="text-right text-[12px] text-ink-3">actions</span></li>)}</ul>
@@ -71,7 +72,7 @@ export default function Workload() {
             <h2 className="text-[17px] font-semibold tracking-[-0.02em] text-ink">Days allowed for a review</h2>
             <div className="mt-3 flex items-center gap-2">
               <input type="number" min={1} max={365} value={days ?? b.sla_days} onChange={e => setDays(+e.target.value)} className="field num w-24" aria-label="Days allowed" />
-              <button className="btn" disabled={!days || days === b.sla_days} onClick={save}>Save</button></div>
+              <button className="btn" disabled={!days || days === b.sla_days} onClick={save}><T>Save</T></button></div>
             <p className="mt-2 text-[12.5px] leading-relaxed text-ink-3">Set by the office; it is not taken from any code or circular. {b.sla_days === 21 && 'Twenty-one is only the starting value.'} Changes go in the audit record.</p>
           </div>
 

@@ -1,3 +1,4 @@
+import { T } from '@/components/Common'
 import { useEffect, useState } from 'react'
 import { Check, CircleAlert, FileUp, RefreshCw, Save } from 'lucide-react'
 import { Circulars } from '@/components/Circulars'
@@ -129,7 +130,7 @@ export default function RulePacks() {
             <div className="mt-3 grid grid-cols-4 border-t border-rule-2">{SEVS.map(s => { const a = res.preview!.before.by_severity[s] ?? 0, b = res.preview!.after.by_severity[s] ?? 0; return (
               <div key={s} className="border-r border-rule py-3 pr-3 last:border-r-0 [&:not(:first-child)]:pl-3"><div className="flex items-center gap-1.5 text-[12.5px] text-ink-2"><span className="h-2.5 w-2.5" style={{ background: SEV_HEX[s] }} />{s}</div>
                 <div className="num mt-1 text-[22px] font-semibold tracking-[-0.03em] text-ink">{a}{a !== b && <span className="text-ink-3"> → {b}</span>}</div></div>) })}</div>
-            {res.preview.changed.length > 0 ? <table className="tbl mt-4"><thead><tr><th>Rule</th><th className="r">Now</th><th className="r">With this pack</th></tr></thead>
+            {res.preview.changed.length > 0 ? <table className="tbl mt-4"><thead><tr><th><T>Rule</T></th><th className="r"><T>Now</T></th><th className="r">With this pack</th></tr></thead>
               <tbody>{res.preview.changed.map(c => <tr key={c.id}><td><span className="font-mono text-[12px] text-ink-3">{c.id}</span> {c.title}</td><td className="r num">{c.before}</td><td className="r num font-semibold text-ink">{c.after}</td></tr>)}</tbody></table>
               : <p className="mt-3 text-[14px] text-ink-2">No rule raises a different number of findings. Severities may still differ, as above.</p>}
             <p className="mt-2 text-[12.5px] text-ink-3">Nothing is saved or changed by checking. Officer decisions stay with their findings when a pack is switched, unless a finding disappears.</p>
@@ -142,11 +143,11 @@ export default function RulePacks() {
               {cal.data.pack ? ` ${cal.data.suggestions} ${cal.data.suggestions === 1 ? 'rule qualifies' : 'rules qualify'}.` : ' No rule qualifies yet.'}</p>
             {cal.data.pack && <button className="btn mt-3" onClick={() => { setText(cal.data!.pack!); setOrig(''); setRes(null); toast('The suggestions are in the editor. Check them, then save.', { tone: 'info' }) }}>Open the suggestions as a rule pack</button>}
             {cal.data.decided > 0 && <div className="mt-4 overflow-x-auto"><table className="tbl">
-              <thead><tr><th>Rule</th><th className="r">Decided</th><th className="r">Accepted</th><th className="r">Changed</th><th className="r">Rejected</th><th>Suggestion</th></tr></thead>
+              <thead><tr><th><T>Rule</T></th><th className="r"><T>Decided</T></th><th className="r"><T>Accepted</T></th><th className="r"><T>Changed</T></th><th className="r"><T>Rejected</T></th><th><T>Suggestion</T></th></tr></thead>
               <tbody>{cal.data.rules.filter(r => r.decided > 0).slice(0, 15).map(r => <tr key={r.rule_id}>
                 <td><span className="font-mono text-[12px] text-ink-3">{r.rule_id}</span> {r.title}<div className="text-[11.5px] text-ink-3">raised as {r.raised}{Object.keys(r.moves).length > 0 && `; changed to ${Object.entries(r.moves).map(([s, n]) => `${s} ×${n}`).join(', ')}`}</div></td>
                 <td className="r num">{r.decided}/{r.findings}</td><td className="r num">{r.accepted}</td><td className="r num">{r.modified}</td><td className="r num">{r.rejected}</td>
-                <td className="text-[13px]">{r.suggest ? <b className="font-semibold text-ink">{r.suggest.enabled === false ? 'Switch off' : `Raise as ${r.suggest.severity}`}</b> : <span className="text-ink-3">None</span>}<div className="text-[11.5px] text-ink-3">{r.why}</div></td></tr>)}</tbody></table></div>}
+                <td className="text-[13px]">{r.suggest ? <b className="font-semibold text-ink">{r.suggest.enabled === false ? 'Switch off' : `Raise as ${r.suggest.severity}`}</b> : <span className="text-ink-3"><T>None</T></span>}<div className="text-[11.5px] text-ink-3">{r.why}</div></td></tr>)}</tbody></table></div>}
           </div>}
         </section>
       </div>

@@ -1,3 +1,4 @@
+import { T } from './Common'
 import { useEffect, useState } from 'react'
 import { Plus } from 'lucide-react'
 import { can, useAuth } from './Auth'
@@ -40,9 +41,9 @@ export function CodeRegister({ onAdded }: { onAdded: () => void }) {
         <label className="text-[12px] font-medium text-ink">Verified from<input name="verified_from" required className="field mt-1 w-full" placeholder="Publication, edition and page" /></label>
         <label className="text-[12px] font-medium text-ink">In effect from<input name="effective_from" className="field mt-1 w-full" placeholder="YYYY-MM-DD, optional" /></label>
         <p className="text-[11.5px] text-ink-3 sm:col-span-2">An added clause is versioned and audited like the built-in ones. No rule uses it until a rule is written for it.</p>
-        <div><button className="btn btn-primary btn-sm">Add the clause</button></div>
+        <div><button className="btn btn-primary btn-sm"><T>Add the clause</T></button></div>
       </form>}
-      {open && <table className="tbl mt-3"><thead><tr><th>Code</th><th>Title</th><th>Area</th><th className="r">Clauses here</th></tr></thead>
+      {open && <table className="tbl mt-3"><thead><tr><th><T>Code</T></th><th><T>Title</T></th><th><T>Area</T></th><th className="r">Clauses here</th></tr></thead>
         <tbody>{reg.map(r => <tr key={r.code}><td className="whitespace-nowrap font-semibold">{r.code}</td><td className="!whitespace-normal">{r.title}</td><td className="text-ink-3">{r.group}</td><td className="r num">{r.clauses || <span className="text-ink-4">none</span>}</td></tr>)}</tbody></table>}
       {open && <p className="mt-2 text-[11.5px] text-ink-3">{reg[0]?.note} PRAMAAN records a clause only with its wording and where it was verified.</p>}
     </div>

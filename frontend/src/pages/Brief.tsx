@@ -1,3 +1,4 @@
+import { T } from '@/components/Common'
 import { Link } from 'react-router-dom'
 import { Printer } from 'lucide-react'
 import { useStore } from '@/lib/store'
@@ -48,7 +49,7 @@ export default function Brief() {
           </li>)}</ol>
         </section>
         <p className="mt-5 text-[12px] leading-relaxed text-ink-3">{review.summary.documents} documents and {review.summary.pages} pages read; {review.summary.passed} of {review.summary.checks} checks passed. {waiting ? `${waiting} findings still need an officer's test-check.` : 'An officer has test-checked every finding.'} Findings not accepted are left out.</p>
-        <div className="mt-10 flex justify-between text-[12px] text-ink-3"><span className="w-56 border-t border-ink pt-1">Reviewing officer</span><span className="w-40 border-t border-ink pt-1">Date</span></div>
+        <div className="mt-10 flex justify-between text-[12px] text-ink-3"><span className="w-56 border-t border-ink pt-1"><T>Reviewing officer</T></span><span className="w-40 border-t border-ink pt-1"><T>Date</T></span></div>
       </article>
     </div>
   )

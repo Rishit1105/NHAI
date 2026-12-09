@@ -55,7 +55,7 @@ export function Circulars({ onApplied }: { onApplied?: () => void }) {
         <label className="text-[12.5px] font-medium text-ink">Issued by<input name="issued_by" className="field mt-1 w-full" /></label>
         <label className="text-[12.5px] font-medium text-ink">Rule pack that carries it<select name="pack" className="field mt-1 w-full" defaultValue=""><option value="">None yet</option>{d.packs.filter(p => p !== 'default').map(p => <option key={p}>{p}</option>)}</select></label>
         <label className="text-[12.5px] font-medium text-ink sm:col-span-2">The circular (PDF, kept on this machine)<input name="file" type="file" accept="application/pdf" className="mt-1 block text-[13px]" /></label>
-        <div className="sm:col-span-2"><button className="btn btn-primary">Record</button></div>
+        <div className="sm:col-span-2"><button className="btn btn-primary"><T>Record</T></button></div>
       </form>}
       {d.circulars.length ? <ul className="mt-4 divide-y divide-rule border-y border-rule-2">{d.circulars.map(c => (
         <li key={c.id} className="py-3">
@@ -70,11 +70,11 @@ export function Circulars({ onApplied }: { onApplied?: () => void }) {
           {c.file && <Mentions id={c.id} />}
           {c.impact && <div className="mt-1.5 text-[12.5px] text-ink-2">Applied {new Date(c.impact.at * 1000).toLocaleString('en-GB')}: {c.impact.from_pack} → {c.impact.to_pack}. <b>{c.impact.added}</b> findings added, <b>{c.impact.removed}</b> removed, <b>{c.impact.severity_changed}</b> changed severity.
             <button className="ml-2 underline" onClick={() => setShown(s => s === c.id ? null : c.id)}>{shown === c.id ? 'Hide' : 'By DPR'}</button></div>}
-          {c.impact && shown === c.id && <table className="tbl mt-2"><thead><tr><th>DPR</th><th className="r">Before</th><th className="r">After</th><th>What changed</th></tr></thead>
+          {c.impact && shown === c.id && <table className="tbl mt-2"><thead><tr><th>DPR</th><th className="r"><T>Before</T></th><th className="r"><T>After</T></th><th><T>What changed</T></th></tr></thead>
             <tbody>{c.impact.dprs.map(x => <tr key={x.cid}><td>{x.name}</td><td className="r num">{x.before}</td><td className="r num">{x.after}</td>
               <td className="!whitespace-normal text-[12px]">{[...x.added.map(a => `+ ${a.rule} ${a.title}`), ...x.removed.map(a => `− ${a.rule} ${a.title}`), ...x.severity_changed.map(a => `${a.rule} ${a.from} → ${a.to}`)].slice(0, 6).join(' · ') || 'No change'}</td></tr>)}</tbody></table>}
         </li>))}</ul>
-        : <p className="mt-3 text-[13.5px] text-ink-2">No circular recorded yet.</p>}
+        : <p className="mt-3 text-[13.5px] text-ink-2"><T>No circular recorded yet.</T></p>}
     </section>
   )
 }

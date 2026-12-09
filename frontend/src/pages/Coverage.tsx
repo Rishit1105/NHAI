@@ -1,3 +1,4 @@
+import { T } from '@/components/Common'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { ChevronLeft, ChevronRight, X } from 'lucide-react'
@@ -109,11 +110,11 @@ export default function Coverage() {
             {idle.length > 0 && <p className="mt-4 text-[13.5px] text-ink-2"><b className="font-semibold text-ink">Read, but not used by any check:</b> {idle.map(d => d.role_label).join(', ')}.</p>}
 
             <section className="panel mt-7 overflow-hidden">
-              <div className="panel-head"><span className="panel-title">Needs a look</span><span className="num ml-1 text-[12px] text-ink-3">{data.queue.length}</span>
+              <div className="panel-head"><span className="panel-title"><T>Needs a look</T></span><span className="num ml-1 text-[12px] text-ink-3">{data.queue.length}</span>
                 <span className="ml-2 text-[11.5px] text-ink-3">what PRAMAAN could not read, or is unsure of</span></div>
               {data.queue.length === 0 ? <div className="px-4 py-5 text-[12.5px] text-ink-3">Everything was read, and no reading is in doubt.</div> : (
                 <div className="max-h-[420px] overflow-auto"><table className="tbl min-w-[720px]">
-                  <thead><tr><th>Why</th><th>Document</th><th>Where</th><th>What to check</th><th className="r">Confidence</th></tr></thead>
+                  <thead><tr><th><T>Why</T></th><th><T>Document</T></th><th><T>Where</T></th><th><T>What to check</T></th><th className="r"><T>Confidence</T></th></tr></thead>
                   <tbody>{data.queue.map((q, i) => (
                     <tr key={i}>
                       <td className="whitespace-nowrap font-medium text-ink">{KIND[q.kind] ?? q.kind}</td><td>{q.file}</td>

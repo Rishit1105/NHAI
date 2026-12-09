@@ -1,3 +1,4 @@
+import { T } from '@/components/Common'
 import { useState } from 'react'
 import type { Evidence } from '@/lib/api'
 import { useStore } from '@/lib/store'
@@ -47,9 +48,9 @@ export default function Carbon() {
 
       <div className="mt-12 grid gap-12 lg:grid-cols-[1fr_380px]">
         <section>
-          <h2 className="text-[20px] font-semibold tracking-[-0.03em] text-ink">Where it comes from</h2>
+          <h2 className="text-[20px] font-semibold tracking-[-0.03em] text-ink"><T>Where it comes from</T></h2>
           <div className="mt-3 overflow-x-auto"><table className="tbl">
-            <thead><tr><th>BOQ item</th><th className="r">Volume</th><th className="r">Weight</th><th className="r">CO<sub>2</sub>e</th></tr></thead>
+            <thead><tr><th>BOQ item</th><th className="r"><T>Volume</T></th><th className="r">Weight</th><th className="r">CO<sub>2</sub>e</th></tr></thead>
             <tbody>{d.items.map(i => <tr key={i.bill + i.code}>
               <td><Src ev={i.evidence} title={i.desc}>{i.desc}</Src><div className="text-[11.5px] text-ink-3">{i.bill}, {i.material.toLowerCase()} at {i.density} t a cubic metre</div></td>
               <td className="r num">{t(i.qty)} m³</td><td className="r num">{t(i.tonnes)} t</td><td className="r num font-semibold text-ink">{t(i.co2_t)} t</td></tr>)}</tbody>

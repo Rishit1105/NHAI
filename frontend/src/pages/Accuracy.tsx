@@ -43,7 +43,7 @@ export default function Accuracy() {
         )}
         {b.boq && (
           <section className="panel mb-4">
-            <div className="panel-head"><span className="panel-title">Bill of quantities</span><span className="ml-2 text-[11.5px] text-ink-3">errors planted at random in generated BOQs</span></div>
+            <div className="panel-head"><span className="panel-title"><T>Bill of quantities</T></span><span className="ml-2 text-[11.5px] text-ink-3">errors planted at random in generated BOQs</span></div>
             <div className="grid grid-cols-2 gap-x-7 gap-y-5 px-5 py-5 sm:grid-cols-3">
               <Stat label="Planted errors found" value={`${b.boq.found} / ${b.boq.seeded}`} sub="right check, right item" />
               <Stat label="False alarms" value={b.boq.false_alarms} sub={`of ${b.boq.findings} findings, in bills with no error`} />
@@ -56,7 +56,7 @@ export default function Accuracy() {
           <section className="panel overflow-hidden">
             <div className="panel-head"><span className="panel-title">Detection by defect type</span></div>
             <table className="tbl">
-              <thead><tr><th>Injected defect</th><th>Area</th><th className="r">Trials</th><th className="w-[38%]">Detected</th><th className="r">Located</th></tr></thead>
+              <thead><tr><th>Injected defect</th><th><T>Area</T></th><th className="r">Trials</th><th className="w-[38%]">Detected</th><th className="r">Located</th></tr></thead>
               <tbody>
                 {(b.mutations as any[]).map(r => (
                   <tr key={r.mutation}>
@@ -70,7 +70,7 @@ export default function Accuracy() {
           </section>
           <div className="flex flex-col gap-4">
             <section className="panel">
-              <div className="panel-head"><span className="panel-title">Recall by area</span></div>
+              <div className="panel-head"><span className="panel-title"><T>Recall by area</T></span></div>
               <div className="space-y-2.5 px-4 py-3">
                 {areas.map(([a, v]) => (
                   <div key={a}><div className="flex justify-between text-[12px]"><span className="capitalize text-ink-2">{a}</span><span className="num font-semibold text-ink">{pct(v.d / v.t, 0)}</span></div>
@@ -107,13 +107,13 @@ function Reading() {
   if (!e) return null
   return (
     <section className="mt-12 border-t border-rule pt-8">
-      <h2 className="text-[22px] font-semibold tracking-[-0.03em] text-ink">Reading the documents</h2>
+      <h2 className="text-[22px] font-semibold tracking-[-0.03em] text-ink"><T>Reading the documents</T></h2>
       <p className="mt-1 max-w-[70ch] text-[14px] leading-relaxed text-ink-2">The test above plants errors after reading. This one checks the reading: {e.fields} fields from {e.dprs} synthetic DPRs, each against the value the generator printed, seeded defects included.</p>
       <Figures>
         <Stat label="Fields read correctly" value={`${e.correct} / ${e.fields}`} sub={pct(e.accuracy, 1)} />
         {Object.entries(e.by_doc).map(([d, v]) => <Stat key={d} label={d} value={`${v.ok} / ${v.n}`} sub={v.missing ? `${v.missing} not found` : 'none missing'} />)}
       </Figures>
-      {e.wrong.length > 0 && <table className="tbl mt-4"><thead><tr><th>DPR</th><th>Field</th><th className="r">True</th><th className="r">Read</th></tr></thead>
+      {e.wrong.length > 0 && <table className="tbl mt-4"><thead><tr><th>DPR</th><th><T>Field</T></th><th className="r">True</th><th className="r"><T>Read</T></th></tr></thead>
         <tbody>{e.wrong.map(w => <tr key={w.cid + w.field}><td>{w.cid}</td><td>{w.field}</td><td className="r num">{w.true}</td><td className="r num">{w.read ?? 'not found'}</td></tr>)}</tbody></table>}
       <p className="mt-3 max-w-[70ch] text-[12.5px] text-ink-3">These are clean text PDFs and workbooks laid out by one generator, so a perfect score here says the reader handles that layout, not that it will read every consultant's DPR. Scanned pages and other layouts need a hand-checked set from real DPRs, which this machine does not have.</p>
     </section>
@@ -129,7 +129,7 @@ function Tables() {
   const { pramaan: a, pymupdf: b } = t.readers
   return (
     <section className="mt-12 border-t border-rule pt-8">
-      <h2 className="text-[22px] font-semibold tracking-[-0.03em] text-ink">Reading tables</h2>
+      <h2 className="text-[22px] font-semibold tracking-[-0.03em] text-ink"><T>Reading tables</T></h2>
       <p className="mt-1 max-w-[70ch] text-[14px] leading-relaxed text-ink-2">Three tables in each of {t.corridors.length} synthetic DPRs (the TCS schedule, and Schedule B's TCS and service-road tables), cell by cell against the rows the generator printed. PRAMAAN's own reader is compared with PyMuPDF's table finder, the kind of library tool usually used for this.</p>
       <Figures>
         <Stat label="PRAMAAN reader, cells right" value={`${a.correct.toLocaleString('en-IN')} / ${a.cells.toLocaleString('en-IN')}`} sub={`${pct(a.accuracy, 1)} · ${a.rows_exact} of ${a.rows} rows exact`} />
@@ -150,7 +150,7 @@ function Layout() {
   const u = l.unseen_layout
   return (
     <section className="mt-12 border-t border-rule pt-8">
-      <h2 className="text-[22px] font-semibold tracking-[-0.03em] text-ink">Drawing layout model</h2>
+      <h2 className="text-[22px] font-semibold tracking-[-0.03em] text-ink"><T>Drawing layout model</T></h2>
       <p className="mt-1 max-w-[70ch] text-[14px] leading-relaxed text-ink-2">A gradient-boosted tree model labels each line of text on a drawing sheet: title, heading, dimension, level, label, note, title block, drawing list or stamp. It learns from position, font, text shape and the lines and boxes around the text. Labels come from the drawing generator, which records what it drew where.</p>
       <Figures>
         <Stat label="Corridors held out" value={pct(l.accuracy, 1)} sub={`${l.lines.toLocaleString('en-IN')} lines, ${l.corridors.length} corridors in 3 folds; guessing the commonest label gets ${pct(l.baseline_accuracy, 0)}`} />
@@ -174,14 +174,14 @@ function Officers() {
   const rows = Object.entries(p.by_area).filter(([k]) => k !== 'all')
   return (
     <section className="mt-12 border-t border-rule pt-8">
-      <h2 className="text-[22px] font-semibold tracking-[-0.03em] text-ink">What officers accepted</h2>
+      <h2 className="text-[22px] font-semibold tracking-[-0.03em] text-ink"><T>What officers accepted</T></h2>
       <p className="mt-1 max-w-[70ch] text-[14px] leading-relaxed text-ink-2">Every accept or reject on the Observations page is a hand check of one finding. Precision is the share accepted, with a 90% Wilson interval that stays wide until enough findings are decided.</p>
       {all.decided === 0 ? <p className="mt-4 text-[14px] text-ink">No finding has been decided yet, out of {p.raised.toLocaleString('en-IN')} raised. Decide some on the Observations page and they will be counted here.</p> : <>
         <Figures>
           <Stat label="Precision" value={pct(all.precision ?? 0)} sub={`90% interval ${pct(all.low)} to ${pct(all.high)}`} />
           <Stat label="Decided" value={`${all.decided}`} sub={`of ${p.raised.toLocaleString('en-IN')} raised`} />
         </Figures>
-        <table className="tbl mt-4"><thead><tr><th>Area</th><th className="r">Decided</th><th className="r">Accepted</th><th className="r">Precision</th><th className="r">90% interval</th></tr></thead>
+        <table className="tbl mt-4"><thead><tr><th><T>Area</T></th><th className="r"><T>Decided</T></th><th className="r"><T>Accepted</T></th><th className="r"><T>Precision</T></th><th className="r">90% interval</th></tr></thead>
           <tbody>{rows.map(([k, v]) => <tr key={k}><td className="capitalize">{k}</td><td className="r num">{v.decided}</td><td className="r num">{v.accepted}</td><td className="r num">{v.precision === null ? '—' : pct(v.precision)}</td><td className="r num text-ink-3">{pct(v.low)} to {pct(v.high)}</td></tr>)}</tbody></table></>}
     </section>
   )

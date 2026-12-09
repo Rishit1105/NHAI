@@ -1,3 +1,4 @@
+import { T } from '@/components/Common'
 import { useEffect, useState } from 'react'
 import { Download, Play, Table2 } from 'lucide-react'
 import { Offline, PageHeader } from '@/components/Common'
@@ -54,7 +55,7 @@ export default function Warehouse() {
           <h2 className="text-[13px] font-semibold uppercase tracking-[0.08em] text-ink-3">Saved questions</h2>
           <ul className="mt-2 border-t border-rule-2">{d.queries.map(q => <li key={q.key}>
             <button onClick={() => pick(q)} className={`w-full border-b border-rule py-2.5 text-left text-[14px] ${cur?.key === q.key ? 'font-semibold text-ink' : 'text-ink-2 hover:text-ink'}`}>{q.title}</button></li>)}</ul>
-          <h2 className="mt-8 text-[13px] font-semibold uppercase tracking-[0.08em] text-ink-3">Tables</h2>
+          <h2 className="mt-8 text-[13px] font-semibold uppercase tracking-[0.08em] text-ink-3"><T>Tables</T></h2>
           <ul className="mt-2 text-[13px]">{d.tables.map(t => <li key={t.name} className="border-b border-rule py-2">
             <button className="flex w-full items-center gap-2 text-left font-mono text-[12.5px] text-ink" onClick={() => { setCur(null); setSql(`SELECT * FROM ${t.name} LIMIT 50`); setParams({}); run(`SELECT * FROM ${t.name} LIMIT 50`, {}) }}>
               <Table2 size={13} className="text-ink-3" />{t.name}<span className="num ml-auto text-ink-3">{t.rows.toLocaleString('en-IN')}</span></button>

@@ -28,7 +28,7 @@ export default function Codes() {
         <div className="px-6 pb-4 pt-7"><h1 className={H1}><T>Code library</T></h1>
           <label className="relative mt-4 block"><Search size={15} className="absolute left-2.5 top-[9px] text-ink-3" /><input className="field w-full !pl-8" placeholder="Search clauses" value={q} onChange={e => setQ(e.target.value)} aria-label="Search clauses" /></label></div>
         <nav aria-label="Codes" className="max-h-[220px] min-h-0 flex-1 overflow-y-auto pb-6 lg:max-h-none">
-          <button className={row(!pick)} onClick={() => setPick(null)}><span className="flex-1">All codes</span><span className="num">{codes?.length ?? ''}</span></button>
+          <button className={row(!pick)} onClick={() => setPick(null)}><span className="flex-1"><T>All codes</T></span><span className="num">{codes?.length ?? ''}</span></button>
           {GROUPS.map(g => { const it = index.filter(([c]) => group(c) === g); return it.length > 0 && <div key={g} className="mt-4"><div className="px-6 pb-1 text-[12px] text-ink-3">{g}</div>{it.map(([c, n]) => <button key={c} className={row(pick === c)} onClick={() => setPick(c)}><span className="min-w-0 flex-1">{c}</span><span className="num opacity-70">{n}</span></button>)}</div> })}
         </nav>
       </aside>
@@ -40,7 +40,7 @@ export default function Codes() {
             {list.map(c => { const n = count(c.rules); return (
               <article key={c.id} className="grid gap-x-8 gap-y-1 border-b border-rule-2 py-5 md:grid-cols-[190px_minmax(0,1fr)]">
                 <div><div className="text-[15px] font-semibold text-ink">{c.code}</div><div className="text-[13px] text-ink-2">{c.clause}</div>
-                  {c.origin === 'officer' && <div className="mt-1 text-[12px] font-semibold text-reg">Added by an officer</div>}
+                  {c.origin === 'officer' && <div className="mt-1 text-[12px] font-semibold text-reg"><T>Added by an officer</T></div>}
                   {c.rules.length > 0 && <div className="mt-2 font-mono text-[12px] text-ink-3">{c.rules.join(' ')}</div>}
                   {n > 0 && <Link to={`/observations?obs=${review!.observations.find(o => c.rules.includes(o.rule_id))!.id}`} className="mt-0.5 block text-[12.5px] font-semibold no-underline hover:underline">{n} finding{n > 1 ? 's' : ''}</Link>}</div>
                 <div className="min-w-0"><h2 className="text-[18px] font-semibold leading-snug tracking-[-0.02em] text-ink">{c.title}</h2>

@@ -1,3 +1,4 @@
+import { T } from './Common'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
@@ -70,7 +71,7 @@ export function FixAdvisor({ obsId, onPick }: { obsId: string | null; onPick: (i
         </div>
         <div ref={listRef} className="min-h-0 flex-1 overflow-y-auto">
           {list.map(o => <PickRow key={o.id} o={o} on={o.id === sel} story={!!cover[o.id]} onClick={() => onPick(o.id)} />)}
-          {list.length === 0 && <div className="px-4 py-10 text-center text-[12.5px] text-ink-3">No finding matches.</div>}
+          {list.length === 0 && <div className="px-4 py-10 text-center text-[12.5px] text-ink-3"><T>No finding matches.</T></div>}
         </div>
         <div className="flex items-center gap-1.5 border-t border-rule px-3 py-2 text-[11px] text-ink-3">
           <Clapperboard size={12} className="text-reg" /> can be played on the twin · <span className="num">{list.length}</span> shown
@@ -130,7 +131,7 @@ function FixBody({ fix }: { fix: Fix }) {
               title={playable ? 'Fly to the place on the twin and walk through the change' : 'This finding is about the documents, not a place on the road'}>
               <Play size={14} />Play the story on the twin
             </button>
-            <Link className="btn btn-sm justify-center" to={`/observations?obs=${fix.obs.id}`}>Open the finding</Link>
+            <Link className="btn btn-sm justify-center" to={`/observations?obs=${fix.obs.id}`}><T>Open the finding</T></Link>
           </div>
         </div>
         {fix.numbers.length > 0 && (
@@ -150,7 +151,7 @@ function FixBody({ fix }: { fix: Fix }) {
         <div className="flex shrink-0 items-center gap-2 border-b border-rule px-4 py-2.5">
           <div className="text-[13px] font-semibold text-ink">Ways to resolve it</div>
           <span className="text-[12px] text-ink-3">· {fix.options.length} options compared with the DPR as drawn</span>
-          <span className="sim-tag ml-auto">Screening estimate</span>
+          <span className="sim-tag ml-auto"><T>Screening estimate</T></span>
           <button className="btn btn-ghost btn-sm" aria-expanded={basis} onClick={() => setBasis(v => !v)}><Info size={13} />Basis</button>
         </div>
         <AnimatePresence>
@@ -223,7 +224,7 @@ function Matrix({ options }: { options: FixOption[] }) {
         </div>
       ))}
       <div className="grid border-b border-rule" style={{ gridTemplateColumns: cols }}>
-        <div className="px-4 py-2 font-medium text-ink">Indicative cost</div>
+        <div className="px-4 py-2 font-medium text-ink"><T>Indicative cost</T></div>
         <div className="num px-3 py-2 text-ink-3">—</div>
         {options.map(o => <div key={o.key} className={`num px-3 py-2 font-semibold text-ink ${col(o)}`}>{o.cost_cr > 0 ? `₹${o.cost_cr.toFixed(2)} Cr` : 'Nil'}</div>)}
       </div>

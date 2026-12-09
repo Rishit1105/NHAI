@@ -56,7 +56,7 @@ export default function Progress() {
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto">
             {tab === 'programme' && <div className="px-4 py-4">
-              <div className="flex items-baseline justify-between"><span className="text-[13px] font-semibold text-ink">Planned vs actual</span><span className="text-[11.5px] text-ink-3">day {Math.floor(st?.day ?? 0)} of {st?.programme_days ?? '—'}</span></div>
+              <div className="flex items-baseline justify-between"><span className="text-[13px] font-semibold text-ink"><T>Planned vs actual</T></span><span className="text-[11.5px] text-ink-3">day {Math.floor(st?.day ?? 0)} of {st?.programme_days ?? '—'}</span></div>
               {sc.length > 0 && st && <div className="mt-2"><SCurve data={sc} today={st.day} height={170} /></div>}
               {st && <div className="mt-4 grid grid-cols-3 gap-2 border-t border-rule pt-3 text-[12px]">
                 <div><div className="num text-[17px] font-semibold text-ink">{int(st.workers_on_site)}</div><div className="text-ink-3">workers</div></div>

@@ -1,3 +1,4 @@
+import { T } from '@/components/Common'
 import { useEffect, useRef, useState } from 'react'
 import { Play } from 'lucide-react'
 import { PageHeader } from '@/components/Common'
@@ -55,9 +56,9 @@ export default function Agents() {
             <span className="num text-right text-[12px] text-ink-3">{s.ms != null ? `${s.ms} ms` : ''}{s.sha && <span className="ml-2 font-mono" title="SHA-256 of this step's output, first 16 characters">{s.sha.slice(0, 8)}</span>}</span>
           </li>))}</ol>
         {crit.length > 0 && <section className="mt-8">
-          <div className="flex flex-wrap items-baseline justify-between gap-3"><h2 className="text-[19px] font-semibold tracking-[-0.02em] text-ink">What the critic found</h2>
+          <div className="flex flex-wrap items-baseline justify-between gap-3"><h2 className="text-[19px] font-semibold tracking-[-0.02em] text-ink"><T>What the critic found</T></h2>
             <div className="flex gap-1">{(['all', 'confirmed', 'worked out', 'needs officer attention'] as const).map(f => <button key={f} className={`btn btn-sm ${filter === f ? '!bg-ink !text-sheet' : ''}`} onClick={() => setFilter(f)}>{f === 'all' ? 'All' : f[0].toUpperCase() + f.slice(1)} <span className="num opacity-70">{f === 'all' ? crit.length : crit.filter(c => c.verdict === f).length}</span></button>)}</div></div>
-          <table className="tbl mt-3"><thead><tr><th>Rule</th><th>Finding</th><th>Verdict</th><th>Why</th></tr></thead>
+          <table className="tbl mt-3"><thead><tr><th><T>Rule</T></th><th><T>Finding</T></th><th><T>Verdict</T></th><th><T>Why</T></th></tr></thead>
             <tbody>{shown.map(c => <tr key={c.id}><td className="font-mono text-[12px]">{c.rule}</td><td className="!whitespace-normal">{c.title}<div className="text-[11.5px] text-ink-3">{c.severity}</div></td>
               <td className={`whitespace-nowrap font-semibold ${c.verdict === 'confirmed' ? 'text-ink' : c.verdict === 'worked out' ? 'text-[#b54708]' : 'text-[#b42318]'}`}>{c.verdict}</td><td className="!whitespace-normal text-[12.5px] text-ink-2">{c.why}</td></tr>)}</tbody></table>
         </section>}

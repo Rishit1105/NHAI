@@ -1,3 +1,4 @@
+import { T } from '@/components/Common'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { ChevronDown, Info, RotateCcw } from 'lucide-react'
@@ -273,7 +274,7 @@ function Trust({ info, ece }: { info: OverrunInfo; ece: number | null }) {
   return (
     <div className="grid gap-5 border-t border-rule px-4 py-4 text-[12px] text-ink-2 lg:grid-cols-3">
       <div>
-        <div className="mb-1.5 font-semibold text-ink">Data</div>
+        <div className="mb-1.5 font-semibold text-ink"><T>Data</T></div>
         <p className="leading-relaxed">{info.source}: {info.reports.length} monthly reports, {info.reports[0]} to {info.reports[info.reports.length - 1]}. {info.n_projects.toLocaleString('en-IN')} projects ({Object.entries(info.by_agency).map(([a, n]) => `${a} ${n}`).join(', ')}), followed month by month: {info.n_completions} left the ongoing list as completed, {info.n_censored} are still running or were lost to follow-up.</p>
         <p className="mt-2 leading-relaxed text-ink-3">A survival model, so projects still running count for the months they have survived instead of being dropped, and projects already under way in June 2024 enter only from when they were first seen.</p>
       </div>
@@ -302,7 +303,7 @@ function Trust({ info, ece }: { info: OverrunInfo; ece: number | null }) {
         <div className="mt-1 text-[10.5px] text-ink-4">bar = observed share, line = predicted, five groups of projects{ece != null && <>; expected calibration error <b className="num text-ink">{(ece * 100).toFixed(1)} pts</b></>}</div>
       </div>
       <div>
-        <div className="mb-1.5 font-semibold text-ink">Limits</div>
+        <div className="mb-1.5 font-semibold text-ink"><T>Limits</T></div>
         <ul className="list-disc space-y-1 pl-4 leading-relaxed">
           <li>Completion is inferred when a project leaves the ongoing list between two reports; the month is placed inside that gap.</li>
           <li>MoSPI notes agencies under-report revised costs, so cost risk is a floor.</li>

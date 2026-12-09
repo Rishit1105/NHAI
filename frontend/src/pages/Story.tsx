@@ -1,3 +1,4 @@
+import { T } from '@/components/Common'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
@@ -98,7 +99,7 @@ export default function Story() {
           <Key c="#c62828" t="As drawn in the DPR" />
           <Key c="#2e7d32" t="Suggested change" />
           <Key c="#c77700" t="Land or extent at stake" />
-          <span className="sim-tag mt-1 self-start">Screening estimate</span>
+          <span className="sim-tag mt-1 self-start"><T>Screening estimate</T></span>
         </div>
       </div>
 

@@ -1,3 +1,4 @@
+import { T } from '@/components/Common'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Minus, Plus } from 'lucide-react'
 import type { Evidence } from '@/lib/api'
@@ -123,13 +124,13 @@ export default function Overlay() {
             {!issues.length && <li className="px-3 py-4 text-[13px] text-ink-2">Every crossing has a structure near it, and no heritage site is within 300 m.</li>}
           </ul>
           {d.forest && <div className="border-t border-rule-2 px-3 py-2.5">
-            <div className="text-[13px] font-semibold text-ink">Forest and protected land</div>
+            <div className="text-[13px] font-semibold text-ink"><T>Forest and protected land</T></div>
             <div className="text-[12px] text-ink-2">{d.forest.summary.crossed ? <><span className="num font-semibold">{(d.forest.summary.forest_m / 1000).toFixed(2)} km</span> through mapped forest, <span className="num font-semibold">{(d.forest.summary.protected_m / 1000).toFixed(2)} km</span> through protected areas. Diverting forest land needs clearance; check the forest records, not just the map.</> : 'The alignment does not cross any mapped forest or protected area.'}</div>
             <ul className="mt-1.5 space-y-1">{d.forest.areas.filter(a => a.crossed_m > 0).slice(0, 6).map(a => <li key={a.osm}>
               <button className="text-left text-[12px] text-ink hover:text-reg" onClick={() => setCh(a.runs[0].from)}><b className="font-semibold">{a.name ?? (a.kind === 'forest' ? 'Unnamed forest' : 'Unnamed protected area')}</b> · {a.kind}{a.designation && `, ${a.designation}`} · <span className="num">{a.crossed_m} m</span> from {fmtCh(a.runs[0].from)}</button></li>)}</ul>
           </div>}
           {d.wet && <div className="border-t border-rule-2 px-3 py-2.5">
-            <div className="text-[13px] font-semibold text-ink">Wet ground</div>
+            <div className="text-[13px] font-semibold text-ink"><T>Wet ground</T></div>
             <div className="text-[12px] text-ink-2">{d.wet.summary.crossed ? <><span className="num font-semibold">{(d.wet.summary.wetland_m / 1000).toFixed(2)} km</span> through mapped wetland, <span className="num font-semibold">{(d.wet.summary.water_body_m / 1000).toFixed(2)} km</span> across lakes, ponds or reservoirs. Embankment over wet ground needs ground improvement, cross drainage and a check of the design flood level.</> : `The alignment does not cross any mapped wetland or water body; ${d.wet.summary.areas} lie within 500 m.`}</div>
             <ul className="mt-1.5 space-y-1">{d.wet.areas.filter(a => a.crossed_m > 0).slice(0, 6).map(a => <li key={a.osm}>
               <button className="text-left text-[12px] text-ink hover:text-reg" onClick={() => setCh(a.runs[0].from)}><b className="font-semibold">{a.name ?? (a.kind === 'wetland' ? 'Unnamed wetland' : 'Unnamed water body')}</b> · {a.kind} · <span className="num">{a.crossed_m} m</span> from {fmtCh(a.runs[0].from)}</button></li>)}</ul>

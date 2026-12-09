@@ -1,3 +1,4 @@
+import { T } from './Common'
 import { useEffect, useRef, useState } from 'react'
 import { Mic as MicIcon, Square } from 'lucide-react'
 import { toast } from './Toasts'
@@ -37,7 +38,7 @@ export function Mic({ onText, lang }: { onText: (t: string) => void; lang?: 'en'
   return (
     <button type="button" className={`btn !h-12 !px-3.5 ${state === 'rec' ? '!border-[#b42318] !text-[#b42318]' : ''}`} disabled={state === 'busy'} onClick={state === 'rec' ? stop : start}
       aria-label={state === 'rec' ? 'Stop recording' : 'Ask by voice'} title="Speak the question. It is turned into text on this machine; no audio leaves it.">
-      {state === 'rec' ? <><Square size={15} /><span className="text-[12.5px]">Stop</span></> : state === 'busy' ? <span className="text-[12.5px]">Listening…</span> : <MicIcon size={18} />}
+      {state === 'rec' ? <><Square size={15} /><span className="text-[12.5px]"><T>Stop</T></span></> : state === 'busy' ? <span className="text-[12.5px]">Listening…</span> : <MicIcon size={18} />}
     </button>
   )
 }

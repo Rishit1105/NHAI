@@ -1,3 +1,4 @@
+import { T } from '@/components/Common'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
@@ -23,7 +24,7 @@ export default function Schedules() {
 
   return (
     <div className="mx-auto max-w-[1480px] px-6 py-5">
-      <PageHeader title="Schedule cross-check" actions={<Link to="/drawings" className="btn btn-sm no-underline">Open drawings</Link>}>
+      <PageHeader title="Schedule cross-check" actions={<Link to="/drawings" className="btn btn-sm no-underline"><T>Open drawings</T></Link>}>
         Every document laid on one chainage axis.
       </PageHeader>
 
@@ -46,7 +47,7 @@ export default function Schedules() {
           <div className="panel-head"><span className="panel-title">Typical cross-section schedule</span><span className="ml-auto text-[11.5px] text-ink-3">Schedule B Annex · TCS schedule (separate document)</span></div>
           <div className="max-h-[520px] overflow-y-auto">
             <table className="tbl">
-              <thead><tr><th>Sr</th><th>From – To</th><th className="r">Length</th><th className="r">To − From</th><th>Schedule B</th><th>TCS schedule</th><th></th></tr></thead>
+              <thead><tr><th>Sr</th><th>From – To</th><th className="r"><T>Length</T></th><th className="r">To − From</th><th>Schedule B</th><th>TCS schedule</th><th></th></tr></thead>
               <tbody>
                 {(sb?.tcs ?? []).map((t: any) => {
                   const o: any = tsMap.get(t.sr)
@@ -72,7 +73,7 @@ export default function Schedules() {
           <div className="panel-head"><span className="panel-title">Side roads (Schedule B §2.8)</span></div>
           <div className="max-h-[520px] overflow-y-auto">
             <table className="tbl">
-              <thead><tr><th>Type</th><th>From – To</th><th className="r">LHS</th><th className="r">RHS</th><th className="r">Width</th><th>TCS</th></tr></thead>
+              <thead><tr><th><T>Type</T></th><th>From – To</th><th className="r">LHS</th><th className="r">RHS</th><th className="r"><T>Width</T></th><th>TCS</th></tr></thead>
               <tbody>
                 {sb && (['service_roads', 'slip_roads', 'connecting_roads', 'separators'] as const).flatMap(k => sb[k].map((x: any) => {
                   const len = x.to - x.from
@@ -147,7 +148,7 @@ function Diagram({ sb, ts, a, b, obs }: { sb: any; ts: any; a: number; b: number
         </g>
       </svg>
       {rows.map((r, ri) => <div key={r.label} className="pointer-events-none absolute left-0 flex items-center text-[11.5px] font-semibold text-ink-2" style={{ top: ri * RH, height: RH }}>{r.label}</div>)}
-      <div className="pointer-events-none absolute left-0 flex items-center text-[11.5px] font-semibold text-ink-2" style={{ top: rows.length * RH, height: 20 }}>Findings</div>
+      <div className="pointer-events-none absolute left-0 flex items-center text-[11.5px] font-semibold text-ink-2" style={{ top: rows.length * RH, height: 20 }}><T>Findings</T></div>
       {rows.flatMap((r, ri) => r.items.filter(i => vis(i.f, i.t) && (x(i.t) - x(i.f)) > 46 && i.label).map((i, k) => (
         <div key={ri + '-' + k} className="pointer-events-none absolute truncate px-1 font-mono text-[10px] leading-none text-ink" style={{ left: `${(x(i.f) / W) * 100}%`, width: `${((x(i.t) - x(i.f)) / W) * 100}%`, top: ri * RH + 9 }}>{i.label}</div>
       )))}

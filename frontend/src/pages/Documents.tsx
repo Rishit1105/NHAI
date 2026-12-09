@@ -1,3 +1,4 @@
+import { T } from '@/components/Common'
 import { useEffect, useRef, useState } from 'react'
 import { motion } from 'motion/react'
 import { useNavigate } from 'react-router-dom'
@@ -92,9 +93,9 @@ export default function Documents() {
 
       <div className="grid grid-cols-[minmax(0,1fr)_420px] gap-4">
         <section className="panel overflow-hidden">
-          <div className="panel-head"><span className="panel-title">Package contents</span><span className="ml-auto text-[11.5px] text-ink-3">{review?.package.name}</span></div>
+          <div className="panel-head"><span className="panel-title"><T>Package contents</T></span><span className="ml-auto text-[11.5px] text-ink-3">{review?.package.name}</span></div>
           <table className="tbl">
-            <thead><tr><th>Document</th><th>Classified as</th><th className="r">Pages</th><th>Extracted</th><th className="r">Time</th></tr></thead>
+            <thead><tr><th><T>Document</T></th><th>Classified as</th><th className="r"><T>Pages</T></th><th><T>Extracted</T></th><th className="r"><T>Time</T></th></tr></thead>
             <tbody>
               {docs.map(d => {
                 const I = ICON[d.ext] ?? FileText
@@ -115,7 +116,7 @@ export default function Documents() {
         </section>
         <div className="flex flex-col gap-4">
           <section className="panel">
-            <div className="panel-head"><span className="panel-title">Key facts, with provenance</span></div>
+            <div className="panel-head"><span className="panel-title"><T>Key facts, with provenance</T></span></div>
             <dl className="divide-y divide-rule">
               {facts.map(([l, v, ev]) => (
                 <div key={l} className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 px-4 py-2 text-[12.5px]"><dt className="text-ink-3">{l}</dt><dd className="text-right font-medium text-ink"><Src ev={ev} title={l}>{v}</Src></dd></div>

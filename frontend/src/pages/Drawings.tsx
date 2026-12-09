@@ -1,3 +1,4 @@
+import { T } from '@/components/Common'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { ScanLine } from 'lucide-react'
@@ -74,13 +75,13 @@ export default function Drawings() {
           <div className="panel p-8 text-center">
             <div className="text-[14px] font-semibold text-ink">No drawings in this package</div>
             <p className="mx-auto mt-1 max-w-[52ch] text-[12.5px] text-ink-3">Add the GAD or cross-section PDFs and upload the package again. A file is recognised by “GAD”, “TCS”, “General Arrangement” or “Drawings” in its name.</p>
-            <Link to="/review/extract?full=1" className="btn btn-sm mt-3 inline-flex no-underline">Open documents</Link>
+            <Link to="/review/extract?full=1" className="btn btn-sm mt-3 inline-flex no-underline"><T>Open documents</T></Link>
           </div>
         ) : (
           <>
             <div className="grid gap-4 xl:grid-cols-[320px_minmax(0,1fr)]">
               <section className="panel flex flex-col overflow-hidden xl:h-[max(600px,calc(100vh-190px))]">
-                <div className="panel-head"><span className="panel-title">Sheets</span>
+                <div className="panel-head"><span className="panel-title"><T>Sheets</T></span>
                   <label className="ml-auto flex items-center gap-1.5 text-[12px] text-ink-2"><input type="checkbox" checked={only} onChange={e => setOnly(e.target.checked)} />Needs attention only</label></div>
                 <div className="max-h-[360px] min-h-0 flex-1 overflow-y-auto xl:max-h-none">
                   {shown.length === 0 && <div className="px-4 py-6 text-[12.5px] text-ink-3">Every sheet was read and agrees with the schedules.</div>}

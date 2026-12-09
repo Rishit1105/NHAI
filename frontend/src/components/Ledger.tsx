@@ -1,3 +1,4 @@
+import { T } from './Common'
 import { Fragment, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ChevronDown, ChevronRight } from 'lucide-react'
@@ -37,11 +38,11 @@ export function Ledger({ d, w }: { d: any; w: any }) {
   const ev = (sheet: string, cell: string) => ({ doc: 'cost_estimate', doc_title: 'Cost workbook', file: w.file, sheet, cell }) as Evidence
   return (
     <section className="panel mb-4 overflow-hidden">
-      <div className="panel-head"><span className="panel-title">Cost ledger</span>
+      <div className="panel-head"><span className="panel-title"><T>Cost ledger</T></span>
         <span className="ml-2 text-[11.5px] text-ink-3">{items} items in {bills.length} bills · each figure should equal the next one to its right · open a bill to see its items</span></div>
       <div className="overflow-x-auto">
         <table className="tbl min-w-[860px]">
-          <thead><tr><th className="w-8" /><th>Bill</th><th className="r">Main report</th><th className="r">Abstract</th><th className="r">Bill total</th><th className="r">Sum of items</th><th className="r">Findings</th></tr></thead>
+          <thead><tr><th className="w-8" /><th>Bill</th><th className="r"><T>Main report</T></th><th className="r">Abstract</th><th className="r"><T>Bill total</T></th><th className="r">Sum of items</th><th className="r"><T>Findings</T></th></tr></thead>
           <tbody>
             {bills.map(b => {
               const rep = b.no ? d?.cost_subestimates?.[b.no] : null, abs = b.no ? w.subestimates?.[b.no] : null
@@ -64,7 +65,7 @@ export function Ledger({ d, w }: { d: any; w: any }) {
                       <div className="max-h-[420px] overflow-y-auto border-y border-rule bg-sheet-2 px-4 py-2">
                         {fs.map(o => <Link key={o.id} to={`/observations?obs=${o.id}`} className="flex items-center gap-2 py-1 text-[12px] font-medium text-ink no-underline hover:underline"><SevGlyph s={o.severity_final} size={10} />{o.title}</Link>)}
                         <table className="tbl">
-                          <thead><tr><th>Item</th><th>Description</th><th>Unit</th><th className="r">Quantity</th><th className="r">Rate (₹)</th><th className="r">Amount (₹)</th></tr></thead>
+                          <thead><tr><th><T>Item</T></th><th><T>Description</T></th><th><T>Unit</T></th><th className="r"><T>Quantity</T></th><th className="r">Rate (₹)</th><th className="r">Amount (₹)</th></tr></thead>
                           <tbody>{b.items.map(i => {
                             const f = flags.get(`${b.sheet}|${i.row}`)
                             return (

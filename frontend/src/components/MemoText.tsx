@@ -1,3 +1,4 @@
+import { T } from './Common'
 import { useEffect, useRef, useState } from 'react'
 import { Bot, Check, Copy, Loader2, PenLine } from 'lucide-react'
 import { api, type Draft, type Observation } from '@/lib/api'
@@ -38,7 +39,7 @@ export function MemoText({ o }: { o: Observation }) {
       </div>
 
       <div className="rounded-xl border border-rule bg-sheet-2 p-3.5">
-        <div className="text-[11.5px] font-semibold text-ink-3">Observation</div>
+        <div className="text-[11.5px] font-semibold text-ink-3"><T>Observation</T></div>
         <p className="mt-1 text-[13px] leading-relaxed text-ink">{d.observation}</p>
         <div className="mt-3 text-[11.5px] font-semibold text-ink-3">Action{fromModel && d.parts.action === 'rule' && <span className="font-normal"> · in the rule's own words</span>}</div>
         <p className="mt-1 text-[13px] leading-relaxed text-ink">{d.action}</p>

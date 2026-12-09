@@ -1,3 +1,4 @@
+import { T } from './Common'
 import type { Evidence } from '@/lib/api'
 import { useStore } from '@/lib/store'
 import { Src } from './Common'
@@ -39,7 +40,7 @@ export function Peers() {
       <h3 className="mt-6 text-[14px] font-semibold text-ink">Rates far from the others</h3>
       <p className="text-[12px] text-ink-3">{d.items_compared} items appear in at least four other DPRs. A rate is listed when it is at least 25% from their median and a robust z-score of 3.5 or more says it is not ordinary spread. That is a question to ask, not proof of a wrong rate.</p>
       {d.outliers.length ? <div className="mt-2 overflow-x-auto"><table className="tbl">
-        <thead><tr><th>Item</th><th className="r">This DPR</th><th className="r">Others</th><th className="r">Effect</th></tr></thead>
+        <thead><tr><th><T>Item</T></th><th className="r">This DPR</th><th className="r">Others</th><th className="r"><T>Effect</T></th></tr></thead>
         <tbody>{d.outliers.map(o => <tr key={o.desc + o.unit}>
           <td><Src ev={o.ev} title={o.desc}>{o.desc}</Src><div className="text-[11px] text-ink-3">per {o.unit} · {o.times}× the median{o.z !== null && ` · z ${o.z}`}</div></td>
           <td className="r num font-semibold text-ink">{rs(o.rate)}</td><td className="r num">{rs(o.median)}<div className="whitespace-nowrap text-[11px] text-ink-3">{rs(o.low)}–{rs(o.high)}</div></td>

@@ -1,3 +1,4 @@
+import { T } from '@/components/Common'
 import { useEffect, useState } from 'react'
 import { api } from '@/lib/api'
 import { crore } from '@/lib/fmt'
@@ -35,7 +36,7 @@ export default function Cost() {
           <div className="panel-head"><span className="panel-title">Sub-estimates: main report vs workbook RECAP</span></div>
           <div className="max-h-[560px] overflow-y-auto">
             <table className="tbl">
-              <thead><tr><th>No.</th><th>Sub-estimate</th><th className="r">Main report</th><th className="r">Workbook</th><th className="r">Δ</th></tr></thead>
+              <thead><tr><th>No.</th><th>Sub-estimate</th><th className="r"><T>Main report</T></th><th className="r"><T>Workbook</T></th><th className="r">Δ</th></tr></thead>
               <tbody>
                 {subs.map(k => {
                   const a = d.cost_subestimates[k], b = w?.subestimates?.[k]
@@ -57,10 +58,10 @@ export default function Cost() {
         </section>
         </>}
         <section className="panel overflow-hidden">
-          <div className="panel-head"><span className="panel-title">Abstract of cost</span><span className="ml-auto text-[11.5px] text-ink-3">₹ crore</span></div>
+          <div className="panel-head"><span className="panel-title"><T>Abstract of cost</T></span><span className="ml-auto text-[11.5px] text-ink-3">₹ crore</span></div>
           <div className="max-h-[560px] overflow-y-auto">
             <table className="tbl">
-              <thead><tr><th>Head</th><th className="r">Main report</th><th className="r">Workbook</th></tr></thead>
+              <thead><tr><th>Head</th><th className="r"><T>Main report</T></th><th className="r"><T>Workbook</T></th></tr></thead>
               <tbody>
                 {d && ORDER.map(([k, l]) => {
                   const a = d.cost_totals[k], b = w?.totals?.[k]

@@ -1,3 +1,4 @@
+import { T } from '@/components/Common'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { motion } from 'motion/react'
@@ -91,12 +92,12 @@ function Body({ r }: { r: ReportSummary }) {
                 <p className="mt-0.5 text-[12px] leading-relaxed text-ink-2">{dpr.verdict[2]}</p>
               </div>
             )}
-            <div className="mt-3 text-[12px] font-semibold text-ink">Key findings</div>
+            <div className="mt-3 text-[12px] font-semibold text-ink"><T>Key findings</T></div>
             <ul className="mt-1 space-y-1.5">
               {r.findings.map((f, i) => <li key={i} className="flex gap-2 text-[12.5px] leading-relaxed text-ink-2"><span className="mt-[8px] h-1 w-1 shrink-0 rounded-full bg-ink-3" />{f}</li>)}
             </ul>
             {r.actions.length > 0 && <>
-              <div className="mt-3 text-[12px] font-semibold text-ink">Recommended actions</div>
+              <div className="mt-3 text-[12px] font-semibold text-ink"><T>Recommended actions</T></div>
               <ol className="mt-1 space-y-1.5">
                 {r.actions.map((a, i) => (
                   <li key={i} className="flex gap-2.5 text-[12.5px] leading-relaxed text-ink-2">
@@ -189,7 +190,7 @@ function Dpr({ dpr }: { dpr: NonNullable<ReportSummary['dpr']> }) {
             ))}
           </tbody>
         </table>
-        <div className="mt-3 text-[12px] font-semibold text-ink">Fix first</div>
+        <div className="mt-3 text-[12px] font-semibold text-ink"><T>Fix first</T></div>
         <ul className="mt-1 divide-y divide-rule">
           {dpr.top.slice(0, 8).map(t => (
             <li key={t.id}>

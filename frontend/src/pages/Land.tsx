@@ -1,3 +1,4 @@
+import { T } from '@/components/Common'
 import { useEffect, useMemo, useState } from 'react'
 import { Download } from 'lucide-react'
 import type { Evidence } from '@/lib/api'
@@ -105,7 +106,7 @@ function Section({ b, onClose }: { b: Bin; onClose: () => void }) {
   const top = half - bank - mar, h = Math.max(0.6, bank / 2)
   return (
     <div className="mb-6 border-b border-rule-2 pb-5">
-      <div className="flex items-baseline justify-between"><h2 className="text-[17px] font-semibold tracking-[-0.02em] text-ink">At <span className="ch">{fmtCh(b.from)}</span></h2><button className="text-[13px] font-semibold text-ink-2 hover:text-ink" onClick={onClose}>Close</button></div>
+      <div className="flex items-baseline justify-between"><h2 className="text-[17px] font-semibold tracking-[-0.02em] text-ink">At <span className="ch">{fmtCh(b.from)}</span></h2><button className="text-[13px] font-semibold text-ink-2 hover:text-ink" onClick={onClose}><T>Close</T></button></div>
       <svg viewBox={`${x0} -14 ${W} 22`} className="mt-2 w-full" role="img" aria-label={`Needs ${b.need} m, has ${b.have} m`}>
         <path d={`M${-top - bank} 0L${-top} ${-h}L${top} ${-h}L${top + bank} 0Z`} fill="var(--color-rule-2)" />
         <rect x={-top} y={-h - 0.7} width={top * 2} height={0.8} fill="var(--color-ink)" />

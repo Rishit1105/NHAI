@@ -1,3 +1,4 @@
+import { T } from '@/components/Common'
 import { ArrowUpRight, Check, Minus, X } from 'lucide-react'
 import { Offline, PageHeader } from '@/components/Common'
 import { useJson } from '@/twins/shared'
@@ -17,7 +18,7 @@ export default function DataSources() {
         Every dataset PRAMAAN uses, on what terms, and whether it is on this machine now. Where the terms are not confirmed or not open, it says so.
       </PageHeader>
       <div className="overflow-x-auto"><table className="tbl min-w-[900px]">
-        <thead><tr><th className="w-[24%]">Source</th><th>Used for</th><th className="w-[22%]">Terms</th><th className="w-[90px]">Here</th><th className="w-[26%]">Notes</th></tr></thead>
+        <thead><tr><th className="w-[24%]"><T>Source</T></th><th>Used for</th><th className="w-[22%]">Terms</th><th className="w-[90px]">Here</th><th className="w-[26%]"><T>Notes</T></th></tr></thead>
         <tbody>{rows.map(r => {
           const o = OPEN(r.open)
           return <tr key={r.name}>

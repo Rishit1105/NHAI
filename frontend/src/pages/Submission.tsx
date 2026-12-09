@@ -1,3 +1,4 @@
+import { T } from '@/components/Common'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowUpRight, Check, CircleDashed, FileText } from 'lucide-react'
@@ -30,7 +31,7 @@ export default function Submission() {
       )}
 
       <section className="mt-10">
-        <h2 className="text-[20px] font-semibold tracking-[-0.03em] text-ink">Deliverables</h2>
+        <h2 className="text-[20px] font-semibold tracking-[-0.03em] text-ink"><T>Deliverables</T></h2>
         <ul className="mt-3 divide-y divide-rule border-y border-rule-2">
           {d.deliverables.map(x => (
             <li key={x.no} className="grid gap-x-6 gap-y-2 py-3.5 md:grid-cols-[240px_1fr]">
@@ -48,10 +49,10 @@ export default function Submission() {
       </section>
 
       <section className="mt-12">
-        <h2 className="text-[20px] font-semibold tracking-[-0.03em] text-ink">What NHAI asked for</h2>
+        <h2 className="text-[20px] font-semibold tracking-[-0.03em] text-ink"><T>What NHAI asked for</T></h2>
         <div className="mt-3 overflow-x-auto">
           <table className="tbl min-w-[860px]">
-            <thead><tr><th className="w-[25%]">Requirement</th><th className="w-[90px]">Status</th><th>How it is met</th><th className="w-[27%]">What is short</th></tr></thead>
+            <thead><tr><th className="w-[25%]">Requirement</th><th className="w-[90px]"><T>Status</T></th><th>How it is met</th><th className="w-[27%]"><T>What is short</T></th></tr></thead>
             {groups.map(g => (
               <tbody key={g}>
                 <tr><th colSpan={4} scope="rowgroup" className="!bg-sheet-2 text-left text-[11.5px] font-semibold text-ink-3">{g}</th></tr>

@@ -1,3 +1,4 @@
+import { T } from '@/components/Common'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ArrowLeft, Download } from 'lucide-react'
@@ -69,9 +70,9 @@ export default function SafetyAudit() {
             <button className="-ml-1 flex items-center gap-1.5 text-[13px] font-semibold text-ink-2 hover:text-ink" onClick={() => setPick(null)}><ArrowLeft size={15} />All issues</button>
             <p className="mt-5 flex items-center gap-2 text-[13px] text-ink-2"><span className="h-2.5 w-2.5" style={{ background: HEX[cur.level] }} />{cur.level} priority<span className="ch ml-auto text-[13px]">{cur.ch_from === null ? 'Whole road' : fmtRange(cur.ch_from, cur.ch_to)}</span></p>
             <h2 className="mt-2 text-[24px] font-semibold leading-tight tracking-[-0.03em] text-ink">{cur.title}</h2>
-            {cur.found && <dl className="mt-4 grid grid-cols-2 gap-4 border-y border-rule-2 py-3"><div><dt className="text-[12.5px] text-ink-3">In the DPR</dt><dd className="num text-[20px] font-semibold tracking-[-0.03em] text-crit">{cur.found}</dd></div><div><dt className="text-[12.5px] text-ink-3">Should be</dt><dd className="num text-[20px] font-semibold tracking-[-0.03em] text-ink">{cur.needed}</dd></div></dl>}
+            {cur.found && <dl className="mt-4 grid grid-cols-2 gap-4 border-y border-rule-2 py-3"><div><dt className="text-[12.5px] text-ink-3">In the DPR</dt><dd className="num text-[20px] font-semibold tracking-[-0.03em] text-crit">{cur.found}</dd></div><div><dt className="text-[12.5px] text-ink-3"><T>Should be</T></dt><dd className="num text-[20px] font-semibold tracking-[-0.03em] text-ink">{cur.needed}</dd></div></dl>}
             <p className="mt-4 text-[14.5px] leading-relaxed text-ink-2">{cur.why}</p>
-            <h3 className="mt-5 text-[15px] font-semibold text-ink">What to do</h3><p className="mt-1 text-[14.5px] leading-relaxed text-ink-2">{cur.fix}</p>
+            <h3 className="mt-5 text-[15px] font-semibold text-ink"><T>What to do</T></h3><p className="mt-1 text-[14.5px] leading-relaxed text-ink-2">{cur.fix}</p>
             <dl className="mt-5 grid gap-2 text-[13px]"><div><dt className="text-ink-3">Crash it could cause</dt><dd className="text-ink">{cur.crash}</dd></div><div><dt className="text-ink-3">Measured against</dt><dd className="text-ink">{cur.basis}</dd></div>
               {cur.evidence.length > 0 && <div><dt className="text-ink-3">Read from</dt>{cur.evidence.map((e, n) => <dd key={n} className="text-ink"><Src ev={e} title={cur.title}>{e.doc_title}</Src></dd>)}</div>}</dl>
             {cur.ch_from !== null && !uploadId && <button className="btn btn-primary mt-6" onClick={() => { setFocus(corridorId, (cur.ch_from! + cur.ch_to!) / 2); nav('/app') }}>See it on the road</button>}
@@ -88,7 +89,7 @@ export default function SafetyAudit() {
                 <span className="mt-[5px] h-2.5 w-2.5 shrink-0" style={{ background: HEX[i.level] }} /><span className="min-w-0 flex-1"><span className="block text-[14px] font-semibold leading-snug text-ink">{i.title}</span><span className="mt-0.5 block text-[12.5px] text-ink-3">{i.level}, <span className="ch">{i.ch_from === null ? 'whole road' : fmtRange(i.ch_from, i.ch_to)}</span></span></span>
               </button>
             ))}
-            {shown.length === 0 && <p className="px-6 py-6 text-[14px] text-ink-2">Nothing found here.</p>}
+            {shown.length === 0 && <p className="px-6 py-6 text-[14px] text-ink-2"><T>Nothing found here.</T></p>}
             {!selKm && !kind && <div className="px-6 pt-6">
               <h2 className="text-[15px] font-semibold text-ink">What was screened</h2>
               <ul className="mt-2 text-[13px]">{d.checks.map(c => <li key={c.key} className="flex justify-between gap-4 border-b border-rule py-1.5 text-ink-2" title={c.basis}><span>{c.name}</span><span className="num text-ink-3">{c.checked === null ? 'not in the DPR' : `${c.issues} in ${c.checked}`}</span></li>)}</ul>

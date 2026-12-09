@@ -1,3 +1,4 @@
+import { T } from '@/components/Common'
 import { useEffect, useMemo } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { motion } from 'motion/react'
@@ -184,10 +185,10 @@ function StructDetail({ part, m }: { part: PartInfo; m: TwinModel }) {
       </Section>
       <Section title="As designed" aside={s.source}>
         <dl className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-[12px]">
-          <dt className="text-ink-3">Chainage</dt><dd className="ch text-ink">{fmtCh(s.ch)}</dd>
-          <dt className="text-ink-3">Length</dt><dd className="num text-ink">{s.length ? `${s.length.toFixed(1)} m` : '—'}</dd>
-          <dt className="text-ink-3">Spans</dt><dd className="num text-ink">{s.spans?.length ? s.spans.map(([n, l]) => `${n} × ${l} m`).join(', ') : '—'}</dd>
-          <dt className="text-ink-3">Vertical clearance</dt><dd className="num text-ink">{s.clearance ? `${s.clearance} m` : '—'}</dd>
+          <dt className="text-ink-3"><T>Chainage</T></dt><dd className="ch text-ink">{fmtCh(s.ch)}</dd>
+          <dt className="text-ink-3"><T>Length</T></dt><dd className="num text-ink">{s.length ? `${s.length.toFixed(1)} m` : '—'}</dd>
+          <dt className="text-ink-3"><T>Spans</T></dt><dd className="num text-ink">{s.spans?.length ? s.spans.map(([n, l]) => `${n} × ${l} m`).join(', ') : '—'}</dd>
+          <dt className="text-ink-3"><T>Vertical clearance</T></dt><dd className="num text-ink">{s.clearance ? `${s.clearance} m` : '—'}</dd>
         </dl>
       </Section>
     </>

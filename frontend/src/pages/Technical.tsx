@@ -1,3 +1,4 @@
+import { T } from '@/components/Common'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { api } from '@/lib/api'
 import { fmtCh } from '@/lib/fmt'
@@ -113,7 +114,7 @@ export default function Technical() {
         <section className="panel overflow-hidden">
           <div className="panel-head"><span className="panel-title">Pavement crust: DPR vs Schedule B Cl. 5.3.1</span></div>
           {dm && sb && <table className="tbl">
-            <thead><tr><th>Layer</th><th className="r">DPR main c/w (mm)</th><th className="r">Schedule B minimum (mm)</th><th>Result</th></tr></thead>
+            <thead><tr><th><T>Layer</T></th><th className="r">DPR main c/w (mm)</th><th className="r">Schedule B minimum (mm)</th><th><T>Result</T></th></tr></thead>
             <tbody>
               {layers.map(k => {
                 const d = dm.pavement_flexible[k], m = sb.pavement_min.flexible[minKey[k]]
@@ -131,7 +132,7 @@ export default function Technical() {
         <section className="panel overflow-hidden">
           <div className="panel-head"><span className="panel-title">Grade-separated structures: clearance (Cl. 2.10.2)</span></div>
           {sb && <table className="tbl">
-            <thead><tr><th>Type</th><th className="r">No.</th><th className="r">Vertical (m)</th><th className="r">Horizontal (m)</th><th className="r">Required</th></tr></thead>
+            <thead><tr><th><T>Type</T></th><th className="r">No.</th><th className="r">Vertical (m)</th><th className="r">Horizontal (m)</th><th className="r">Required</th></tr></thead>
             <tbody>
               {(['VUP', 'LVUP', 'PUP'] as const).map(k => {
                 const list = sb[k.toLowerCase()] as any[]

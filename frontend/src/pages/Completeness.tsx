@@ -1,3 +1,4 @@
+import { T } from '@/components/Common'
 import { useEffect, useState } from 'react'
 import { CheckCircle2, CircleDashed, AlertTriangle } from 'lucide-react'
 import { api } from '@/lib/api'
@@ -63,7 +64,7 @@ export default function Completeness() {
         <section className="panel overflow-hidden">
           <div className="panel-head"><span className="panel-title">Structure inventory: DPR Table 6-2 vs Schedule B lists</span></div>
           <table className="tbl">
-            <thead><tr><th>Item</th><th className="r">DPR states</th><th className="r">Schedule B lists</th><th className="r">Δ</th></tr></thead>
+            <thead><tr><th><T>Item</T></th><th className="r">DPR states</th><th className="r">Schedule B lists</th><th className="r">Δ</th></tr></thead>
             <tbody>{inv.map(([l, d, b, ev]) => { const dv = d?.value ?? d; const diff = dv - b; return (
               <tr key={l}><td className="text-ink">{l}</td><td className="r num"><Src ev={d?.ev}>{dv}</Src></td><td className="r num"><Src ev={ev}>{b}</Src></td>
                 <td className={`r num font-semibold ${diff ? 'text-crit' : 'text-ok'}`}>{diff ? (diff > 0 ? `+${diff}` : diff) : '0'}</td></tr>) })}</tbody>
@@ -72,7 +73,7 @@ export default function Completeness() {
         <section className="panel overflow-hidden">
           <div className="panel-head"><span className="panel-title">Schedule A: stated totals vs itemised rows</span></div>
           <table className="tbl">
-            <thead><tr><th>Item</th><th className="r">Stated total</th><th className="r">Rows listed</th><th className="r">Δ</th></tr></thead>
+            <thead><tr><th><T>Item</T></th><th className="r">Stated total</th><th className="r">Rows listed</th><th className="r">Δ</th></tr></thead>
             <tbody>{schA.map(([l, t, n]) => { const diff = (t?.value ?? 0) - n; return (
               <tr key={l}><td className="text-ink">{l}</td><td className="r num"><Src ev={t?.ev}>{t?.value}</Src></td><td className="r num">{n}</td>
                 <td className={`r num font-semibold ${diff ? 'text-crit' : 'text-ok'}`}>{diff ? (diff > 0 ? `+${diff}` : diff) : '0'}</td></tr>) })}</tbody>
@@ -81,7 +82,7 @@ export default function Completeness() {
         <section className="panel overflow-hidden">
           <div className="panel-head"><span className="panel-title">Project length & extent across documents</span></div>
           <table className="tbl">
-            <thead><tr><th>Source</th><th>Chainage</th><th className="r">Length (km)</th></tr></thead>
+            <thead><tr><th><T>Source</T></th><th><T>Chainage</T></th><th className="r"><T>Length (km)</T></th></tr></thead>
             <tbody>{lens.map(([l, v, r, ev]) => <tr key={l}><td className="text-ink">{l}</td><td className="ch">{r}</td><td className="r num"><Src ev={ev}>{v.toFixed(3)}</Src></td></tr>)}</tbody>
           </table>
           <div className="border-t border-rule px-4 py-2 text-[11.5px] text-ink-3">Existing and design chainages differ where the road is realigned or bypassed. PRAMAAN compares like with like and flags the residual differences.</div>
