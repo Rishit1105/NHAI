@@ -20,7 +20,7 @@ Many of these errors are contradictions between two documents: a drawing shows o
 | **Completeness and consistency** | Finds missing drawings, totals that do not match their lists, and figures that differ between documents. |
 | **Review observations** | Writes each finding with severity, evidence, requirement and action, marked for an officer's review. |
 
-On <!--n:dprs-->9<!--/n--> test DPRs it ran <!--n:checks-->14,464<!--/n--> checks on <!--n:pages-->577<!--/n--> pages in <!--n:seconds-->44.0<!--/n--> seconds and raised <!--n:findings-->239<!--/n--> findings, each with evidence.
+On <!--n:dprs-->9<!--/n--> test DPRs it ran <!--n:checks-->14,671<!--/n--> checks on <!--n:pages-->577<!--/n--> pages in <!--n:seconds-->50.3<!--/n--> seconds and raised <!--n:findings-->248<!--/n--> findings, each with evidence.
 
 > PRAMAAN generated these test DPRs itself, with errors planted in them, because the hackathon sample may not be published. Results on a real DPR may differ. See the [accuracy assessment](03_Accuracy_Assessment.md).
 
@@ -38,7 +38,7 @@ On <!--n:dprs-->9<!--/n--> test DPRs it ran <!--n:checks-->14,464<!--/n--> check
 
 1. **Classify** each file: schedule, report, drawing, workbook or alignment.
 2. **Extract** values with their source.
-3. **Check** them with <!--n:rules-->50<!--/n--> rules.
+3. **Check** them with <!--n:rules-->53<!--/n--> rules.
 4. **Report** findings as Critical, Major, Minor or Advisory.
 5. **Decide.** The officer accepts, rejects or re-grades each finding. Every decision is logged.
 
@@ -70,7 +70,7 @@ PRAMAAN assists these people. It does not approve or reject a DPR.
 
 ## Scale and sustainability
 
-- A review took about <!--n:per100-->7.6<!--/n--> seconds per 100 pages. Packages of thousands of pages have not been timed yet.
+- A review took about <!--n:per100-->8.7<!--/n--> seconds per 100 pages. Packages of thousands of pages have not been timed yet.
 - A new check is a short function with its own test, and cites a record in the clause library.
 - The running cost is one ordinary computer. There are no per-page or per-user fees.
 

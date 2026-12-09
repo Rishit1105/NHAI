@@ -12,7 +12,7 @@ PRAMAAN is a Python server and a web app. Both run on one machine.
 |---|---|---|
 | Ingest | `backend/app/ingest` | Turns PDFs into text with page positions; reads chainages |
 | Extract | `backend/app/extract`, `backend/app/drawings` | Turns text, tables, drawings and workbooks into values with sources |
-| Rules | `backend/app/rules` | Runs <!--n:rules-->50<!--/n--> checks and raises findings |
+| Rules | `backend/app/rules` | Runs <!--n:rules-->53<!--/n--> checks and raises findings |
 | Coverage | `backend/app/coverage.py` | Records what happened to every page and sheet |
 | Evidence | `backend/app/evidence.py` | Draws the source page or sheet with the value marked |
 | Writer | `backend/app/writer` | Words a finding with a local model, and checks the wording |
@@ -69,12 +69,14 @@ Rules are plain functions with no randomness and no AI. The same package always 
 | CST-04 | **BOQ item arithmetic.** On every BOQ item, quantity × rate equals the stated amount. | Good Industry Practice, Traceable computation |
 | CST-05 | **BOQ totals at every level.** Items add up to their bill's total, and each bill's total is the sub-estimate in the abstract. | NHAI / MoRTH cost-estimate norms, Abstract of cost (TPC build-up) |
 | CST-06 | **Items counted twice.** No two items have the same work, unit and quantity; within one bill, none repeats another's wording. | Good Industry Practice, Traceable computation |
-| CST-07 | **BOQ quantities worked out again.** Pavement layers, kerb, culverts, underpasses, bridges and flyovers: the billed quantity against one worked out from Schedule B and the DPR. | Model Concession / EPC Agreement, Schedules A–D, Annexures |
+| CST-07 | **BOQ quantities worked out again.** Pavement layers, subgrade, kerb, culverts, underpasses, bridges and flyovers: the billed quantity against one worked out from Schedule B and the DPR. | Model Concession / EPC Agreement, Schedules A–D, Annexures |
 | CST-08 | **BOQ rates within a plausible range.** Rates of common items fall within a wide screening range. The ranges are PRAMAAN's own, not a schedule of rates. | Good Industry Practice, Traceable computation |
 | CST-09 | **BOQ units fit the item.** Common items are measured in a unit that fits them: concrete by volume, kerb by length. | Good Industry Practice, Traceable computation |
 | CST-10 | **One item, one rate.** An item that appears in several bills with the same wording and unit has the same rate. | Good Industry Practice, Traceable computation |
 | CST-11 | **Cost per km.** Civil cost per km and per m² of main carriageway, against a wide screening range set by PRAMAAN, not an NHAI norm. | NHAI / MoRTH cost-estimate norms, Abstract of cost (TPC build-up) |
 | CST-12 | **Items without a price.** Every item with a quantity has a rate and an amount. | Good Industry Practice, Traceable computation |
+| CST-13 | **Earthwork measurement sheets.** Each cross section in a measurement sheet: area × length equals its volume. The measured volume is not more than the embankment billed in the BOQ. | Good Industry Practice, Traceable computation |
+| CST-14 | **Rates against the schedule of rates.** When the active rule pack carries the office's schedule of rates, each BOQ rate is compared with the matching item, within the pack's tolerance. | NHAI / MoRTH cost-estimate norms, Abstract of cost (TPC build-up) |
 | DRG-01 | **GAD span arrangement vs Schedule B.** Number and length of spans on each general arrangement drawing equal the Schedule B row for that structure. | Model Concession / EPC Agreement, Schedules A–D, Annexures |
 | DRG-02 | **GAD chainage vs Schedule B.** Each structure is drawn at its Schedule B chainage (tolerance 10 m, set by PRAMAAN). | Model Concession / EPC Agreement, Schedules A–D, Annexures |
 | DRG-03 | **Every structure has a drawing.** Each flyover, bridge and underpass in Schedule B has a general arrangement drawing in the package. | Model Concession / EPC Agreement, Schedules A–D, Annexures |
@@ -106,6 +108,7 @@ Rules are plain functions with no randomness and no AI. The same package always 
 | TEC-10 | **Pavement crust vs Schedule B minimum.** Each layer proposed in the DPR must be ≥ the minimum thickness fixed in Schedule B Cl. 5.3.1. | Schedule B (Contract), Cl. 5.3.1 |
 | TEC-11 | **Structure classification (IRC:5).** Culvert ≤ 6 m total length; minor bridge 6–60 m; major bridge > 60 m. | IRC:5-2015, Cl. 101 (Definitions) |
 | TEC-12 | **Carriageway width build-up.** Paved width = 2 × (2 lanes × 3.5 m + paved shoulder + edge strip). | IRC:SP:84-2019, Cl. 2.4 |
+| TEC-13 | **Seismic zone for bridges.** A DPR with bridges states its seismic zone and zone factor, the same everywhere, and the factor fits the zone. PRAMAAN does not know the true zone of the site: there is no openly licensed zone map on this machine. | IS 1893 (Part 1), Seismic zone factor |
 <!--/rules-->
 
 ## 4. A finding

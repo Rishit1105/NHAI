@@ -67,6 +67,35 @@ def collect():
 
 
 # ------------------------------------------------------------------------------------ 03 accuracy
+def _more(reviews) -> str:
+    """the components added after the benchmark: tables, drawing layout, entities and the critic, measured now"""
+    from app import agents, layout_model, ner, table_eval
+    cids = sorted(reviews)
+    t = table_eval.evaluate(cids)["readers"]
+    lay = (layout_model.load() or {}).get("report")
+    gold = [json.loads(x) for x in (ROOT / "backend" / "tests" / "data" / "ner_gold.jsonl").read_text().splitlines() if x.strip()]
+    e = ner.score(gold)
+    verdicts: dict = {}
+    for cid, rv in reviews.items():
+        for o in rv["observations"]:
+            if o["severity"] in ("Critical", "Major"):
+                v = agents.critique(o, cid)["verdict"]
+                verdicts[v] = verdicts.get(v, 0) + 1
+    out = ["\n## 5b. Other measured components\n\n",
+           f"**Reading tables.** {sum(x['cells'] for x in [t['pramaan']]):,} cells in the TCS schedule and Schedule B's TCS and service-road tables, against the rows the generator printed. "
+           f"PRAMAAN's reader: {t['pramaan']['accuracy']:.1%} of cells, {t['pramaan']['rows_exact']} of {t['pramaan']['rows']} rows exact. "
+           f"PyMuPDF's table finder: {t['pymupdf']['accuracy']:.1%}, {t['pymupdf']['rows_exact']} rows exact. The tables have no ruling lines and come from PRAMAAN's own generator.\n\n"]
+    if lay:
+        u = lay.get("unseen_layout") or {}
+        out.append(f"**Drawing layout model.** {lay['lines']:,} lines of drawing text labelled as one of nine roles. Corridors held out (3 folds): {lay['accuracy']:.1%} "
+                   f"(guessing the commonest label: {lay['baseline_accuracy']:.1%}). A title-block layout it never saw: {u.get('accuracy', 0):.1%}, finding "
+                   f"{u.get('title_block_recall', 0):.0%} of title-block text. The first figure mostly shows it learned one generator; the second is the honest one.\n\n")
+    out.append(f"**Engineering entities.** {e['sentences']} hand-labelled sentences: precision {e['precision']:.0%}, recall {e['recall']:.0%}. The rules were tuned on these sentences, so this is a check, not an independent measure.\n\n")
+    out.append(f"**Critic.** Every Critical and Major finding re-read at its cited page region or cell: " + ", ".join(f"{n} {k}" for k, n in sorted(verdicts.items())) + ". "
+               "Worked out means the value is computed from the source, not printed in it.\n\n")
+    return "".join(out)
+
+
 def accuracy(reviews, n):
     b, d, q, r = run_benchmark(), score_drawings(), score_boq(), reread.score(reviews)
     blind = [m for m in b["mutations"] if "no cross-reference" in m["mutation"]]
@@ -155,6 +184,7 @@ A check is one comparison, for example one curve against one limit.
     L += [f"""
 {('Rules that had nothing to check in these DPRs: ' + ', '.join(idle) + '.') if idle else 'Every rule had something to check.'}
 
+{_more(reviews)}
 ## 6. Observation writer
 
 A local model may word a finding. A draft is used only if every figure, clause and reference in it is in the finding. Tests change figures, swap them and reverse comparisons, and the draft must be rejected each time (`backend/tests/test_writer.py`). In a trial on 8 December 2026 with `qwen2.5-coder:1.5b`, one finding per rule type, 36 of 43 drafts passed and 7 fell back to the rule's own wording. The check cannot judge the sense of every sentence.

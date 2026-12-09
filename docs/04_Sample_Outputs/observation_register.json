@@ -1700,6 +1700,36 @@
   },
   {
    "schema": "pramaan.observation.v1",
+   "id": "OBS-9FE63273",
+   "dpr": "NH275",
+   "synthetic": true,
+   "status": "pending_review",
+   "machine_generated": true,
+   "severity": "Advisory",
+   "area": "technical",
+   "rule": {
+    "id": "TEC-13",
+    "title": "Seismic zone for bridges"
+   },
+   "title": "No seismic zone stated for 17 bridges",
+   "observation": "Schedule B lists 17 bridges, flyovers or ROBs, but no document PRAMAAN read states the seismic zone or zone factor used to design them.",
+   "chainage_m": {
+    "from": null,
+    "to": null
+   },
+   "found": "not stated",
+   "required": "seismic zone and zone factor stated",
+   "requirement": {
+    "code": "IS 1893 (Part 1)",
+    "clause": "Seismic zone factor",
+    "title": "Zone factor Z for each seismic zone"
+   },
+   "action": "State the seismic zone of the site and the zone factor adopted for bridge design, with the map or notification it comes from.",
+   "confidence": 0.8,
+   "evidence": []
+  },
+  {
+   "schema": "pramaan.observation.v1",
    "id": "OBS-8FA17F05",
    "dpr": "NH275",
    "synthetic": true,
@@ -3237,6 +3267,36 @@
   },
   {
    "schema": "pramaan.observation.v1",
+   "id": "OBS-F3004B67",
+   "dpr": "NE4",
+   "synthetic": true,
+   "status": "pending_review",
+   "machine_generated": true,
+   "severity": "Advisory",
+   "area": "technical",
+   "rule": {
+    "id": "TEC-13",
+    "title": "Seismic zone for bridges"
+   },
+   "title": "No seismic zone stated for 21 bridges",
+   "observation": "Schedule B lists 21 bridges, flyovers or ROBs, but no document PRAMAAN read states the seismic zone or zone factor used to design them.",
+   "chainage_m": {
+    "from": null,
+    "to": null
+   },
+   "found": "not stated",
+   "required": "seismic zone and zone factor stated",
+   "requirement": {
+    "code": "IS 1893 (Part 1)",
+    "clause": "Seismic zone factor",
+    "title": "Zone factor Z for each seismic zone"
+   },
+   "action": "State the seismic zone of the site and the zone factor adopted for bridge design, with the map or notification it comes from.",
+   "confidence": 0.8,
+   "evidence": []
+  },
+  {
+   "schema": "pramaan.observation.v1",
    "id": "OBS-D8A235B7",
    "dpr": "NE4",
    "synthetic": true,
@@ -4659,6 +4719,36 @@
      ]
     }
    ]
+  },
+  {
+   "schema": "pramaan.observation.v1",
+   "id": "OBS-18F88C9D",
+   "dpr": "NE1",
+   "synthetic": true,
+   "status": "pending_review",
+   "machine_generated": true,
+   "severity": "Advisory",
+   "area": "technical",
+   "rule": {
+    "id": "TEC-13",
+    "title": "Seismic zone for bridges"
+   },
+   "title": "No seismic zone stated for 12 bridges",
+   "observation": "Schedule B lists 12 bridges, flyovers or ROBs, but no document PRAMAAN read states the seismic zone or zone factor used to design them.",
+   "chainage_m": {
+    "from": null,
+    "to": null
+   },
+   "found": "not stated",
+   "required": "seismic zone and zone factor stated",
+   "requirement": {
+    "code": "IS 1893 (Part 1)",
+    "clause": "Seismic zone factor",
+    "title": "Zone factor Z for each seismic zone"
+   },
+   "action": "State the seismic zone of the site and the zone factor adopted for bridge design, with the map or notification it comes from.",
+   "confidence": 0.8,
+   "evidence": []
   },
   {
    "schema": "pramaan.observation.v1",
@@ -6549,6 +6639,36 @@
   },
   {
    "schema": "pramaan.observation.v1",
+   "id": "OBS-E7F961A8",
+   "dpr": "NE3",
+   "synthetic": true,
+   "status": "pending_review",
+   "machine_generated": true,
+   "severity": "Advisory",
+   "area": "technical",
+   "rule": {
+    "id": "TEC-13",
+    "title": "Seismic zone for bridges"
+   },
+   "title": "No seismic zone stated for 5 bridges",
+   "observation": "Schedule B lists 5 bridges, flyovers or ROBs, but no document PRAMAAN read states the seismic zone or zone factor used to design them.",
+   "chainage_m": {
+    "from": null,
+    "to": null
+   },
+   "found": "not stated",
+   "required": "seismic zone and zone factor stated",
+   "requirement": {
+    "code": "IS 1893 (Part 1)",
+    "clause": "Seismic zone factor",
+    "title": "Zone factor Z for each seismic zone"
+   },
+   "action": "State the seismic zone of the site and the zone factor adopted for bridge design, with the map or notification it comes from.",
+   "confidence": 0.8,
+   "evidence": []
+  },
+  {
+   "schema": "pramaan.observation.v1",
    "id": "OBS-9175F532",
    "dpr": "NE3",
    "synthetic": true,
@@ -7683,6 +7803,36 @@
   },
   {
    "schema": "pramaan.observation.v1",
+   "id": "OBS-FCE9EE8E",
+   "dpr": "NE2",
+   "synthetic": true,
+   "status": "pending_review",
+   "machine_generated": true,
+   "severity": "Advisory",
+   "area": "technical",
+   "rule": {
+    "id": "TEC-13",
+    "title": "Seismic zone for bridges"
+   },
+   "title": "No seismic zone stated for 5 bridges",
+   "observation": "Schedule B lists 5 bridges, flyovers or ROBs, but no document PRAMAAN read states the seismic zone or zone factor used to design them.",
+   "chainage_m": {
+    "from": null,
+    "to": null
+   },
+   "found": "not stated",
+   "required": "seismic zone and zone factor stated",
+   "requirement": {
+    "code": "IS 1893 (Part 1)",
+    "clause": "Seismic zone factor",
+    "title": "Zone factor Z for each seismic zone"
+   },
+   "action": "State the seismic zone of the site and the zone factor adopted for bridge design, with the map or notification it comes from.",
+   "confidence": 0.8,
+   "evidence": []
+  },
+  {
+   "schema": "pramaan.observation.v1",
    "id": "OBS-5EAFD9DD",
    "dpr": "NE2",
    "synthetic": true,
@@ -8814,6 +8964,36 @@
   },
   {
    "schema": "pramaan.observation.v1",
+   "id": "OBS-51BE8041",
+   "dpr": "NH48",
+   "synthetic": true,
+   "status": "pending_review",
+   "machine_generated": true,
+   "severity": "Advisory",
+   "area": "technical",
+   "rule": {
+    "id": "TEC-13",
+    "title": "Seismic zone for bridges"
+   },
+   "title": "No seismic zone stated for 9 bridges",
+   "observation": "Schedule B lists 9 bridges, flyovers or ROBs, but no document PRAMAAN read states the seismic zone or zone factor used to design them.",
+   "chainage_m": {
+    "from": null,
+    "to": null
+   },
+   "found": "not stated",
+   "required": "seismic zone and zone factor stated",
+   "requirement": {
+    "code": "IS 1893 (Part 1)",
+    "clause": "Seismic zone factor",
+    "title": "Zone factor Z for each seismic zone"
+   },
+   "action": "State the seismic zone of the site and the zone factor adopted for bridge design, with the map or notification it comes from.",
+   "confidence": 0.8,
+   "evidence": []
+  },
+  {
+   "schema": "pramaan.observation.v1",
    "id": "OBS-AF1885C9",
    "dpr": "NH48",
    "synthetic": true,
@@ -9628,6 +9808,36 @@
      ]
     }
    ]
+  },
+  {
+   "schema": "pramaan.observation.v1",
+   "id": "OBS-742D36B3",
+   "dpr": "NH44",
+   "synthetic": true,
+   "status": "pending_review",
+   "machine_generated": true,
+   "severity": "Advisory",
+   "area": "technical",
+   "rule": {
+    "id": "TEC-13",
+    "title": "Seismic zone for bridges"
+   },
+   "title": "No seismic zone stated for 5 bridges",
+   "observation": "Schedule B lists 5 bridges, flyovers or ROBs, but no document PRAMAAN read states the seismic zone or zone factor used to design them.",
+   "chainage_m": {
+    "from": null,
+    "to": null
+   },
+   "found": "not stated",
+   "required": "seismic zone and zone factor stated",
+   "requirement": {
+    "code": "IS 1893 (Part 1)",
+    "clause": "Seismic zone factor",
+    "title": "Zone factor Z for each seismic zone"
+   },
+   "action": "State the seismic zone of the site and the zone factor adopted for bridge design, with the map or notification it comes from.",
+   "confidence": 0.8,
+   "evidence": []
   },
   {
    "schema": "pramaan.observation.v1",
@@ -11484,6 +11694,36 @@
      ]
     }
    ]
+  },
+  {
+   "schema": "pramaan.observation.v1",
+   "id": "OBS-904794B4",
+   "dpr": "NH66",
+   "synthetic": true,
+   "status": "pending_review",
+   "machine_generated": true,
+   "severity": "Advisory",
+   "area": "technical",
+   "rule": {
+    "id": "TEC-13",
+    "title": "Seismic zone for bridges"
+   },
+   "title": "No seismic zone stated for 6 bridges",
+   "observation": "Schedule B lists 6 bridges, flyovers or ROBs, but no document PRAMAAN read states the seismic zone or zone factor used to design them.",
+   "chainage_m": {
+    "from": null,
+    "to": null
+   },
+   "found": "not stated",
+   "required": "seismic zone and zone factor stated",
+   "requirement": {
+    "code": "IS 1893 (Part 1)",
+    "clause": "Seismic zone factor",
+    "title": "Zone factor Z for each seismic zone"
+   },
+   "action": "State the seismic zone of the site and the zone factor adopted for bridge design, with the map or notification it comes from.",
+   "confidence": 0.8,
+   "evidence": []
   },
   {
    "schema": "pramaan.observation.v1",
@@ -14040,6 +14280,36 @@
      ]
     }
    ]
+  },
+  {
+   "schema": "pramaan.observation.v1",
+   "id": "OBS-212E765F",
+   "dpr": "NH16",
+   "synthetic": true,
+   "status": "pending_review",
+   "machine_generated": true,
+   "severity": "Advisory",
+   "area": "technical",
+   "rule": {
+    "id": "TEC-13",
+    "title": "Seismic zone for bridges"
+   },
+   "title": "No seismic zone stated for 3 bridges",
+   "observation": "Schedule B lists 3 bridges, flyovers or ROBs, but no document PRAMAAN read states the seismic zone or zone factor used to design them.",
+   "chainage_m": {
+    "from": null,
+    "to": null
+   },
+   "found": "not stated",
+   "required": "seismic zone and zone factor stated",
+   "requirement": {
+    "code": "IS 1893 (Part 1)",
+    "clause": "Seismic zone factor",
+    "title": "Zone factor Z for each seismic zone"
+   },
+   "action": "State the seismic zone of the site and the zone factor adopted for bridge design, with the map or notification it comes from.",
+   "confidence": 0.8,
+   "evidence": []
   },
   {
    "schema": "pramaan.observation.v1",
