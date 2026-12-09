@@ -31,10 +31,10 @@ export default function Reports() {
 
   return (
     <div className="mx-auto flex min-h-full max-w-[1440px] flex-col px-5 pb-6 xl:h-full xl:min-h-[820px] pt-3.5 lg:px-8">
-      <header className="flex shrink-0 flex-wrap items-center items-end gap-x-5 gap-y-3 pb-5 pt-4">
-        <div className="min-w-0">
-          <h1 className={H1}>Reports</h1>
-          <p className="mt-2 text-[14.5px] text-ink-2">Every corridor in one printable report, or as an Excel workbook.</p>
+      <header className="flex shrink-0 flex-wrap items-end gap-x-8 gap-y-4 pb-6 pt-4">
+        <div className="min-w-0 max-w-[760px]">
+          <h1 className={H1}>{r ? <><span className="num">{r.rag.red ?? 0}</span> of <span className="num">{r.corridors.length}</span> corridors are at risk</> : 'Reports'}</h1>
+          <p className="mt-2 text-[14.5px] leading-relaxed text-ink-2">Every corridor in one printable report, or as an Excel workbook. Progress comes from the simulated site feed; DPR findings from the reviews.</p>
         </div>
         <div className="ml-auto flex items-center gap-2">
           {r && <span className="hidden text-[11.5px] text-ink-4 md:inline">As of {r.generated}</span>}
@@ -44,7 +44,7 @@ export default function Reports() {
         </div>
       </header>
 
-      {err && <div className="panel shrink-0 border-crit/40 bg-crit-tint p-3 text-[13px] text-crit">Could not load the report figures: {err}</div>}
+      {err && <div className="plate shrink-0 border-crit/40 bg-crit-tint p-3 text-[13px] text-crit">Could not load the report figures: {err}</div>}
       {!r && !err && <div className="grid flex-1 place-items-center text-[13px] text-ink-3">Putting the report together…</div>}
       {r && <Body r={r} />}
     </div>
@@ -68,9 +68,9 @@ function Body({ r }: { r: ReportSummary }) {
       <div className={`mt-3 grid min-h-0 flex-1 gap-3 ${dpr ? 'xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)_minmax(0,0.9fr)]' : 'xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]'}`}>
         {/* the corridors */}
         <div className="flex min-h-0 flex-col gap-3">
-          <section className="panel flex min-h-0 flex-1 flex-col overflow-hidden">
+          <section className="plate flex min-h-0 flex-1 flex-col overflow-hidden">
             <div className="flex shrink-0 items-baseline gap-2 border-b border-rule px-4 py-2.5">
-              <span className="text-[13px] font-semibold text-ink">Corridors against plan</span>
+              <span className="text-[14.5px] font-semibold tracking-[-0.01em] text-ink">Corridors against plan</span>
               <span className="text-[11.5px] text-ink-3">built (bar) and planned (tick), furthest behind first</span>
               <span className="sim-tag ml-auto">Simulated feed</span>
             </div>
@@ -82,12 +82,12 @@ function Body({ r }: { r: ReportSummary }) {
         </div>
 
         {/* conclusions */}
-        <section className="panel flex min-h-0 flex-col overflow-hidden">
+        <section className="plate flex min-h-0 flex-col overflow-hidden">
           <div className="shrink-0 border-b border-rule px-4 py-2.5 text-[13px] font-semibold text-ink">What the report concludes</div>
           <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3">
             {dpr && (
               <div className={`rounded-lg px-3 py-2.5 ${RAG_UI[dpr.verdict[1]].bg}`}>
-                <div className={`text-[13px] font-semibold ${RAG_UI[dpr.verdict[1]].text}`}>NH-753B DPR: {dpr.verdict[0]}</div>
+                <div className={`text-[13px] font-semibold ${RAG_UI[dpr.verdict[1]].text}`}>{dpr.package.split('·')[0].trim()}: {dpr.verdict[0]}</div>
                 <p className="mt-0.5 text-[12px] leading-relaxed text-ink-2">{dpr.verdict[2]}</p>
               </div>
             )}
@@ -147,9 +147,9 @@ function CorridorRow({ c, i }: { c: ReportCorridor; i: number }) {
 function Causes({ r }: { r: ReportSummary }) {
   const total = r.issues_open || 1
   return (
-    <section className="panel shrink-0 px-4 py-3">
+    <section className="plate shrink-0 px-4 py-3">
       <div className="flex items-baseline gap-2">
-        <span className="text-[13px] font-semibold text-ink">What is holding work up</span>
+        <span className="text-[14.5px] font-semibold tracking-[-0.01em] text-ink">What is holding work up</span>
         <span className="text-[11.5px] text-ink-3">{r.issues_open} open issues by cause</span>
       </div>
       <div className="mt-2 flex h-[14px] gap-[2px] overflow-hidden rounded-[4px]" role="img" aria-label="Open issues by cause">
@@ -171,9 +171,9 @@ function Dpr({ dpr }: { dpr: NonNullable<ReportSummary['dpr']> }) {
   const areas = AREAS.filter(([a]) => dpr.matrix[a] && SEVERITIES.some(s => dpr.matrix[a][s]))
   const mx = Math.max(1, ...areas.flatMap(([a]) => SEVERITIES.map(s => dpr.matrix[a][s])))
   return (
-    <section className="panel flex min-h-0 flex-1 flex-col overflow-hidden">
+    <section className="plate flex min-h-0 flex-1 flex-col overflow-hidden">
       <div className="flex shrink-0 items-baseline gap-2 border-b border-rule px-4 py-2.5">
-        <span className="text-[13px] font-semibold text-ink">NH-753B DPR appraisal</span>
+        <span className="text-[14.5px] font-semibold tracking-[-0.01em] text-ink">DPR appraisal <span className="font-normal text-ink-3">{dpr.package.split('·')[0].trim()}</span></span>
         <span className="ml-auto text-[11.5px] text-ink-3"><span className="num">{dpr.summary.checks.toLocaleString('en-IN')}</span> checks</span>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-14 pt-3">

@@ -63,7 +63,7 @@ export default function Workload() {
             <span className="font-semibold text-ink">{o.officer}</span><span className="num text-[22px] font-semibold tracking-[-0.03em] text-ink">{o.decisions}</span>
             <span className="text-[12.5px] text-ink-3">{Object.entries(o.by).map(([a, n]) => `${n} ${ACT[a] ?? a}`).join(', ')} · {o.week} this week · last {ago(o.last)}</span><span className="text-right text-[12px] text-ink-3">actions</span></li>)}</ul>
             : <p className="mt-2 text-[14px] text-ink-2">No officer has decided a finding yet.</p>}
-          <p className="mt-3 text-[12.5px] text-ink-3">Names come from the review form. PRAMAAN has no sign-in yet, so anyone can type any name.</p>
+          <p className="mt-3 text-[12.5px] text-ink-3">With sign-in off, names come from the review form and anyone can type any name. Once users are added, each decision carries the signed-in name.</p>
         </section>
 
         <aside className="space-y-8">

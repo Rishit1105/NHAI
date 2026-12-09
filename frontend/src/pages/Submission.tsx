@@ -17,11 +17,11 @@ export default function Submission() {
   const n = d.numbers
 
   return (
-    <div className="mx-auto max-w-[1280px] px-6 py-5">
-      <PageHeader title="Submission">The five deliverables NHAI asked for, and how PRAMAAN meets each requirement.</PageHeader>
+    <div className="mx-auto max-w-[1180px] px-6 pb-24 pt-6">
+      <PageHeader title={<><span className="num">{done}</span> of <span className="num">{d.matrix.length}</span> requirements are met in full</>}>The five deliverables NHAI asked for, and how PRAMAAN meets each requirement. {d.matrix.length - done > 0 && `${d.matrix.length - done} are met in part; the table says what is short.`}</PageHeader>
 
       {n && (
-        <div className="figs mb-7">
+        <div className="figs mb-4">
           <Stat label="Requirements met" value={`${done} / ${d.matrix.length}`} sub={`${d.matrix.length - done} met in part`} />
           <Stat label="Findings" value={n.findings} sub={`on ${n.dprs} generated DPRs, all with evidence`} />
           <Stat label="Planted errors caught" value={n.recall} sub={`of ${n.trials}; see the accuracy assessment`} />
@@ -29,12 +29,12 @@ export default function Submission() {
         </div>
       )}
 
-      <section className="panel mb-4 overflow-hidden">
-        <div className="panel-head"><span className="panel-title">Deliverables</span></div>
-        <ul className="divide-y divide-rule">
+      <section className="mt-10">
+        <h2 className="text-[20px] font-semibold tracking-[-0.03em] text-ink">Deliverables</h2>
+        <ul className="mt-3 divide-y divide-rule border-y border-rule-2">
           {d.deliverables.map(x => (
-            <li key={x.no} className="grid gap-x-6 gap-y-2 px-4 py-3 md:grid-cols-[200px_1fr]">
-              <div className="flex items-baseline gap-2 text-[13px] font-semibold text-ink"><span className="num text-ink-4">{x.no}</span>{x.title}</div>
+            <li key={x.no} className="grid gap-x-6 gap-y-2 py-3.5 md:grid-cols-[240px_1fr]">
+              <div className="flex items-baseline gap-3 text-[14px] font-semibold text-ink"><span className="num text-[22px] leading-none tracking-[-0.03em] text-saf">{x.no}</span>{x.title}</div>
               <div className="flex flex-wrap gap-2">
                 {x.no === 2 && <Link to="/observations" className="btn btn-sm">Open the prototype</Link>}
                 {x.no === 5 && <a className="btn btn-sm" href={REPO} target="_blank" rel="noreferrer">GitHub repository<ArrowUpRight size={13} /></a>}
@@ -47,9 +47,9 @@ export default function Submission() {
         </ul>
       </section>
 
-      <section className="panel overflow-hidden">
-        <div className="panel-head"><span className="panel-title">What NHAI asked for</span></div>
-        <div className="overflow-x-auto">
+      <section className="mt-12">
+        <h2 className="text-[20px] font-semibold tracking-[-0.03em] text-ink">What NHAI asked for</h2>
+        <div className="mt-3 overflow-x-auto">
           <table className="tbl min-w-[860px]">
             <thead><tr><th className="w-[25%]">Requirement</th><th className="w-[90px]">Status</th><th>How it is met</th><th className="w-[27%]">What is short</th></tr></thead>
             {groups.map(g => (
