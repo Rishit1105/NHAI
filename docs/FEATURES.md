@@ -1,6 +1,6 @@
 # Features
 
-**40 of 89 done** · 6 in progress · 43 not started
+**41 of 89 done** · 6 in progress · 42 not started
 
 Verified: tested and checked in the app. Done: built and working, with the limit noted. Drawings and BOQs have only been tested on documents PRAMAAN generated.
 
@@ -70,7 +70,7 @@ Verified: tested and checked in the app. Done: built and working, with the limit
 | 50 | Screen: railway and utility crossings | Not started |  |
 | 51 | Screen: heritage | Not started |  |
 | 52 | Road safety audit | Done | Design-stage screen; uses Schedule A land use, not OSM settlements |
-| 53 | Sustainability | Not started | Needs emission factors with a licence that allows this use |
+| 53 | Sustainability | Done | UK 2026 factors (OGL); asphalt, aggregates and concrete only, about a third of the BOQ by cost; no fly ash or steel slag factor |
 | 54 | Land acquisition estimator | Done | By land use; no village boundaries |
 | 55 | Ask the DPR | Done | Quotes lines from the DPR; does not write its own sentences |
 | 56 | Voice input | Not started |  |
