@@ -29,7 +29,7 @@ RECYCLE = {"Asphalt": "Reclaimed asphalt in the bituminous layers", "Aggregates"
 
 def material(desc: str) -> tuple[str, str] | None:
     d = (desc or "").lower()
-    if "paver" in d or "kerb" in d:
+    if any(k in d for k in ("paver", "kerb", "dismantl", "scarif", "removal of")):    # taking a road up uses no new material
         return None
     return next(((m, k) for rx, m, k in KINDS if re.search(rx, d)), None)
 
@@ -39,13 +39,15 @@ def estimate(ex: dict, length_m: float | None = None, lanes: int | None = None) 
     bills = ce.get("boq") or []
     if not bills:
         return None
-    counted, left = [], []
+    counted, left, old = [], [], 0.0
     for b in bills:
         for it in b.get("items") or []:
             unit = (it.get("unit_std") or it.get("unit") or "").lower()
             m = material(it.get("desc"))
             ev = {"doc": "cost_estimate", "doc_title": ce["file"].rsplit(".", 1)[0], "file": ce["file"], "sheet": b["sheet"], "cell": f"A{it['row']},B{it['row']},C{it['row']},D{it['row']}",
                   "table": "Bill of quantities", "row_text": f"{it['code']} | {it['desc']}"}
+            if re.search(r"dismantl|scarif", (it.get("desc") or "").lower()) and re.search(r"bitumin|asphalt", (it.get("desc") or "").lower()) and unit in ("cum", "m3"):
+                old += it.get("qty") or 0
             if m and unit in ("cum", "m3") and it.get("qty"):
                 t = it["qty"] * DENSITY[m[1]]
                 counted.append({"bill": b["sheet"], "code": it["code"], "desc": it["desc"], "qty": it["qty"], "unit": "cum", "material": m[0], "density": DENSITY[m[1]],
@@ -67,7 +69,8 @@ def estimate(ex: dict, length_m: float | None = None, lanes: int | None = None) 
             "by_material": by, "items": sorted(counted, key=lambda x: -x["co2_t"]),
             "left": sorted([x for x in left if x["amount"]], key=lambda x: -x["amount"])[:12], "left_count": len(left),
             "covered_share": round(cover / whole, 3) if whole else None,
-            "recycle": [{"material": m, "label": RECYCLE[m], "tonnes": x["tonnes"], "primary": FACTORS[m][0], "recycled": FACTORS[m][1]}
+            "recycle": [{"material": m, "label": RECYCLE[m], "tonnes": x["tonnes"], "primary": FACTORS[m][0], "recycled": FACTORS[m][1],
+                         "available": round(old * DENSITY["Asphalt"]) if m == "Asphalt" and old else None}
                         for x in by if (m := x["material"]) in RECYCLE and FACTORS[m][1] is not None],
             "factors": [{"material": k, "primary": v[0], "recycled": v[1], "density": DENSITY[k]} for k, v in FACTORS.items()], "source": SOURCE}
 

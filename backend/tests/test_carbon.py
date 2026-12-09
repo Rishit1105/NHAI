@@ -33,5 +33,10 @@ def test_recycling_only_where_a_factor_exists():
     assert [r["material"] for r in d["recycle"]] == ["Asphalt"]
 
 
+def test_taking_up_the_old_road_is_not_new_material():
+    d = C.estimate(ex([("Dismantling existing bituminous pavement", "cum", 100, 5), ("Bituminous concrete", "cum", 1000, 1)]))
+    assert len(d["items"]) == 1 and d["recycle"][0]["available"] == 240
+
+
 def test_no_boq():
     assert C.estimate({}) is None
