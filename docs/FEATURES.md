@@ -1,6 +1,6 @@
 # Features
 
-**76 of 89 done** (11 of them verified) · 1 in progress · 12 not started
+**82 of 89 done** (11 of them verified) · 1 in progress · 6 not started
 
 Verified: tested and checked in the app. Done: built and working, with the limit noted. Drawings and BOQs have only been tested on documents PRAMAAN generated.
 
@@ -24,7 +24,7 @@ Verified: tested and checked in the app. Done: built and working, with the limit
 | 14 | Coverage: needs-a-look queue | Done | Confidence exists for OCR only |
 | 15 | Writer: local-LLM observation text | Done | Falls back to the rule's wording |
 | 16 | Writer: figure verifier | Done | Checks figures and references, not every meaning |
-| 17 | Codes: versioned clause records | Not started |  |
+| 17 | Codes: versioned clause records | Done | Code library: every clause keeps numbered versions of its wording with a required source and reason, restore, audit entries; findings cite the version. Limits change only through rule packs |
 | 18 | Codes: circular upload and re-check | Done | Rule packs page: record a circular (number, date, subject, PDF kept locally with SHA-256) and the rule pack that carries it; Apply makes the pack active, re-runs every DPR and keeps a per-DPR report of findings added, removed and re-graded. PRAMAAN does not interpret a circular itself |
 | 19 | Codes: knowledge graph | Done | `/graph`: codes → clauses → rules → documents read → DPRs with findings, from what is already held; hover or pin a node to follow it |
 | 20 | Codes: wider IRC coverage | Not started |  |
@@ -66,7 +66,7 @@ Verified: tested and checked in the app. Done: built and working, with the limit
 | 46 | Screen: forest and environment | Done | Length of the alignment inside mapped forest and protected areas (OSM, ODbL), drawn on Design on imagery; labelled as a map screen, not the forest record |
 | 47 | Screen: drainage adequacy | Done | Waterways from OpenStreetMap crossing the alignment, against Schedule B bridges and culverts (rivers and canals need a bridge). A screen, not a hydraulic check: no catchment or discharge |
 | 48 | Screen: flood and soil | Not started |  |
-| 49 | Screen: seismic zone | Not started |  |
+| 49 | Screen: seismic zone | Not started | Blocked: the IS 1893 zone map is not openly licensed and no synthetic DPR states a zone; zones will not be guessed |
 | 50 | Screen: railway and utility crossings | Done | Railways from OpenStreetMap crossing the alignment, against Schedule B structures; underground lines left out. Utility crossings are not covered: no open utility data |
 | 51 | Screen: heritage | Done | Heritage features from OpenStreetMap within 300 m, marked against the 100 m and 300 m areas of the AMASR Act; whether a site is protected is for the ASI |
 | 52 | Road safety audit | Done | Design-stage screen; uses Schedule A land use, not OSM settlements |
@@ -82,7 +82,7 @@ Verified: tested and checked in the app. Done: built and working, with the limit
 | # | Feature | Status | Note |
 |---|---|---|---|
 | 59 | Document classifier | Done | TF-IDF and logistic regression on content; places files the name rules cannot and flags misnamed files. 198 of 198 held-out synthetic documents correct; one generator's layouts |
-| 60 | Engineering NER | Not started |  |
+| 60 | Engineering NER | Done | Written rules for chainages, codes, clauses, quantities, amounts, layers, structures, lanes; 40 hand-labelled sentences (rules tuned on them). Index of each DPR on Ask the DPR |
 | 61 | Table extraction model | Not started |  |
 | 62 | Severity calibration | Done | Wilson interval on officer decisions; no decisions yet, so it suggests nothing |
 | 63 | Agentic orchestration | Not started |  |
@@ -104,10 +104,10 @@ Verified: tested and checked in the app. Done: built and working, with the limit
 
 | # | Feature | Status | Note |
 |---|---|---|---|
-| 72 | Datalake / PMIS adapter | Not started |  |
-| 73 | eOffice adapter | Not started |  |
-| 74 | Gati Shakti adapter | Not started |  |
-| 75 | Bhoomi Rashi adapter | Not started |  |
+| 72 | Datalake / PMIS adapter | Done (file) | `/exchange`: status and findings JSON. No live link; PRAMAAN's own field names |
+| 73 | eOffice adapter | Done (file) | ZIP with draft noting, Hindi and English memo, findings and a SHA-256 manifest. No live link |
+| 74 | Gati Shakti adapter | Done (file) | GeoJSON (WGS 84) of alignment, structures and findings. No live link |
+| 75 | Bhoomi Rashi adapter | Done (file) | CSV of stretches needing land with coordinates; village and survey numbers left blank for the revenue records. No live link |
 | 76 | pramaan.observation.v1 schema | Done | JSON Schema, export with file hashes, download links on Workload |
 | 77 | Auth, roles and hash-chained audit | Done | Local sign-in with viewer, officer and admin roles; on once the first user is added; hash-chained audit |
 | 78 | docker-compose | Done | Backend, nginx web and optional Ollama; tested on Colima: health, app, offline lock and API through nginx. OCR is an opt-in build argument |
@@ -120,7 +120,7 @@ Verified: tested and checked in the app. Done: built and working, with the limit
 |---|---|---|---|
 | 81 | Twin to drawing link | Done | From the bridge twin |
 | 82 | Design overlay on imagery | Done | Schedule B structures, OSM crossings and heritage drawn on imagery at any chainage |
-| 83 | Hindi UI across the app | In progress | Navigation, top bar and banners in Hindi; page bodies are still English |
+| 83 | Hindi UI across the app | In progress | Navigation, top bar, banners, page titles, introductions and common labels in Hindi; findings, figures and many page bodies still English |
 | 84 | Executive one-pager | Done | Print layout not yet tested on paper |
 | 85 | Time-machine slider | Done | 4D twin; simulated programme |
 
