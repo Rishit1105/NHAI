@@ -3,6 +3,7 @@ import { RefreshCw } from 'lucide-react'
 import { api } from '@/lib/api'
 import { pct } from '@/lib/fmt'
 import { Figures, H1, Stat } from '@/components/Common'
+import { useJson } from '@/twins/shared'
 
 export default function Accuracy() {
   const [b, setB] = useState<any>(null)
@@ -87,8 +88,56 @@ export default function Accuracy() {
             </section>
           </div>
         </div>
+        <Reading />
+        <Officers />
       </>}
       {!b && <div className="mt-8"><div className="skeleton h-28 w-72" /><p className="mt-4 text-[14px] text-ink-2">{busy ? 'Planting errors and running the checks. This takes a few seconds.' : 'The test did not run. Try again.'}</p></div>}
     </div>
+  )
+}
+
+interface Ext { dprs: number; fields: number; correct: number; accuracy: number; missing: number; by_doc: Record<string, { n: number; ok: number; missing: number }>; wrong: { cid: string; doc: string; field: string; true: number; read: number | null }[] }
+
+/** how well documents are read: fields against the values the generator wrote */
+function Reading() {
+  const q = useJson<Ext>('/api/accuracy/extraction')
+  const e = q.data
+  if (!e) return null
+  return (
+    <section className="mt-12 border-t border-rule pt-8">
+      <h2 className="text-[22px] font-semibold tracking-[-0.03em] text-ink">Reading the documents</h2>
+      <p className="mt-1 max-w-[70ch] text-[14px] leading-relaxed text-ink-2">The test above plants errors after reading. This one checks the reading: {e.fields} fields from {e.dprs} synthetic DPRs, each against the value the generator printed, seeded defects included.</p>
+      <Figures>
+        <Stat label="Fields read correctly" value={`${e.correct} / ${e.fields}`} sub={pct(e.accuracy, 1)} />
+        {Object.entries(e.by_doc).map(([d, v]) => <Stat key={d} label={d} value={`${v.ok} / ${v.n}`} sub={v.missing ? `${v.missing} not found` : 'none missing'} />)}
+      </Figures>
+      {e.wrong.length > 0 && <table className="tbl mt-4"><thead><tr><th>DPR</th><th>Field</th><th className="r">True</th><th className="r">Read</th></tr></thead>
+        <tbody>{e.wrong.map(w => <tr key={w.cid + w.field}><td>{w.cid}</td><td>{w.field}</td><td className="r num">{w.true}</td><td className="r num">{w.read ?? 'not found'}</td></tr>)}</tbody></table>}
+      <p className="mt-3 max-w-[70ch] text-[12.5px] text-ink-3">These are clean text PDFs and workbooks laid out by one generator, so a perfect score here says the reader handles that layout, not that it will read every consultant's DPR. Scanned pages and other layouts need a hand-checked set from real DPRs, which this machine does not have.</p>
+    </section>
+  )
+}
+
+interface Prec { by_area: Record<string, { decided: number; accepted: number; precision: number | null; low: number; high: number }>; raised: number }
+
+/** precision from officers' decisions, with how sure we can be of it */
+function Officers() {
+  const q = useJson<Prec>('/api/accuracy/precision')
+  const p = q.data
+  if (!p) return null
+  const all = p.by_area.all
+  const rows = Object.entries(p.by_area).filter(([k]) => k !== 'all')
+  return (
+    <section className="mt-12 border-t border-rule pt-8">
+      <h2 className="text-[22px] font-semibold tracking-[-0.03em] text-ink">What officers accepted</h2>
+      <p className="mt-1 max-w-[70ch] text-[14px] leading-relaxed text-ink-2">Every accept or reject on the Observations page is a hand check of one finding. Precision is the share accepted, with a 90% Wilson interval that stays wide until enough findings are decided.</p>
+      {all.decided === 0 ? <p className="mt-4 text-[14px] text-ink">No finding has been decided yet, out of {p.raised.toLocaleString('en-IN')} raised. Decide some on the Observations page and they will be counted here.</p> : <>
+        <Figures>
+          <Stat label="Precision" value={pct(all.precision ?? 0)} sub={`90% interval ${pct(all.low)} to ${pct(all.high)}`} />
+          <Stat label="Decided" value={`${all.decided}`} sub={`of ${p.raised.toLocaleString('en-IN')} raised`} />
+        </Figures>
+        <table className="tbl mt-4"><thead><tr><th>Area</th><th className="r">Decided</th><th className="r">Accepted</th><th className="r">Precision</th><th className="r">90% interval</th></tr></thead>
+          <tbody>{rows.map(([k, v]) => <tr key={k}><td className="capitalize">{k}</td><td className="r num">{v.decided}</td><td className="r num">{v.accepted}</td><td className="r num">{v.precision === null ? '—' : pct(v.precision)}</td><td className="r num text-ink-3">{pct(v.low)} to {pct(v.high)}</td></tr>)}</tbody></table></>}
+    </section>
   )
 }

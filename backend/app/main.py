@@ -426,6 +426,24 @@ def set_sla(body: SlaIn):
     return {"sla_days": body.days}
 
 
+@app.get("/api/accuracy/extraction")
+def accuracy_extraction():
+    """fields read from each synthetic DPR against what the generator wrote"""
+    from . import dprgen, extract_eval
+    cids = [c["id"] for c in list_corridors() if c["id"] in dprgen.PROFILES and has_dpr(c["id"])]
+    return extract_eval.evaluate(cids)
+
+
+@app.get("/api/accuracy/precision")
+def accuracy_precision():
+    """how many decided findings officers accepted, with a 90 % interval"""
+    from . import extract_eval
+    revs = db.get_reviews()
+    dec = [{"area": o.get("area") or "other", "accepted": revs[o["id"]]["status"] in ("accepted", "modified")}
+           for d in _reviewed() for o in d["observations"] if o["id"] in revs and revs[o["id"]]["status"] in ("accepted", "modified", "rejected")]
+    return {"by_area": extract_eval.precision(dec), "raised": sum(len(d["observations"]) for d in _reviewed())}
+
+
 @app.get("/api/calibration")
 def severity_calibration():
     """what officers' decisions say about each rule's severity"""
