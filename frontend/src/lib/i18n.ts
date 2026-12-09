@@ -1,0 +1,54 @@
+import { create } from 'zustand'
+
+export type Lang = 'en' | 'hi'
+const KEY = 'pramaan.lang'
+const start = (): Lang => { try { return localStorage.getItem(KEY) === 'hi' ? 'hi' : 'en' } catch { return 'en' } }
+
+export const useLang = create<{ lang: Lang; setLang: (l: Lang) => void }>(set => ({
+  lang: start(),
+  setLang: lang => { try { localStorage.setItem(KEY, lang) } catch { /* private mode */ } document.documentElement.lang = lang; set({ lang }) },
+}))
+if (typeof document !== 'undefined') document.documentElement.lang = useLang.getState().lang
+
+/** Hindi for the app's frame: navigation, top bar and banners. Page bodies, findings and DPR text stay in English. */
+const HI: Record<string, string> = {
+  Appraise: 'मूल्यांकन', 'Digital twins': 'डिजिटल ट्विन', Decide: 'निर्णय', Reference: 'संदर्भ',
+  Overview: 'सारांश', 'The corridor at a glance': 'कॉरिडोर एक नज़र में',
+  'DPR review': 'डीपीआर समीक्षा', 'Run the five checks': 'पाँचों जाँचें चलाएँ',
+  Observations: 'टिप्पणियाँ', 'Findings and officer decisions': 'निष्कर्ष और अधिकारी के निर्णय',
+  'Ask the DPR': 'डीपीआर से पूछें', 'Questions answered from its pages': 'उसी के पन्नों से उत्तर',
+  Revisions: 'संशोधन', 'What the consultant fixed between versions': 'संस्करणों के बीच सलाहकार ने क्या सुधारा',
+  'Safety audit': 'सुरक्षा ऑडिट', 'Where the design could cause crashes': 'डिज़ाइन में दुर्घटना की आशंका कहाँ है',
+  Land: 'भूमि', 'How much has to be acquired': 'कितनी भूमि अधिग्रहित करनी है',
+  Drawings: 'ड्रॉइंग', 'GADs and cross sections against the schedules': 'जीएडी और क्रॉस-सेक्शन, शेड्यूल से मिलान',
+  Coverage: 'कवरेज', 'What was read and checked on every page': 'हर पन्ने पर क्या पढ़ा और जाँचा गया',
+  Twins: 'ट्विन', 'Bridge, pavement, flood, safety and 4D': 'पुल, पेवमेंट, बाढ़, सुरक्षा और 4D',
+  'Live site': 'लाइव साइट', 'Construction as it advances': 'निर्माण की प्रगति',
+  Corridors: 'कॉरिडोर', 'Every corridor loaded': 'लोड किए गए सभी कॉरिडोर',
+  'Overrun forecast': 'विलंब और लागत पूर्वानुमान', 'Likely delay and cost': 'संभावित देरी और लागत',
+  Carbon: 'कार्बन', 'CO₂ in the materials, and savings': 'सामग्री में CO₂, और बचत',
+  Dashboard: 'डैशबोर्ड', 'Every review at a glance': 'सभी समीक्षाएँ एक नज़र में',
+  Workload: 'कार्यभार', 'Deadlines and who is deciding': 'समय-सीमा और निर्णय कौन ले रहा है',
+  Warehouse: 'डेटा वेयरहाउस', 'SQL across every review': 'सभी समीक्षाओं पर SQL',
+  'Rule packs': 'नियम पैक', 'Which rules run, and how strictly': 'कौन-से नियम चलें, और कितनी सख़्ती से',
+  Consultants: 'सलाहकार', 'Who submits careful DPRs': 'कौन सावधानी से डीपीआर बनाता है',
+  Advisor: 'सलाहकार सहायक', 'Pavement design and repair': 'पेवमेंट डिज़ाइन और मरम्मत',
+  'Executive brief': 'कार्यकारी सारांश', 'The appraisal on one page': 'एक पन्ने में मूल्यांकन',
+  Reports: 'रिपोर्ट', 'Export the appraisal': 'मूल्यांकन निर्यात करें',
+  'Code library': 'कोड पुस्तकालय', 'IRC and MoRTH clauses behind every rule': 'हर नियम के पीछे IRC और MoRTH प्रावधान',
+  Accuracy: 'सटीकता', 'How often the checks catch seeded errors': 'जाँचें जानबूझकर डाली गई त्रुटियाँ कितनी बार पकड़ती हैं',
+  Submission: 'प्रस्तुति', 'Documents, and what NHAI asked for': 'दस्तावेज़, और NHAI ने क्या माँगा',
+  Tour: 'परिचय', Search: 'खोजें', Day: 'दिन', Corridor: 'कॉरिडोर',
+  'Data never leaves this machine': 'डेटा इस मशीन से बाहर नहीं जाता', 'Offline lock is off': 'ऑफ़लाइन लॉक बंद है',
+  'Synthetic DPR.': 'कृत्रिम (सिंथेटिक) डीपीआर।',
+  "PRAMAAN generated this package from the corridor's real alignment, with seeded defects, to demonstrate the appraisal. It is not an NHAI document.":
+    'PRAMAAN ने यह पैकेज कॉरिडोर के वास्तविक संरेखण से, जानबूझकर डाली गई त्रुटियों के साथ, मूल्यांकन दिखाने के लिए बनाया है। यह NHAI का दस्तावेज़ नहीं है।',
+  'Uploaded package.': 'अपलोड किया गया पैकेज।', 'These pages show the DPR you uploaded.': 'ये पन्ने आपके अपलोड किए गए डीपीआर को दिखाते हैं।',
+  "Back to the corridor's DPR": 'कॉरिडोर के डीपीआर पर लौटें',
+  'Use the light theme': 'हल्की थीम', 'Use the dark theme': 'गहरी थीम', 'Expand the sidebar': 'साइडबार खोलें', 'Fold the sidebar': 'साइडबार समेटें',
+  'Show in Hindi': 'हिंदी में दिखाएँ', 'Show in English': 'Show in English',
+}
+
+export const tr = (lang: Lang, s: string) => (lang === 'hi' ? HI[s] ?? s : s)
+export const useT = () => { const lang = useLang(s => s.lang); return (s: string) => tr(lang, s) }
+export const HI_KEYS = Object.keys(HI)
