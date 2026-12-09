@@ -646,6 +646,26 @@ def dpr_entities(cid: str = "nh753b", limit: int = Query(30, ge=1, le=200)):
     return {"cid": cid, "lines": len(rows), "entities": ner.index(rows, limit), "method": "rules", "evaluation": ev, "synthetic": is_synthetic(cid)}
 
 
+@app.post("/api/agents/run")
+def agents_run(cid: str = "nh753b", _u: dict = Depends(auth.need("officer"))):
+    """start an agentic review of one DPR; poll /api/agents/run/{id} for its trace"""
+    from . import agents
+    if not has_dpr(cid):
+        raise HTTPException(404, "no DPR for this corridor")
+    if any(r["cid"] == cid and r["status"] == "running" for r in agents.RUNS.values()):
+        raise HTTPException(409, "A run for this DPR is already going.")
+    return {"id": agents.start(cid)}
+
+
+@app.get("/api/agents/run/{rid}")
+def agents_trace(rid: str):
+    from . import agents
+    r = agents.RUNS.get(rid)
+    if not r:
+        raise HTTPException(404, "no such run (runs are kept for an hour)")
+    return r
+
+
 @app.get("/api/sources")
 def data_sources():
     """every outside dataset, its terms, and whether it is on this machine"""

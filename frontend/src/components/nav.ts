@@ -1,4 +1,4 @@
-import { ArrowLeftRight, BadgeCheck, BookOpen, Library, Map, Network, Box, CalendarClock, ClipboardCheck, ChartColumn, Database, SlidersHorizontal, FileCheck2, FileSearch, FileText, FolderOpen, GitCompare, Grid3x3, HardHat, LandPlot, Leaf, LayoutDashboard, Lightbulb, MessageSquareQuote, PencilRuler, Route, ShieldAlert, TrendingUp, Users, type LucideIcon } from 'lucide-react'
+import { Workflow, ArrowLeftRight, BadgeCheck, BookOpen, Library, Map, Network, Box, CalendarClock, ClipboardCheck, ChartColumn, Database, SlidersHorizontal, FileCheck2, FileSearch, FileText, FolderOpen, GitCompare, Grid3x3, HardHat, LandPlot, Leaf, LayoutDashboard, Lightbulb, MessageSquareQuote, PencilRuler, Route, ShieldAlert, TrendingUp, Users, type LucideIcon } from 'lucide-react'
 
 export interface NavItem { to: string; label: string; sub: string; icon: LucideIcon; match?: string[] }
 export const NAV: { title: string; items: NavItem[] }[] = [
@@ -12,6 +12,7 @@ export const NAV: { title: string; items: NavItem[] }[] = [
     { to: '/land', label: 'Land', sub: 'How much has to be acquired', icon: LandPlot },
     { to: '/drawings', label: 'Drawings', sub: 'GADs and cross sections against the schedules', icon: PencilRuler },
     { to: '/coverage', label: 'Coverage', sub: 'What was read and checked on every page', icon: Grid3x3 },
+    { to: '/agents', label: 'Agentic review', sub: 'Planner, extractors, checker, critic, writer', icon: Workflow },
   ] },
   { title: 'Digital twins', items: [
     { to: '/twins', label: 'Twins', sub: 'Bridge, pavement, flood, safety and 4D', icon: Box },

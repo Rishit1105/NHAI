@@ -18,6 +18,7 @@ const DataSources = lazy(() => import('./pages/DataSources'))
 const Overlay = lazy(() => import('./pages/Overlay'))
 const Graph = lazy(() => import('./pages/Graph'))
 const Exchange = lazy(() => import('./pages/Exchange'))
+const Agents = lazy(() => import('./pages/Agents'))
 const Progress = lazy(() => import('./pages/Progress'))
 const Corridors = lazy(() => import('./pages/Corridors'))
 const Reports = lazy(() => import('./pages/Reports'))
@@ -65,6 +66,7 @@ const router = createBrowserRouter([
     { path: 'overlay', element: S(Overlay) },
     { path: 'graph', element: S(Graph) },
     { path: 'exchange', element: S(Exchange) },
+    { path: 'agents', element: S(Agents) },
     { path: 'progress', element: S(Progress) },
     { path: 'corridors', element: S(Corridors) },
     { path: 'safety', element: S(SafetyAudit) },

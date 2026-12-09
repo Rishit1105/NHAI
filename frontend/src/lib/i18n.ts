@@ -65,6 +65,7 @@ const HI: Record<string, string> = {
   'Type a question or a chainage': 'प्रश्न या चेनेज लिखें',
   'Every answer is a line from the DPR, shown on its page.': 'हर उत्तर डीपीआर की एक पंक्ति है, उसके पन्ने पर दिखाई गई।',
   'Codes, clauses, rules, documents and DPRs': 'कोड, प्रावधान, नियम, दस्तावेज़ और डीपीआर',
+  'Agentic review': 'एजेंट समीक्षा', 'Planner, extractors, checker, critic, writer': 'योजनाकार, निष्कर्षक, जाँचकर्ता, समीक्षक, लेखक',
   Tour: 'परिचय', Search: 'खोजें', Day: 'दिन', Corridor: 'कॉरिडोर',
   'Data never leaves this machine': 'डेटा इस मशीन से बाहर नहीं जाता', 'Offline lock is off': 'ऑफ़लाइन लॉक बंद है',
   'Synthetic DPR.': 'कृत्रिम (सिंथेटिक) डीपीआर।',
