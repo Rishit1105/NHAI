@@ -151,3 +151,85 @@ def screen(cid: str, review: dict | None) -> dict:
                         "railways_uncovered": sum(not c["covered"] for c in r), "heritage": len(heritage),
                         "heritage_100": sum(h["zone"] == "prohibited" for h in heritage)},
             "rules": {"water_near_m": WATER_NEAR, "rail_near_m": RAIL_NEAR, "heritage_m": HERITAGE}}
+
+
+# ------------------------------------------------------------------ forest land and protected areas
+
+def _rings(el) -> list[list[tuple[float, float]]]:
+    """outer rings of a closed way or a multipolygon relation, joined from member ways end to end"""
+    if el["type"] == "way":
+        g = [(n["lat"], n["lon"]) for n in el.get("geometry") or []]
+        return [g] if len(g) >= 4 and g[0] == g[-1] else []
+    parts = [[(n["lat"], n["lon"]) for n in m.get("geometry") or []] for m in el.get("members") or [] if m.get("role") in ("outer", "") and m.get("type") == "way"]
+    parts = [p for p in parts if len(p) >= 2]
+    rings = []
+    while parts:
+        ring = parts.pop(0)
+        grew = True
+        while ring[0] != ring[-1] and grew:
+            grew = False
+            for i, p in enumerate(parts):
+                if p[0] == ring[-1]:
+                    ring += p[1:]
+                elif p[-1] == ring[-1]:
+                    ring += p[::-1][1:]
+                elif p[-1] == ring[0]:
+                    ring = p[:-1] + ring
+                elif p[0] == ring[0]:
+                    ring = p[::-1][:-1] + ring
+                else:
+                    continue
+                parts.pop(i)
+                grew = True
+                break
+        if len(ring) >= 4 and ring[0] == ring[-1]:
+            rings.append(ring)
+    return rings
+
+
+def _inside(lat, lon, ring) -> bool:
+    c = False
+    for (y1, x1), (y2, x2) in zip(ring, ring[1:]):
+        if (y1 > lat) != (y2 > lat) and lon < (x2 - x1) * (lat - y1) / ((y2 - y1) or 1e-12) + x1:
+            c = not c
+    return c
+
+
+def forest_available(cid: str) -> bool:
+    return (OSM / f"{cid}_forest.json").exists()
+
+
+def forest(cid: str, step: float = 20.0) -> dict:
+    """how much of the alignment runs through mapped forest or protected areas, and where"""
+    corr = json.loads((CORR / f"{cid}.json").read_text("utf-8"))
+    osm = json.loads((OSM / f"{cid}_forest.json").read_text("utf-8"))
+    pts = corr["points"]
+    samples = []
+    ch = pts[0]["ch"]
+    while ch <= pts[-1]["ch"]:
+        samples.append((ch, *at(pts, ch)))
+        ch += step
+    areas = []
+    for el in osm["elements"]:
+        tags = el.get("tags") or {}
+        rings = _rings(el)
+        if not rings:
+            continue
+        lats = [p[0] for r in rings for p in r]
+        lons = [p[1] for r in rings for p in r]
+        box = (min(lats), max(lats), min(lons), max(lons))
+        hit = [c for c, la, lo in samples if box[0] <= la <= box[1] and box[2] <= lo <= box[3] and any(_inside(la, lo, r) for r in rings)]
+        kind = "protected area" if tags.get("boundary") == "protected_area" or tags.get("leisure") == "nature_reserve" else "forest"
+        runs = []
+        for c in hit:
+            if runs and c - runs[-1][1] <= step * 1.5:
+                runs[-1][1] = c
+            else:
+                runs.append([c, c])
+        areas.append({"name": tags.get("name:en") or tags.get("name"), "kind": kind, "protect_class": tags.get("protect_class"), "designation": tags.get("protection_title") or tags.get("designation"),
+                      "osm": f"{el['type']}/{el['id']}", "crossed_m": round(len(hit) * step), "runs": [{"from": round(a), "to": round(b + step)} for a, b in runs],
+                      "lat": sum(lats) / len(lats), "lon": sum(lons) / len(lons)})
+    areas.sort(key=lambda a: -a["crossed_m"])
+    return {"cid": cid, "fetched": osm.get("fetched"), "licence": osm.get("licence"), "step_m": step, "areas": areas,
+            "summary": {"areas": len(areas), "crossed": sum(a["crossed_m"] > 0 for a in areas), "forest_m": sum(a["crossed_m"] for a in areas if a["kind"] == "forest"),
+                        "protected_m": sum(a["crossed_m"] for a in areas if a["kind"] == "protected area")}}

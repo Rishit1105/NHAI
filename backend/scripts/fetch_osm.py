@@ -1,6 +1,7 @@
 """Fetch public OpenStreetMap features near each corridor's alignment, once, for the site screens.
 
-    python scripts/fetch_osm.py [cid ...]
+    python scripts/fetch_osm.py [cid ...]            waterways, railways, heritage
+    python scripts/fetch_osm.py --forest [cid ...]   forest land and protected areas
 
 Sends only points along the corridor's public alignment (data/corridors/*.json) to the Overpass API; never DPR content.
 Saves data/osm/<cid>.json: waterways, railways and heritage features within RADIUS m of the alignment.
@@ -47,14 +48,30 @@ def query(poly):
 out tags geom;"""
 
 
+def query_forest(poly):
+    a = f"(around:{RADIUS},{poly})"
+    return f"""[out:json][timeout:240];
+(
+  way["landuse"="forest"]{a};
+  relation["landuse"="forest"]{a};
+  way["boundary"="protected_area"]{a};
+  relation["boundary"="protected_area"]{a};
+  way["leisure"="nature_reserve"]{a};
+  relation["leisure"="nature_reserve"]{a};
+);
+out tags geom;"""
+
+
 def main(cids):
     OUT.mkdir(parents=True, exist_ok=True)
-    cids = cids or sorted(p.stem for p in CORR.glob("*.json"))
+    forest = "--forest" in cids
+    cids = [c for c in cids if not c.startswith("--")] or sorted(p.stem for p in CORR.glob("*.json"))
+    q, suffix = (query_forest, "_forest") if forest else (query, "")
     for cid in cids:
         r = None
         for attempt in range(4):
             try:
-                r = requests.post(URL, data={"data": query(line(cid))}, timeout=240, headers={"User-Agent": "PRAMAAN-prototype/1.0"})
+                r = requests.post(URL, data={"data": q(line(cid))}, timeout=240, headers={"User-Agent": "PRAMAAN-prototype/1.0"})
                 if r.status_code == 200:
                     break
                 print(cid, "HTTP", r.status_code, "retrying")
@@ -65,7 +82,7 @@ def main(cids):
             print(cid, "failed")
             continue
         els = r.json().get("elements", [])
-        (OUT / f"{cid}.json").write_text(json.dumps({"cid": cid, "fetched": time.strftime("%Y-%m-%d"), "radius_m": RADIUS,
+        (OUT / f"{cid}{suffix}.json").write_text(json.dumps({"cid": cid, "fetched": time.strftime("%Y-%m-%d"), "radius_m": RADIUS,
                                                      "source": "OpenStreetMap via Overpass API", "licence": "ODbL 1.0, © OpenStreetMap contributors",
                                                      "elements": els}), "utf-8")
         print(cid, len(els), "features")

@@ -494,7 +494,22 @@ def site_screens(cid: str = "nh753b"):
         r = None
     out = screens.screen(cid, r)
     out["synthetic"] = is_synthetic(cid)
+    out["forest"] = screens.forest(cid) if screens.forest_available(cid) else None
     return out
+
+
+@app.get("/api/memo.html", response_class=HTMLResponse)
+def observation_memo(request: Request, cid: str = "nh753b", lang: str = "bi"):
+    """the memo to the consultant: accepted observations, or every pending one while none is decided"""
+    from . import memo
+    if lang not in ("bi", "en"):
+        raise HTTPException(400, "lang is bi or en")
+    try:
+        r = current_review(cid)
+    except KeyError:
+        raise HTTPException(404, "no DPR for this corridor")
+    u = auth.who(request) or {}
+    return HTMLResponse(memo.render(r, db.get_reviews(), lang, is_synthetic(cid), u.get("name")))
 
 
 @app.get("/api/sources")

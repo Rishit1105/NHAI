@@ -44,3 +44,17 @@ def test_heritage_zones(tmp_path, monkeypatch):
                                   {"type": "node", "id": 11, "lat": 28.01, "lon": lon_at(2700), "tags": {"historic": "ruins"}}])
     h = S.screen("t", None)["heritage"]
     assert [(x["name"], x["zone"]) for x in h] == [("M", "prohibited"), (None, "regulated")] and abs(h[0]["distance_m"] - 56) <= 2
+
+
+def test_forest_length_through_a_polygon(tmp_path, monkeypatch):
+    sq = [(27.99, lon_at(1000)), (27.99, lon_at(2000)), (28.01, lon_at(2000)), (28.01, lon_at(1000)), (27.99, lon_at(1000))]
+    half1, half2 = sq[:3], sq[2:]                                    # a relation whose outer ring comes in two pieces
+    rel = {"type": "relation", "id": 5, "tags": {"boundary": "protected_area", "name": "P"},
+           "members": [{"type": "way", "role": "outer", "geometry": [{"lat": a, "lon": b} for a, b in half1]},
+                       {"type": "way", "role": "outer", "geometry": [{"lat": a, "lon": b} for a, b in half2]}]}
+    setup(tmp_path, monkeypatch, [])
+    (tmp_path / "osm" / "t_forest.json").write_text(json.dumps({"fetched": "x", "elements": [rel]}))
+    f = S.forest("t")
+    a = f["areas"][0]
+    assert a["kind"] == "protected area" and abs(a["crossed_m"] - 1000) <= 40 and len(a["runs"]) == 1 and abs(a["runs"][0]["from"] - 1000) <= 20
+    assert f["summary"]["protected_m"] == a["crossed_m"]
