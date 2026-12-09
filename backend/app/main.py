@@ -520,6 +520,26 @@ def knowledge_graph():
     return graph.build(RULES, CODES, _reviewed(), DOC_ROLES)
 
 
+@app.get("/api/voice")
+def voice_status():
+    from . import voice
+    return {"available": voice.available(), "model": "whisper-base", "local": True}
+
+
+@app.post("/api/voice")
+async def voice_to_text(file: UploadFile = File(...), lang: str = Form("")):
+    """a spoken question to text, on this machine"""
+    from . import voice
+    if not voice.available():
+        raise HTTPException(503, "Voice input needs faster-whisper and the whisper-base model in data/models. See app/voice.py.")
+    try:
+        return voice.transcribe(await file.read(), lang or None)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    except Exception:
+        raise HTTPException(400, "The recording could not be read.")
+
+
 @app.get("/api/sources")
 def data_sources():
     """every outside dataset, its terms, and whether it is on this machine"""
