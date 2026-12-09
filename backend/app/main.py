@@ -20,7 +20,7 @@ from pydantic import BaseModel
 from . import db
 from .benchmark import VERSION as BENCH_VERSION, run as run_benchmark
 from .config import CACHE, UPLOADS
-from . import ask as ask_dpr, carbon, consultants, interop, warehouse, workload, coverage, land, privacy, revisions, safety, submission
+from . import ask as ask_dpr, carbon, consultants, interop, warehouse, workload, calibrate, coverage, land, privacy, revisions, safety, submission
 from .evidence import find_file, render_page, sheet_window
 from .pipeline import discover, run_review
 from . import portfolio_report
@@ -384,6 +384,13 @@ def set_sla(body: SlaIn):
     db.set_setting("sla_days", body.days)
     db.log("sla_changed", {"days": body.days})
     return {"sla_days": body.days}
+
+
+@app.get("/api/calibration")
+def severity_calibration():
+    """what officers' decisions say about each rule's severity"""
+    fs = [{"id": o["id"], "rule_id": o["rule_id"], "severity": o["severity"]} for d in _reviewed() for o in d["observations"]]
+    return calibrate.calibrate(fs, db.get_reviews(), {r.id: r.title for r in RULES})
 
 
 @app.get("/api/rulepacks")

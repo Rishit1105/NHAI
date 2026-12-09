@@ -7,6 +7,8 @@ import { SEV_HEX } from '@/components/Severity'
 import { useJson } from '@/twins/shared'
 
 interface List { active: string; packs: string[]; params: { key: string; default: unknown; min: number; max: number; unit: string; about: string }[] }
+interface CalRule { rule_id: string; title: string; findings: number; decided: number; accepted: number; modified: number; rejected: number; raised: Severity; moves: Partial<Record<Severity, number>>; suggest: { enabled?: boolean; severity?: Severity } | null; why: string | null }
+interface Cal { rules: CalRule[]; decided: number; findings: number; min: number; suggestions: number; pack: string | null }
 interface Tally { total: number; by_severity: Partial<Record<Severity, number>> }
 interface Checked { ok: boolean; errors: string[]; preview?: { cid: string; before: Tally; after: Tally; changed: { id: string; title: string; before: number; after: number }[] } | null }
 const SEVS: Severity[] = ['Critical', 'Major', 'Minor', 'Advisory']
@@ -16,6 +18,7 @@ const post = (url: string, body: object) => fetch(url, { method: 'POST', headers
 export default function RulePacks() {
   const [k, setK] = useState(0)
   const list = useJson<List>(`/api/rulepacks?k=${k}`)
+  const cal = useJson<Cal>(`/api/calibration?k=${k}`)
   const { corridorId, corridors } = useStore()
   const [open, setOpen] = useState<string | null>(null)
   const [text, setText] = useState('')
@@ -97,6 +100,19 @@ export default function RulePacks() {
             <p className="mt-2 text-[12.5px] text-ink-3">Nothing is saved or changed by checking. Officer decisions stay with their findings when a pack is switched, unless a finding disappears.</p>
           </div>}
           {res?.ok && !res.preview && <p className="mt-4 text-[14px] text-ok">The pack is valid. {ref} has no DPR to preview it on.</p>}
+
+          {cal.data && <div className="mt-14 border-t-2 border-ink pt-5">
+            <h2 className="text-[20px] font-semibold tracking-[-0.03em] text-ink">What officers' decisions suggest</h2>
+            <p className="mt-1 max-w-[70ch] text-[14px] text-ink-2">{cal.data.decided} of {cal.data.findings} findings have a decision. A rule is only re-graded when at least {cal.data.min} decisions agree strongly enough (90% confidence that most of its findings belong elsewhere).
+              {cal.data.pack ? ` ${cal.data.suggestions} ${cal.data.suggestions === 1 ? 'rule qualifies' : 'rules qualify'}.` : ' No rule qualifies yet.'}</p>
+            {cal.data.pack && <button className="btn mt-3" onClick={() => { setText(cal.data!.pack!); setOrig(''); setRes(null); setMsg('The suggestions are in the editor. Check them, then save.'); window.scrollTo({ top: 0 }) }}>Open the suggestions as a rule pack</button>}
+            {cal.data.decided > 0 && <div className="mt-4 overflow-x-auto"><table className="tbl">
+              <thead><tr><th>Rule</th><th className="r">Decided</th><th className="r">Accepted</th><th className="r">Changed</th><th className="r">Rejected</th><th>Suggestion</th></tr></thead>
+              <tbody>{cal.data.rules.filter(r => r.decided > 0).slice(0, 15).map(r => <tr key={r.rule_id}>
+                <td><span className="font-mono text-[12px] text-ink-3">{r.rule_id}</span> {r.title}<div className="text-[11.5px] text-ink-3">raised as {r.raised}{Object.keys(r.moves).length > 0 && `; changed to ${Object.entries(r.moves).map(([s, n]) => `${s} ×${n}`).join(', ')}`}</div></td>
+                <td className="r num">{r.decided}/{r.findings}</td><td className="r num">{r.accepted}</td><td className="r num">{r.modified}</td><td className="r num">{r.rejected}</td>
+                <td className="text-[13px]">{r.suggest ? <b className="font-semibold text-ink">{r.suggest.enabled === false ? 'Switch off' : `Raise as ${r.suggest.severity}`}</b> : <span className="text-ink-3">None</span>}<div className="text-[11.5px] text-ink-3">{r.why}</div></td></tr>)}</tbody></table></div>}
+          </div>}
         </section>
       </div>
     </div>
