@@ -1,3 +1,4 @@
+import { Entities } from '@/components/Entities'
 import { Mic } from '@/components/Mic'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
@@ -47,6 +48,7 @@ export default function Ask() {
         {!q && <>
           <p className="mt-3 text-[14.5px] text-ink-2">Every answer is a line from the DPR, shown on its page. You can also speak the question: it is turned into text on this machine. English works well; Hindi speech comes out only roughly with this small model.</p>
           <ul className="mt-8 border-t border-rule-2">{TRY.map(s => <li key={s}><button onClick={() => go(s)} className="group flex w-full items-center justify-between border-b border-rule py-3.5 text-left text-[16px] text-ink hover:bg-sheet"><span>{s}</span><ArrowRight size={16} className="text-ink-4 transition-transform group-hover:translate-x-1 group-hover:text-ink" /></button></li>)}</ul>
+          <Entities cid={cid} onAsk={t => { setText(t); go(t) }} />
         </>}
         {q && !d && !r.error && <div className="mt-6 grid gap-3">{[0, 1, 2].map(i => <div key={i} className="skeleton h-24" />)}</div>}
         {r.error && q && <p className="mt-6 text-[15px] text-ink-2">The question could not be answered. Check that this corridor has a DPR, then try again.</p>}

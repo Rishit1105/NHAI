@@ -629,6 +629,23 @@ async def voice_to_text(file: UploadFile = File(...), lang: str = Form("")):
         raise HTTPException(400, "The recording could not be read.")
 
 
+@app.get("/api/entities")
+def dpr_entities(cid: str = "nh753b", limit: int = Query(30, ge=1, le=200)):
+    """chainages, codes, clauses, quantities, layers, structures and lane counts named in the DPR, read on this machine"""
+    from . import ask as _ask, ner
+    try:
+        r = current_review(cid)
+    except KeyError:
+        raise HTTPException(404, "no DPR for this corridor")
+    gold = Path(__file__).resolve().parents[1] / "tests" / "data" / "ner_gold.jsonl"
+    ev = None
+    if gold.exists():
+        sc = ner.score([json.loads(x) for x in gold.read_text("utf-8").splitlines() if x.strip()])
+        ev = {k: sc[k] for k in ("precision", "recall", "sentences")}
+    rows = _ask.rows(cid, r)
+    return {"cid": cid, "lines": len(rows), "entities": ner.index(rows, limit), "method": "rules", "evaluation": ev, "synthetic": is_synthetic(cid)}
+
+
 @app.get("/api/sources")
 def data_sources():
     """every outside dataset, its terms, and whether it is on this machine"""

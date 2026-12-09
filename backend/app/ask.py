@@ -257,6 +257,12 @@ def _index(cid: str, stamp: float) -> Index:
     return Index(_review_cache(cid), cid)
 
 
+def rows(cid: str, review: dict) -> list[dict]:
+    """every line PRAMAAN read from the DPR's documents, as the question index holds them"""
+    files = [p for d in review["package"]["documents"] if (p := find_file(d["file"], cid))]
+    return _index(cid, max((p.stat().st_mtime for p in files), default=0)).rows
+
+
 def ask(cid: str, q: str, review: dict) -> dict:
     files = [p for d in review["package"]["documents"] if (p := find_file(d["file"], cid))]
     ix = _index(cid, max((p.stat().st_mtime for p in files), default=0))

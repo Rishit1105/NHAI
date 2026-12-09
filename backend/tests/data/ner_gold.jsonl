@@ -1,0 +1,40 @@
+{"text": "The design speed is 100 km/h as per Table 2.1 of IRC:SP:84-2019.", "entities": [["QUANTITY", "100 km/h"], ["CLAUSE", "Table 2.1"], ["CODE", "IRC:SP:84-2019"]]}
+{"text": "A VUP is proposed at km 23+450 with a vertical clearance of 5.5 m.", "entities": [["STRUCTURE", "VUP"], ["CHAINAGE", "km 23+450"], ["QUANTITY", "5.5 m"]]}
+{"text": "The pavement comprises 40 mm BC over 100 mm DBM, 250 mm WMM and 200 mm GSB.", "entities": [["QUANTITY", "40 mm"], ["LAYER", "BC"], ["QUANTITY", "100 mm"], ["LAYER", "DBM"], ["QUANTITY", "250 mm"], ["LAYER", "WMM"], ["QUANTITY", "200 mm"], ["LAYER", "GSB"]]}
+{"text": "Design traffic of 50 msa has been adopted following IRC:37-2018.", "entities": [["QUANTITY", "50 msa"], ["CODE", "IRC:37-2018"]]}
+{"text": "The civil cost is estimated at Rs 1,245.60 crore for the four-lane section.", "entities": [["MONEY", "Rs 1,245.60 crore"], ["LANES", "four-lane"]]}
+{"text": "Minor bridges at 12+300 and 14+850 are to be widened on both sides.", "entities": [["STRUCTURE", "Minor bridges"], ["CHAINAGE", "12+300"], ["CHAINAGE", "14+850"]]}
+{"text": "Refer Clause 5.3.1 of Schedule B for the minimum crust thickness.", "entities": [["CLAUSE", "Clause 5.3.1"], ["CODE", "Schedule B"]]}
+{"text": "Box culverts shall be designed to IRC:6-2017 and IRC:112-2020.", "entities": [["STRUCTURE", "Box culverts"], ["CODE", "IRC:6-2017"], ["CODE", "IRC:112-2020"]]}
+{"text": "Existing 2-lane carriageway from 0+000 to 18+200 will be upgraded to 6-lane.", "entities": [["LANES", "2-lane"], ["CHAINAGE", "0+000"], ["CHAINAGE", "18+200"], ["LANES", "6-lane"]]}
+{"text": "Land acquisition of 42.5 ha is required, mostly agricultural.", "entities": [["QUANTITY", "42.5 ha"]]}
+{"text": "Embankment fill of 1,85,000 cum is included in the BOQ.", "entities": [["QUANTITY", "1,85,000 cum"]]}
+{"text": "Concrete of grade M40 with characteristic strength 40 MPa per IS 456:2000.", "entities": [["QUANTITY", "40 MPa"], ["CODE", "IS 456:2000"]]}
+{"text": "A ROB replaces the level crossing near the station.", "entities": [["STRUCTURE", "ROB"]]}
+{"text": "The toll plaza is located at km 45+000 with 12 lanes in each direction.", "entities": [["STRUCTURE", "toll plaza"], ["CHAINAGE", "km 45+000"]]}
+{"text": "Median width of 4.5 m is provided as per Section 2 of the manual.", "entities": [["QUANTITY", "4.5 m"], ["CLAUSE", "Section 2"]]}
+{"text": "Traffic volume is 32,450 PCU per day in the base year.", "entities": [["QUANTITY", "32,450 PCU"]]}
+{"text": "Dense Bituminous Macadam shall conform to MoRTH Specifications Section 500.", "entities": [["LAYER", "Dense Bituminous Macadam"], ["CODE", "MoRTH Specifications"], ["CLAUSE", "Section 500"]]}
+{"text": "PQC of 300 mm over DLC of 150 mm is proposed for the toll lanes.", "entities": [["LAYER", "PQC"], ["QUANTITY", "300 mm"], ["LAYER", "DLC"], ["QUANTITY", "150 mm"]]}
+{"text": "The alignment length is 62.4 km and the ruling gradient 2.5 %.", "entities": [["QUANTITY", "62.4 km"], ["QUANTITY", "2.5 %"]]}
+{"text": "Shifting of utilities is estimated at Rs. 85 lakh.", "entities": [["MONEY", "Rs. 85 lakh"]]}
+{"text": "Pipe culverts of 1.2 m diameter are proposed at 3+120.", "entities": [["STRUCTURE", "Pipe culverts"], ["QUANTITY", "1.2 m"], ["CHAINAGE", "3+120"]]}
+{"text": "As per IRC:73-1980 the sight distance shall be adequate.", "entities": [["CODE", "IRC:73-1980"]]}
+{"text": "An interchange is planned with the state highway at 27+600.", "entities": [["STRUCTURE", "interchange"], ["CHAINAGE", "27+600"]]}
+{"text": "The project road is a 6L access-controlled expressway.", "entities": [["LANES", "6L"]]}
+{"text": "Refer Fig. 3.2 and Annexure 4 for the typical cross sections.", "entities": [["CLAUSE", "Fig. 3.2"], ["CLAUSE", "Annexure 4"]]}
+{"text": "Shoulder of 1.5 m earthen and 2.0 m paved on either side.", "entities": [["QUANTITY", "1.5 m"], ["QUANTITY", "2.0 m"]]}
+{"text": "A PUP of 7.0 m x 3.5 m is provided for cattle crossing.", "entities": [["STRUCTURE", "PUP"], ["QUANTITY", "7.0 m"], ["QUANTITY", "3.5 m"]]}
+{"text": "Year 2025 traffic counts were taken over 7 days.", "entities": []}
+{"text": "Steel of 2,400 tonnes is required for the flyover.", "entities": [["QUANTITY", "2,400 tonnes"], ["STRUCTURE", "flyover"]]}
+{"text": "The total project cost works out to INR 2,310 crore including escalation of 5 %.", "entities": [["MONEY", "INR 2,310 crore"], ["QUANTITY", "5 %"]]}
+{"text": "Curve radius at 33+780 is 360 m, below the desirable minimum.", "entities": [["CHAINAGE", "33+780"], ["QUANTITY", "360 m"]]}
+{"text": "Slab culverts and HPC culverts are both used on this stretch.", "entities": [["STRUCTURE", "Slab culverts"], ["STRUCTURE", "HPC culverts"]]}
+{"text": "Para 4.2 of the circular revises the norms for service roads.", "entities": [["CLAUSE", "Para 4.2"]]}
+{"text": "Wet Mix Macadam is laid in two layers of 125 mm each.", "entities": [["LAYER", "Wet Mix Macadam"], ["QUANTITY", "125 mm"]]}
+{"text": "Six-laning of the corridor is taken up under HAM.", "entities": [["LANES", "Six-laning"]]}
+{"text": "Major bridge across the river at 52+410 has 8 spans of 30 m.", "entities": [["STRUCTURE", "Major bridge"], ["CHAINAGE", "52+410"], ["QUANTITY", "30 m"]]}
+{"text": "Area of the plaza is 12,000 sqm.", "entities": [["QUANTITY", "12,000 sqm"]]}
+{"text": "Version 2.3 of the report was submitted on 12.03.2026.", "entities": []}
+{"text": "Prime coat and tack coat rates are as per the SOR of the state.", "entities": [["LAYER", "Prime coat"], ["LAYER", "tack coat"]]}
+{"text": "The LVUP at 9+640 gives 4.5 m vertical clearance as per IRC:SP:84-2019.", "entities": [["STRUCTURE", "LVUP"], ["CHAINAGE", "9+640"], ["QUANTITY", "4.5 m"], ["CODE", "IRC:SP:84-2019"]]}
