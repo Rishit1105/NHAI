@@ -126,4 +126,4 @@ def test_engine_alone_loads_every_rule():
     import subprocess
     import sys
     out = subprocess.run([sys.executable, "-c", "from app.rules.engine import RULES; print(len(RULES))"], capture_output=True, text=True).stdout
-    assert out.strip() == "50"
+    assert out.strip() == "51"

@@ -221,6 +221,7 @@ def extract_cost_workbook(path: Path) -> dict:
     out["foreign_refs"] = foreign
     out["sheets"] = wb.sheetnames
     out["boq"] = extract_boq(wb)
+    out["measurements"] = extract_measurements(wb, cev)
     # Normative cost comparison sheet: escalation basis
     try:
         nrows = list(wb["Normative"].iter_rows(values_only=True))
@@ -230,6 +231,33 @@ def extract_cost_workbook(path: Path) -> dict:
                             "esc_total": next((r[2] for r in nrows if r[0] and "Total Escalation" in str(r[0])), None)}
     except KeyError:
         pass
+    return out
+
+
+def extract_measurements(wb, cev) -> list[dict]:
+    """measurement-book sheets: a header row with area, length and volume columns, one row per cross section"""
+    out = []
+    for ws in wb.worksheets:
+        rows = list(ws.iter_rows(values_only=True))
+        if not rows:
+            continue
+        head = [str(c or "").lower() for c in rows[0]]
+        col = {k: next((i for i, h in enumerate(head) if h.startswith(k)), None) for k in ("chainage", "description", "area", "length", "volume")}
+        if col["area"] is None or col["length"] is None or col["volume"] is None:
+            continue
+        L = lambda i: openpyxl.utils.get_column_letter(i + 1)       # noqa: E731
+        items = []
+        for ri, r in enumerate(rows[1:], start=2):
+            g = lambda k: r[col[k]] if col[k] is not None and col[k] < len(r) else None   # noqa: E731
+            a, n, v = g("area"), g("length"), g("volume")
+            if a is None and v is None:
+                continue
+            num = lambda x: float(x) if isinstance(x, (int, float)) else None           # noqa: E731
+            items.append({"row": ri, "ch": g("chainage"), "desc": g("description"), "area": num(a), "length": num(n), "volume": num(v),
+                          "volume_raw": None if isinstance(v, (int, float)) else (str(v) if v is not None else None),
+                          "ev": cev(ws.title, ri, L(col["volume"]), " | ".join(str(c) for c in r if c is not None))})
+        if items:
+            out.append({"sheet": ws.title, "items": items, "cols": {k: (L(i) if i is not None else None) for k, i in col.items()}})
     return out
 
 

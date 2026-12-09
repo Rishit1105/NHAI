@@ -312,3 +312,33 @@ def cst12(ctx, r):
         emit(ctx, r, "Major", f"{b['sheet']}: {len(hs)} items have no price", f"{len(hs)} items of sheet '{b['sheet']}' have a quantity but no rate and no amount.",
              [ev(ctx, b, i, ("rate", "qty")) for _, i in hs[:8]], extracted=f"{len(hs)} items", expected="0 items", action="Price the items, or remove them.")
     by_sheet(hits, one, many)
+
+
+@rule("CST-13", "Earthwork measurement sheets", "cost", "DATA-INTEGRITY",
+      "Each cross section in a measurement sheet: area × length equals its volume. The measured volume is not more than the embankment billed in the BOQ.")
+def cst13(ctx, r):
+    mbs = ctx.get("cost_estimate", "measurements", default=[]) or []
+    for mb in mbs:
+        bad = []
+        for it in mb["items"]:
+            if it["area"] is None or it["length"] is None or it["volume"] is None:
+                continue
+            want = it["area"] * it["length"]
+            if not check(ctx, r, abs(it["volume"] - want) <= max(1.0, 0.01 * want)):
+                bad.append((it, want))
+        if bad:
+            it, want = bad[0]
+            emit(ctx, r, "Major" if len(bad) > 2 else "Minor", f"'{mb['sheet']}': {len(bad)} section(s) where area × length is not the volume",
+                 f"In '{mb['sheet']}', {len(bad)} cross section(s) state a volume that is not their area times their length. The first, at {it['ch']}, has "
+                 f"{it['area']:g} m² × {it['length']:g} m = {want:,.1f} m³ but states {it['volume']:,.1f} m³.",
+                 [_ev(x["ev"], f"Row {x['row']}") for x, _ in bad[:4]], extracted=f"{it['volume']:,.1f} cum", expected=f"{want:,.1f} cum",
+                 action="Correct the measurement sheet and carry the corrected volume into the BOQ.", confidence=0.9)
+        total = sum(it["volume"] for it in mb["items"] if it["volume"] is not None and "embank" in str(it["desc"] or "").lower())
+        billed = [(b, i) for b in bills(ctx) for i in b["items"] if i["unit_std"] == "cum" and re.search(r"embankment", i["desc"] or "", re.I)]
+        if total and billed:
+            got = sum(i["qty"] for _, i in billed)
+            if not check(ctx, r, total <= got * 1.01):
+                emit(ctx, r, "Major", f"Measured embankment ({total:,.0f} cum) is more than the BOQ bills ({got:,.0f} cum)",
+                     f"'{mb['sheet']}' measures {total:,.0f} m³ of embankment, but the BOQ bills only {got:,.0f} m³. A measurement sheet cannot hold more than the BOQ it supports.",
+                     [ev(ctx, b, i, ("qty",)) for b, i in billed[:2]] + [_ev(mb["items"][0]["ev"], mb["sheet"])], extracted=f"{got:,.0f} cum", expected=f"at least {total:,.0f} cum",
+                     action="Bring the BOQ quantity and the measurement sheet into agreement.", confidence=0.8)
