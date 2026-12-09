@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
 import { ArrowLeft, Check, ChevronDown, Info, RotateCcw } from 'lucide-react'
 import { api, type AdvisorInput, type AdvisorOut, type PavLayer, type TwinState } from '@/lib/api'
-import { H1 } from '@/components/Common'
+import { H1, T } from '@/components/Common'
 import { useStore, usePortfolioPoll } from '@/lib/store'
 import { buildParts, STATUS_LABEL } from '@/lib/parts'
 import { pct } from '@/lib/fmt'
@@ -73,7 +73,7 @@ export default function Advisor() {
     <div className="mx-auto flex h-full max-w-[1440px] flex-col overflow-hidden px-5 pb-4 pt-6 lg:px-8">
       <header className="flex shrink-0 flex-wrap items-center gap-x-6 gap-y-2 pb-5">
         {part && mode === 'design' && <Link to={`/part/${cid}/${part.pid}`} className="inline-flex items-center gap-1 text-[12px] text-ink-3 no-underline hover:text-ink"><ArrowLeft size={13} />{part.code}</Link>}
-        <h1 className={H1}>Advisor</h1>
+        <h1 className={H1}><T>Advisor</T></h1>
         <div className="grid grid-cols-2 gap-1 rounded-[2px] bg-sheet-2 p-1" role="tablist" aria-label="What the advisor does">
           {([['fix', 'Fix a DPR finding'], ['design', 'Design or repair a stretch']] as const).map(([k, l]) => (
             <button key={k} role="tab" aria-selected={mode === k} onClick={() => setQ(k === 'fix' ? { mode: 'fix' } : {})}

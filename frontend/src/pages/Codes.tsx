@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { Search } from 'lucide-react'
 import { api } from '@/lib/api'
 import { useStore } from '@/lib/store'
-import { H1 } from '@/components/Common'
+import { H1, T } from '@/components/Common'
 import { ClauseVersions } from '@/components/ClauseVersions'
 
 const GROUPS = ['IRC codes', 'Contract schedules', 'MoRTH, NHAI and consistency']
@@ -24,7 +24,7 @@ export default function Codes() {
   return (
     <div className="flex min-h-full flex-col lg:h-full lg:flex-row">
       <aside className="flex shrink-0 flex-col border-r border-rule-2 bg-sheet lg:w-[300px]">
-        <div className="px-6 pb-4 pt-7"><h1 className={H1}>Code library</h1>
+        <div className="px-6 pb-4 pt-7"><h1 className={H1}><T>Code library</T></h1>
           <label className="relative mt-4 block"><Search size={15} className="absolute left-2.5 top-[9px] text-ink-3" /><input className="field w-full !pl-8" placeholder="Search clauses" value={q} onChange={e => setQ(e.target.value)} aria-label="Search clauses" /></label></div>
         <nav aria-label="Codes" className="max-h-[220px] min-h-0 flex-1 overflow-y-auto pb-6 lg:max-h-none">
           <button className={row(!pick)} onClick={() => setPick(null)}><span className="flex-1">All codes</span><span className="num">{codes?.length ?? ''}</span></button>

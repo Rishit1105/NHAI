@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { RefreshCw } from 'lucide-react'
 import { api } from '@/lib/api'
 import { pct } from '@/lib/fmt'
-import { Figures, H1, Stat } from '@/components/Common'
+import { Figures, H1, Stat, T } from '@/components/Common'
 import { useJson } from '@/twins/shared'
 
 export default function Accuracy() {
@@ -14,7 +14,7 @@ export default function Accuracy() {
   return (
     <div className="mx-auto max-w-[1280px] px-5 py-6 sm:px-8">
       <div className="flex flex-wrap items-start justify-between gap-4 pt-2">
-        <h1 className={H1}>Accuracy</h1>
+        <h1 className={H1}><T>Accuracy</T></h1>
         <button className="btn" onClick={() => load(true)} disabled={busy}><RefreshCw size={14} className={busy ? 'animate-spin' : ''} />Run the test again</button>
       </div>
       {b && <>

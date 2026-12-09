@@ -8,7 +8,7 @@ import { fmtCh, pct, int } from '@/lib/fmt'
 import { TwinView } from '@/twin/TwinView'
 import { ChainageStrip } from '@/components/ChainageStrip'
 import { motion } from 'motion/react'
-import { H1 } from '@/components/Common'
+import { H1, T } from '@/components/Common'
 import { SCurve } from '@/components/Charts'
 
 const SPEEDS: [number, string][] = [[0, 'Paused'], [0.08, '1 day / 12 s'], [0.5, '1 day / 2 s'], [2, '2 days / s']]
@@ -34,7 +34,7 @@ export default function Progress() {
         <div className="relative h-[62vh] xl:h-auto xl:min-h-0 xl:flex-1">
           <TwinView cid={corridorId} full />
           <div className="plate absolute left-4 top-14 p-4 sm:top-4">
-            <h1 className={`${H1} !text-[30px]`}>Live site</h1>
+            <h1 className={`${H1} !text-[30px]`}><T>Live site</T></h1>
             <label className="mt-3 flex items-center gap-2 text-[13px] text-ink-2">Clock
               <select className="field" value={speed} onChange={e => { const v = +e.target.value; setSpeed(v); api.speed(v) }} aria-label="Simulation speed">{SPEEDS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
           </div>

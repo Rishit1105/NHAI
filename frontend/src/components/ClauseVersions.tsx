@@ -1,3 +1,4 @@
+import { T } from '@/components/Common'
 import { useState } from 'react'
 import { History, Pencil } from 'lucide-react'
 import { can, useAuth } from './Auth'
@@ -31,8 +32,8 @@ export function ClauseVersions({ id, version, onSaved }: { id: string; version: 
     <div className="mt-2">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 whitespace-nowrap text-[12.5px] text-ink-3">
         <span className="num">Version {version}</span>
-        <button className="inline-flex items-center gap-1 hover:text-ink" onClick={() => toggle('history')} aria-expanded={open === 'history'}><History size={12} />History</button>
-        {admin && <button className="inline-flex items-center gap-1 hover:text-ink" onClick={() => toggle('edit')} aria-expanded={open === 'edit'}><Pencil size={12} />Record a new version</button>}
+        <button className="inline-flex items-center gap-1 hover:text-ink" onClick={() => toggle('history')} aria-expanded={open === 'history'}><History size={12} /><T>History</T></button>
+        {admin && <button className="inline-flex items-center gap-1 hover:text-ink" onClick={() => toggle('edit')} aria-expanded={open === 'edit'}><Pencil size={12} /><T>Record a new version</T></button>}
       </div>
       {open === 'history' && h && <ol className="mt-2 border-l-2 border-rule-2 pl-3">{[...h].reverse().map(v => (
         <li key={v.version} className="py-1.5 text-[12.5px]">

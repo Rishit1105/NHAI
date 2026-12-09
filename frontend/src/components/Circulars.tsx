@@ -1,3 +1,4 @@
+import { T } from '@/components/Common'
 import { useState } from 'react'
 import { FileText, Play, Plus } from 'lucide-react'
 import { toast } from './Toasts'
@@ -35,7 +36,7 @@ export function Circulars({ onApplied }: { onApplied?: () => void }) {
   return (
     <section className="mt-14 border-t border-rule pt-8">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <div><h2 className="text-[22px] font-semibold tracking-[-0.03em] text-ink">Circulars</h2>
+        <div><h2 className="text-[22px] font-semibold tracking-[-0.03em] text-ink"><T>Circulars</T></h2>
           <p className="mt-1 max-w-[70ch] text-[14px] text-ink-2">Record a circular and the rule pack that puts its changes into effect. Applying it makes that pack active and shows what changes on every DPR. PRAMAAN does not read a circular's meaning itself.</p></div>
         <button className="btn" onClick={() => setOpen(o => !o)}><Plus size={14} />Record a circular</button>
       </div>

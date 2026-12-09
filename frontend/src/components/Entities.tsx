@@ -1,3 +1,4 @@
+import { T } from '@/components/Common'
 import { useJson } from '@/twins/shared'
 
 interface Ent { distinct: number; mentions: number; top: { value: string; count: number; first: { doc_title: string; page: number | null; sheet: string | null } }[] }
@@ -11,7 +12,7 @@ export function Entities({ cid, onAsk }: { cid: string; onAsk: (q: string) => vo
   const e = r.entities
   return (
     <section className="mt-10">
-      <h2 className="text-[13px] font-semibold text-ink">Named in this DPR</h2>
+      <h2 className="text-[13px] font-semibold text-ink"><T>Named in this DPR</T></h2>
       <p className="text-[12px] text-ink-3">{['CHAINAGE', 'QUANTITY', 'MONEY'].filter(k => e[k]).map(k => `${e[k].mentions.toLocaleString('en-IN')} ${k === 'CHAINAGE' ? 'chainages' : k === 'MONEY' ? 'amounts' : 'quantities'}`).join(', ')} in {r.lines.toLocaleString('en-IN')} lines. Click a name to ask about it.</p>
       <dl className="mt-3 grid gap-y-2.5">{SHOW.filter(([k]) => e[k]).map(([k, l]) => (
         <div key={k} className="grid grid-cols-[120px_1fr] gap-3"><dt className="pt-1 text-[12.5px] text-ink-3">{l}</dt>

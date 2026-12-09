@@ -5,18 +5,27 @@ import { ArrowUpRight, X } from 'lucide-react'
 import type { Evidence, Observation } from '@/lib/api'
 import { useStore } from '@/lib/store'
 import { fmtRange } from '@/lib/fmt'
+import { useT } from '@/lib/i18n'
 import { EvidenceViewer } from './Evidence'
 import { SevGlyph } from './Severity'
 
 /** the one heading every page uses: large, tight, with a single line under it */
 export const H1 = 'text-balance text-[clamp(28px,2.7vw,40px)] font-semibold leading-[1.05] !tracking-[-0.035em] text-ink'
 
+/** a fixed English string, shown in Hindi when Hindi is chosen and a translation exists */
+export function T({ children }: { children: string }) {
+  return <>{useT()(children)}</>
+}
+
+const plain = (n: React.ReactNode, t: (s: string) => string) => typeof n === 'string' ? t(n.replace(/\s+/g, ' ').trim()) : n
+
 export function PageHeader({ title, children, actions }: { title: React.ReactNode; children?: React.ReactNode; actions?: React.ReactNode }) {
+  const t = useT()
   return (
     <div className="mb-6 flex flex-col gap-4 pt-2 sm:flex-row sm:items-end sm:justify-between sm:gap-8">
       <div className="max-w-[760px]">
-        <h1 className={H1}>{title}</h1>
-        {children && <p className="mt-2 text-[14.5px] leading-relaxed text-ink-2">{children}</p>}
+        <h1 className={H1}>{plain(title, t)}</h1>
+        {children && <p className="mt-2 text-[14.5px] leading-relaxed text-ink-2">{plain(children, t)}</p>}
       </div>
       {actions && <div className="flex shrink-0 gap-2">{actions}</div>}
     </div>

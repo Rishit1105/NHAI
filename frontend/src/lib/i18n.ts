@@ -10,7 +10,7 @@ export const useLang = create<{ lang: Lang; setLang: (l: Lang) => void }>(set =>
 }))
 if (typeof document !== 'undefined') document.documentElement.lang = useLang.getState().lang
 
-/** Hindi for the app's frame: navigation, top bar and banners. Page bodies, findings and DPR text stay in English. */
+/** Hindi for the app's frame, page titles and introductions and common labels. Findings, figures and DPR text stay in English. */
 const HI: Record<string, string> = {
   Appraise: 'मूल्यांकन', 'Digital twins': 'डिजिटल ट्विन', Decide: 'निर्णय', Reference: 'संदर्भ',
   Overview: 'सारांश', 'The corridor at a glance': 'कॉरिडोर एक नज़र में',
@@ -42,6 +42,29 @@ const HI: Record<string, string> = {
   'Design on imagery': 'उपग्रह चित्र पर डिज़ाइन', 'Structures, crossings and heritage on the map': 'नक्शे पर संरचनाएँ, क्रॉसिंग और धरोहर',
   'Knowledge graph': 'ज्ञान ग्राफ़', 'Codes, rules, documents and DPRs, connected': 'कोड, नियम, दस्तावेज़ और डीपीआर, आपस में जुड़े',
   'NHAI systems': 'एनएचएआई प्रणालियाँ', 'Files for PMIS, eOffice, Gati Shakti, Bhoomi Rashi': 'पीएमआईएस, ई-ऑफ़िस, गति शक्ति, भूमि राशि के लिए फ़ाइलें',
+  'DPR revisions': 'डीपीआर संशोधन',
+  'Completeness & consistency': 'पूर्णता और संगति',
+  'The same quantity appears in several documents. Here they are side by side.': 'एक ही मात्रा कई दस्तावेज़ों में आती है। यहाँ वे साथ-साथ हैं।',
+  'Technical validation': 'तकनीकी सत्यापन',
+  'Geometry, pavement and structures against the clauses they must meet. Select a flagged curve to open its source row.': 'ज्यामिति, पेवमेंट और संरचनाएँ, उन प्रावधानों के सामने जिनका पालन ज़रूरी है। स्रोत पंक्ति खोलने के लिए चिह्नित वक्र चुनें।',
+  "Files for NHAI's own systems": 'एनएचएआई की अपनी प्रणालियों के लिए फ़ाइलें',
+  "Each file is in an open format with PRAMAAN's own field names. There is no live connection to any of these systems, and their import formats are not known here; an integration team maps the fields once it has each system's specification.": 'हर फ़ाइल खुले प्रारूप में है और उसके फ़ील्ड नाम PRAMAAN के अपने हैं। इनमें से किसी भी प्रणाली से सीधा जुड़ाव नहीं है और उनके आयात प्रारूप यहाँ ज्ञात नहीं हैं; हर प्रणाली का विनिर्देश मिलने पर एकीकरण दल फ़ील्ड मिलाएगा।',
+  'Schedule cross-check': 'शेड्यूल का मिलान',
+  'Every document laid on one chainage axis.': 'हर दस्तावेज़ एक ही चेनेज अक्ष पर।',
+  'Documents & extraction': 'दस्तावेज़ और निष्कर्षण',
+  'Cost & BOQ': 'लागत और बीओक्यू',
+  'The abstract of cost, worked out again and compared with the workbook.': 'लागत का सार, दोबारा गणना करके वर्कबुक से मिलाया गया।',
+  'Named in this DPR': 'इस डीपीआर में उल्लिखित',
+  'Memo to the consultant:': 'सलाहकार को ज्ञापन:',
+  'Circulars': 'परिपत्र',
+  'Record a circular': 'परिपत्र दर्ज करें',
+  'History': 'इतिहास',
+  'Record a new version': 'नया संस्करण दर्ज करें',
+  'Download': 'डाउनलोड',
+  'File export · no live link': 'फ़ाइल निर्यात · सीधा जुड़ाव नहीं',
+  'Type a question or a chainage': 'प्रश्न या चेनेज लिखें',
+  'Every answer is a line from the DPR, shown on its page.': 'हर उत्तर डीपीआर की एक पंक्ति है, उसके पन्ने पर दिखाई गई।',
+  'Codes, clauses, rules, documents and DPRs': 'कोड, प्रावधान, नियम, दस्तावेज़ और डीपीआर',
   Tour: 'परिचय', Search: 'खोजें', Day: 'दिन', Corridor: 'कॉरिडोर',
   'Data never leaves this machine': 'डेटा इस मशीन से बाहर नहीं जाता', 'Offline lock is off': 'ऑफ़लाइन लॉक बंद है',
   'Synthetic DPR.': 'कृत्रिम (सिंथेटिक) डीपीआर।',

@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { ArrowRight, HardHat } from 'lucide-react'
-import { H1 } from '@/components/Common'
+import { H1, T } from '@/components/Common'
 import { useStore } from '@/lib/store'
 import { TWINS } from '@/twins/kinds'
 
@@ -39,7 +39,7 @@ function Hub() {
   const name = useStore(s => s.corridors.find(c => c.id === s.corridorId)?.name)
   return (
     <div className="mx-auto max-w-[1320px] px-4 py-8 sm:px-8">
-      <h1 className={H1}>Digital twins</h1>
+      <h1 className={H1}><T>Digital twins</T></h1>
       <p className="mt-1 text-[15px] text-ink-2">{name ? `Five ways to look at ${name}.` : 'Five ways to look at a corridor.'}</p>
       <div className="mt-7 border-b border-rule-2">
         {[...TWINS.map(t => ({ ...t, to: `/twins/${t.key}` })), { key: 'live', to: '/progress', name: 'Live site', ask: 'What is happening today?', about: 'Fly along the whole corridor over satellite imagery, with crews and progress.', source: 'Simulated construction feed', icon: HardHat }].map(t => (

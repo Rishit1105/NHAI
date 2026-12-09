@@ -1,3 +1,4 @@
+import { T } from '@/components/Common'
 import { Download } from 'lucide-react'
 import { Offline, PageHeader } from '@/components/Common'
 import { toast } from '@/components/Toasts'
@@ -23,8 +24,8 @@ export default function Exchange() {
           <div className="flex items-baseline justify-between gap-3"><h2 className="text-[20px] font-semibold tracking-[-0.02em] text-ink">{s.name}</h2><span className="font-mono text-[12px] text-ink-3">{s.format}</span></div>
           <p className="mt-1 flex-1 text-[13.5px] text-ink-2">{s.what}.</p>
           <div className="mt-4 flex items-center justify-between gap-3">
-            <span className="text-[12px] text-ink-3">File export · no live link</span>
-            {s.ready ? <a className="btn btn-sm" href={`/api/exchange/${s.key}?cid=${cid}`} download onClick={() => toast(`Exporting for ${s.name}`, { tone: 'info' })}><Download size={13} />Download</a>
+            <span className="text-[12px] text-ink-3"><T>File export · no live link</T></span>
+            {s.ready ? <a className="btn btn-sm" href={`/api/exchange/${s.key}?cid=${cid}`} download onClick={() => toast(`Exporting for ${s.name}`, { tone: 'info' })}><Download size={13} /><T>Download</T></a>
               : <span className="text-[12px] text-ink-3">This DPR has no alignment to map</span>}
           </div>
         </section>))}</div>}

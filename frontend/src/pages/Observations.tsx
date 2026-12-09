@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { Check, X, PencilLine, RotateCcw, MapPin, Search, Bot, Play, Scale, Wrench, Info, History, FileText } from 'lucide-react'
 import { api, type Fix, type Observation, type Severity } from '@/lib/api'
 import { useUi } from '@/lib/ui'
-import { H1 } from '@/components/Common'
+import { H1, T } from '@/components/Common'
 import { useStore } from '@/lib/store'
 import { fmtRange, ago } from '@/lib/fmt'
 import { SEVERITIES, SevBadge, SevGlyph } from '@/components/Severity'
@@ -54,8 +54,8 @@ export default function Observations() {
       {/* register list */}
       <section className="flex min-h-0 flex-col border-r border-rule bg-sheet">
         <div className="border-b border-rule px-4 pb-3 pt-4">
-          <div className="flex items-baseline justify-between"><h1 className={`${H1} !text-[28px]`}>Observations</h1><span className="num text-[13px] text-ink-3">{decided} of {review.observations.length} decided</span></div>
-          <div className="mt-1 flex items-center gap-2 text-[12px] text-ink-3">Memo to the consultant:
+          <div className="flex items-baseline justify-between"><h1 className={`${H1} !text-[28px]`}><T>Observations</T></h1><span className="num text-[13px] text-ink-3">{decided} of {review.observations.length} decided</span></div>
+          <div className="mt-1 flex items-center gap-2 text-[12px] text-ink-3"><T>Memo to the consultant:</T>
             <a className="font-semibold text-ink hover:text-reg" href={`/api/memo.html?cid=${uploadId ?? corridorId}&lang=bi`} target="_blank" rel="noreferrer" lang="hi">हिंदी + English</a>
             <a className="font-semibold text-ink hover:text-reg" href={`/api/memo.html?cid=${uploadId ?? corridorId}&lang=en`} target="_blank" rel="noreferrer">English</a></div>
           <div className="mt-2.5 h-1 bg-rule"><div className="h-full bg-stamp transition-[width] duration-500" style={{ width: `${decided / Math.max(1, review.observations.length) * 100}%` }} /></div>
