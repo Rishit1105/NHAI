@@ -46,6 +46,9 @@ def words(s: str) -> list[str]:
     return [stem(w) for w in re.findall(r"[a-z]+|\d+(?:\.\d+)?", s.lower().replace(",", "").replace("'s", ""))]
 
 
+STOP_STEMS = {stem(w) for w in STOP}      # 'does' becomes 'doe' once stemmed
+
+
 def chainages(s: str) -> list[float]:
     return [int(a) * 1000 + int(b) for a, b in CH.findall(s)]
 
@@ -193,7 +196,7 @@ class Index:
     def search(self, q: str, top: int = 6) -> dict:
         q = re.sub(r"\b(light )?(vehicular|pedestrian) (under ?pass(es)?|subways?)", lambda m: "lvup" if m[1] else m[2][0] + "up", q, flags=re.I)
         at, count = chainages(q), bool(COUNT.search(q))
-        terms = list(dict.fromkeys(w for w in words(CH.sub(" ", q)) if w not in STOP and (len(w) > 1 or w.isdigit())))
+        terms = list(dict.fromkeys(w for w in words(CH.sub(" ", q)) if w not in STOP and w not in STOP_STEMS and (len(w) > 1 or w.isdigit())))
         soft = [w for w in terms if w in SOFT]
         terms = [w for w in terms if w not in SOFT] or soft
         if not terms and not at:

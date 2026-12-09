@@ -1,0 +1,25 @@
+{
+ "dprs": 9,
+ "questions": 72,
+ "hit@1": 1.0,
+ "hit@3": 1.0,
+ "hit@5": 1.0,
+ "mrr": 1.0,
+ "by_kind": {
+  "count": {
+   "n": 45,
+   "hit@3": 1.0
+  },
+  "value": {
+   "n": 27,
+   "hit@3": 1.0
+  }
+ },
+ "refusal_rate": 1.0,
+ "unanswerable": 45,
+ "misses": [],
+ "wrongly_answered": [],
+ "seconds": 1.9,
+ "method": "Questions and true values from the DPR generator; found = true value in a top-k row",
+ "date": "2026-12-09 10:14"
+}
