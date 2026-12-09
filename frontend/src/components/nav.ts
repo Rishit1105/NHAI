@@ -1,4 +1,4 @@
-import { BadgeCheck, BookOpen, Library, Map, Network, Box, CalendarClock, ClipboardCheck, ChartColumn, Database, SlidersHorizontal, FileCheck2, FileSearch, FileText, FolderOpen, GitCompare, Grid3x3, HardHat, LandPlot, Leaf, LayoutDashboard, Lightbulb, MessageSquareQuote, PencilRuler, Route, ShieldAlert, TrendingUp, Users, type LucideIcon } from 'lucide-react'
+import { ArrowLeftRight, BadgeCheck, BookOpen, Library, Map, Network, Box, CalendarClock, ClipboardCheck, ChartColumn, Database, SlidersHorizontal, FileCheck2, FileSearch, FileText, FolderOpen, GitCompare, Grid3x3, HardHat, LandPlot, Leaf, LayoutDashboard, Lightbulb, MessageSquareQuote, PencilRuler, Route, ShieldAlert, TrendingUp, Users, type LucideIcon } from 'lucide-react'
 
 export interface NavItem { to: string; label: string; sub: string; icon: LucideIcon; match?: string[] }
 export const NAV: { title: string; items: NavItem[] }[] = [
@@ -30,6 +30,7 @@ export const NAV: { title: string; items: NavItem[] }[] = [
     { to: '/advisor', label: 'Advisor', sub: 'Pavement design and repair', icon: Lightbulb, match: ['/advisor', '/story'] },
     { to: '/brief', label: 'Executive brief', sub: 'The appraisal on one page', icon: FileText },
     { to: '/reports', label: 'Reports', sub: 'Export the appraisal', icon: FolderOpen },
+    { to: '/exchange', label: 'NHAI systems', sub: 'Files for PMIS, eOffice, Gati Shakti, Bhoomi Rashi', icon: ArrowLeftRight },
   ] },
   { title: 'Reference', items: [
     { to: '/codes', label: 'Code library', sub: 'IRC and MoRTH clauses behind every rule', icon: BookOpen },

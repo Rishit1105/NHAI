@@ -443,6 +443,48 @@ def export_observations(cid: str = "nh753b"):
     return JSONResponse(doc, headers={"Content-Disposition": f"attachment; filename=PRAMAAN_{cid}_observations.v1.json"})
 
 
+@app.get("/api/exchange")
+def exchange_systems(cid: str = "nh753b"):
+    from . import adapters
+    try:
+        has_geo = bool(load_corridor(cid).get("points"))
+    except FileNotFoundError:
+        has_geo = False
+    return {"note": adapters.NOTE, "systems": [{"key": k, **v, "ready": k not in ("gatishakti", "bhoomirashi") or has_geo} for k, v in adapters.SYSTEMS.items()]}
+
+
+@app.get("/api/exchange/{system}")
+def exchange_export(system: str, request: Request, cid: str = "nh753b", slope: float = Query(2.0, ge=1, le=4), margin: float = Query(3.0, ge=0, le=15)):
+    """a file for one of NHAI's systems; no live connection"""
+    from . import adapters
+    if system not in adapters.SYSTEMS:
+        raise HTTPException(404, "unknown system")
+    try:
+        r = current_review(cid)
+    except KeyError:
+        raise HTTPException(404, "no DPR for this corridor")
+    syn, rv, stamp = is_synthetic(cid), db.get_reviews(), time.strftime("%Y%m%d")
+    try:
+        corr = load_corridor(cid)
+    except FileNotFoundError:
+        corr = None
+    db.log("exchange file exported", {"system": system, "cid": cid}, (auth.who(request) or {}).get("name") or "office")
+    if system == "pmis":
+        return JSONResponse(adapters.pmis(cid, r, rv, engine_version(), syn, corr), headers={"Content-Disposition": f"attachment; filename=PRAMAAN_{cid}_pmis_{stamp}.json"})
+    if system == "eoffice":
+        u = auth.who(request) or {}
+        return Response(adapters.eoffice_zip(cid, r, rv, engine_version(), syn, u.get("name")), media_type="application/zip",
+                        headers={"Content-Disposition": f"attachment; filename=PRAMAAN_{cid}_eoffice_{stamp}.zip"})
+    if not corr or not corr.get("points"):
+        raise HTTPException(404, "This DPR has no alignment to place on a map.")
+    if system == "gatishakti":
+        return JSONResponse(adapters.gatishakti(cid, r, rv, corr["points"], syn), media_type="application/geo+json",
+                            headers={"Content-Disposition": f"attachment; filename=PRAMAAN_{cid}_{stamp}.geojson"})
+    d = _land(cid, slope, margin)
+    return Response(adapters.bhoomirashi_csv(d, corr["points"], syn), media_type="text/csv; charset=utf-8",
+                    headers={"Content-Disposition": f"attachment; filename=PRAMAAN_{cid}_land_{stamp}.csv"})
+
+
 @app.get("/api/schema/observation.v1.json")
 def observation_schema():
     return interop.SCHEMA
