@@ -16,6 +16,10 @@ import time
 from pathlib import Path
 
 import requests
+import urllib3.util.connection
+
+# some networks accept IPv6 lookups but never answer on IPv6, which hangs the connect; tiles are fetched over IPv4
+urllib3.util.connection.HAS_IPV6 = False
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
