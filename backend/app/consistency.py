@@ -50,6 +50,10 @@ def _kf(d, key):
     k = _get(d, "dpr_main", "key_features", key)
     if not k or k.get("value") is None:
         return None
+    if k.get("hi") is not None:     # a range such as "80-100 kmph" agrees with any value inside it
+        c = _cell(float(k["hi"]), k.get("ev"), display=f"{_fmt(float(k['lo']))}–{_fmt(float(k['hi']))}", note="range")
+        c["range"] = [float(k["lo"]), float(k["hi"])]
+        return c
     return _cell(float(k["value"]), k.get("ev"))
 
 
@@ -230,6 +234,16 @@ ROWS = [
 
 
 def _status(cells: dict, tol: float, compare: str):
+    ranges = {k: c["range"] for k, c in cells.items() if c and c.get("range")}
+    if ranges and compare == "equal":
+        points = {k: c["value"] for k, c in cells.items() if c and not c.get("range")}
+        if not points:
+            return ("single" if len(ranges) == 1 else "agree"), [], None
+        out = [k for k, (lo, hi) in ranges.items() if any(not (lo - tol <= v <= hi + tol) for v in points.values())]
+        rest, odd, spread = _status({k: cells[k] for k in points}, tol, compare)
+        if rest == "single":
+            rest = "agree"
+        return ("conflict" if out or rest == "conflict" else "agree"), out + odd, spread
     stated = {k: c["value"] for k, c in cells.items() if c}
     if len(stated) < 2:
         return ("single" if stated else "missing"), [], None

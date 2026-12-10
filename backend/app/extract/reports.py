@@ -42,6 +42,9 @@ def extract_dpr_main(doc: PdfDoc) -> dict:
         if a.text in keys and i + 1 < len(ats):
             nxt = ats[i + 1].text
             feats[keys[a.text]] = {"raw": nxt, "value": num(nxt), "ev": ev(doc, "DPR Table 6-2 Key Features of Proposed Alignment", ats[i - 1:i + 2])}
+            rng = re.match(r"\s*(\d+(?:\.\d+)?)\s*[-–to]+\s*(\d+(?:\.\d+)?)", nxt)
+            if rng:     # a stated range, e.g. "80-100 kmph": keep both ends, not just the first number
+                feats[keys[a.text]].update(lo=float(rng.group(1)), hi=float(rng.group(2)))
         if a.text.startswith("Total Length of Realignment") and i + 2 < len(ats):
             v = next((x for x in ats[i + 1:i + 4] if re.search(r"\d+\.\d+\s*km", x.text)), None)
             if v:
