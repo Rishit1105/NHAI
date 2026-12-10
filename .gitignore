@@ -11,8 +11,10 @@ backend/data/corridors/nh753b.json
 backend/data/synthetic_dpr/
 backend/data/synthetic_rev/
 backend/data/mospi/
-# documentation PDF, its screenshots and the API snapshots it is built from
-docs/
+# private submission pack: findings from the real sample, for NHAI only
+submission_private/
+# working notes kept off the public repo
+docs/MASTER_PLAN.md
 frontend/public/docs/
 
 # dependencies and builds
