@@ -180,7 +180,9 @@ export interface Risk {
 }
 
 /** which corridor's DPR the review pages show (follows the corridor picker) */
-let dprCid = (() => { try { return localStorage.getItem('pramaan.corridor') || 'nh753b' } catch { return 'nh753b' } })()
+// a hosted demo has no real DPR, so it opens on a synthetic one (set at build time)
+const DEFAULT_CID: string = import.meta.env.VITE_DEFAULT_CORRIDOR || 'nh753b'
+let dprCid = (() => { try { return localStorage.getItem('pramaan.corridor') || DEFAULT_CID } catch { return DEFAULT_CID } })()
 export const setDprCid = (cid: string) => { dprCid = cid; try { localStorage.setItem('pramaan.corridor', cid) } catch { /* private mode */ } }
 export const getDprCid = () => dprCid
 /** review an uploaded package; the corridor picker keeps its own choice */

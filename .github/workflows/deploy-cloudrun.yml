@@ -1,0 +1,83 @@
+# Builds the public demo image on every push to main, checks that it starts, and deploys it to Google Cloud Run.
+# Until the Google Cloud secret and variable are set (docs/DEPLOY_CLOUD_RUN.md), it only builds and tests.
+name: Deploy to Cloud Run
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-cloudrun
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  REGION: ${{ vars.GCP_REGION || 'asia-south1' }}
+  SERVICE: ${{ vars.CLOUD_RUN_SERVICE || 'pramaan' }}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the image
+        run: docker build -f deploy/cloudrun.Dockerfile -t pramaan:${{ github.sha }} .
+
+      - name: Check that it starts and serves the app and the API
+        run: |
+          docker run -d -p 8080:8080 --name app pramaan:${{ github.sha }}
+          for i in $(seq 1 45); do curl -sf localhost:8080/api/health >/dev/null && break; sleep 2; done
+          curl -sf localhost:8080/api/health
+          curl -sf localhost:8080/structures | grep -q 'id="root"'
+          curl -sf "localhost:8080/api/review?cid=nh66" >/dev/null
+          curl -s localhost:8080/api/privacy | grep -q '"hosted":true'
+          docker rm -f app
+
+      - name: Is Google Cloud set up?
+        id: gcp
+        run: echo "ready=${{ secrets.GCP_SA_KEY != '' && vars.GCP_PROJECT != '' }}" >> "$GITHUB_OUTPUT"
+
+      - name: Skip deploy (Google Cloud not set up yet)
+        if: steps.gcp.outputs.ready != 'true'
+        run: echo "::notice::Image built and tested. Add the GCP_SA_KEY secret and GCP_PROJECT variable to deploy (docs/DEPLOY_CLOUD_RUN.md)."
+
+      - uses: google-github-actions/auth@v2
+        if: steps.gcp.outputs.ready == 'true'
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+
+      - uses: google-github-actions/setup-gcloud@v2
+        if: steps.gcp.outputs.ready == 'true'
+
+      - name: Push the image
+        if: steps.gcp.outputs.ready == 'true'
+        id: push
+        run: |
+          IMAGE="$REGION-docker.pkg.dev/${{ vars.GCP_PROJECT }}/pramaan/pramaan:${{ github.sha }}"
+          gcloud auth configure-docker "$REGION-docker.pkg.dev" --quiet
+          docker tag pramaan:${{ github.sha }} "$IMAGE"
+          docker push "$IMAGE"
+          echo "image=$IMAGE" >> "$GITHUB_OUTPUT"
+
+      - name: Deploy
+        if: steps.gcp.outputs.ready == 'true'
+        id: deploy
+        uses: google-github-actions/deploy-cloudrun@v2
+        with:
+          service: ${{ env.SERVICE }}
+          region: ${{ env.REGION }}
+          image: ${{ steps.push.outputs.image }}
+          # one instance only: review jobs and the SQLite store live in the instance
+          flags: --memory=2Gi --cpu=1 --min-instances=0 --max-instances=1 --timeout=3600 --port=8080 --allow-unauthenticated
+
+      - name: Link
+        if: steps.gcp.outputs.ready == 'true'
+        run: |
+          echo "PRAMAAN is live at ${{ steps.deploy.outputs.url }}"
+          echo "### Live at ${{ steps.deploy.outputs.url }}" >> "$GITHUB_STEP_SUMMARY"
+          curl -sf "${{ steps.deploy.outputs.url }}/api/health"

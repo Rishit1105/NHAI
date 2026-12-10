@@ -232,7 +232,7 @@ const HI: Record<string, string> = {
   'No clause matches.': 'कोई प्रावधान मेल नहीं खाता।',
   'No finding matches.': 'कोई निष्कर्ष मेल नहीं खाता।',
   Tour: 'परिचय', Search: 'खोजें', Day: 'दिन', Corridor: 'कॉरिडोर',
-  'Data never leaves this machine': 'डेटा इस मशीन से बाहर नहीं जाता', 'Offline lock is off': 'ऑफ़लाइन लॉक बंद है',
+  'Data never leaves this machine': 'डेटा इस मशीन से बाहर नहीं जाता', 'Offline lock is off': 'ऑफ़लाइन लॉक बंद है', 'Public demo · synthetic DPRs only': 'सार्वजनिक डेमो · केवल कृत्रिम डीपीआर',
   'Synthetic DPR.': 'कृत्रिम (सिंथेटिक) डीपीआर।',
   "PRAMAAN generated this package from the corridor's real alignment, with seeded defects, to demonstrate the appraisal. It is not an NHAI document.":
     'PRAMAAN ने यह पैकेज कॉरिडोर के वास्तविक संरेखण से, जानबूझकर डाली गई त्रुटियों के साथ, मूल्यांकन दिखाने के लिए बनाया है। यह NHAI का दस्तावेज़ नहीं है।',

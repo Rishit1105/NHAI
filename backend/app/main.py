@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import asyncio
+import os
 import io
 import json
 import re
@@ -78,9 +79,12 @@ if privacy.wanted():
 JOBS: dict[str, dict] = {}
 
 
+HOSTED = os.environ.get("PRAMAAN_HOSTED") == "1"     # a public copy on a cloud host: synthetic DPRs only, and it says so
+
+
 @app.get("/api/privacy")
 def privacy_status():
-    return privacy.status()
+    return {**privacy.status(), "hosted": HOSTED}
 
 
 @app.exception_handler(NoDpr)
@@ -1627,3 +1631,26 @@ def overrun_prefill(cid: str = "nh753b"):
     out.setdefault("cost_cr", round(c.get("length_m", 30000) / 1000 * 25, 1))
     src.setdefault("cost_cr", "Estimate: ₹25 Cr/km (no cost in the DPR)")
     return {"cid": cid, "inputs": out, "sources": src, "synthetic": cid != "nh753b"}
+
+
+# ------------------------------------------------------------------------------------ the web app, when one process serves both
+# PRAMAAN_STATIC points at the built frontend (frontend/dist). Mounted last, so every /api and /ws route above wins; any
+# other path the files do not hold gets index.html, for the single-page app's own routes.
+_STATIC = os.environ.get("PRAMAAN_STATIC")
+if _STATIC and Path(_STATIC).is_dir():
+    from fastapi.staticfiles import StaticFiles
+    from starlette.exceptions import HTTPException as _StarletteHTTP
+
+    class _Spa(StaticFiles):
+        async def get_response(self, path, scope):
+            try:
+                r = await super().get_response(path, scope)
+            except _StarletteHTTP as e:
+                if e.status_code != 404 or path.startswith(("api/", "ws/")):
+                    raise
+                return await super().get_response("index.html", scope)
+            if path.startswith("assets/"):
+                r.headers["Cache-Control"] = "public, max-age=2592000, immutable"
+            return r
+
+    app.mount("/", _Spa(directory=_STATIC, html=True), name="web")
