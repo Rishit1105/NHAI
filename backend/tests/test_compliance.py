@@ -1,0 +1,84 @@
+import pytest
+from fastapi.testclient import TestClient
+
+from app import compliance, db
+from app.main import app
+
+
+@pytest.fixture()
+def tmpdb(tmp_path, monkeypatch):
+    monkeypatch.setattr(db, "DB_PATH", tmp_path / "t.db")
+    db.init()
+    compliance.init()
+
+
+OBS = [{"id": "A", "rule_id": "R1", "title": "t", "severity": "Major", "ch_from": 1200, "ch_to": None, "action": "fix"},
+       {"id": "B", "rule_id": "R2", "title": "u", "severity": "Minor", "ch_from": None, "ch_to": None, "action": "fix"}]
+
+
+def test_only_accepted_findings_enter(tmpdb):
+    db.set_review("A", "accepted", "o")
+    db.set_review("B", "rejected", "o")
+    b = compliance.board(OBS, db.get_reviews())
+    assert [i["id"] for i in b["items"]] == ["A"] and b["items"][0]["stage"] == "raised"
+
+
+def test_moves_follow_the_loop_and_are_audited(tmpdb):
+    db.set_review("A", "accepted", "o")
+    compliance.move("A", "sent", "o")
+    with pytest.raises(ValueError):
+        compliance.move("A", "closed", "o")
+    compliance.move("A", "replied", "c", reply="revised")
+    r = compliance.move("A", "reopened", "o", note="not enough")
+    assert r["rounds"] == 1
+    assert db.verify()["ok"]
+    assert any(a["action"] == "compliance:reopened" for a in db.audit(obs_id="A"))
+
+
+def test_reply_sheet_round_trip(tmpdb):
+    db.set_review("A", "accepted", "o")
+    compliance.move("A", "sent", "o")
+    b = compliance.board(OBS, db.get_reviews())
+    data = compliance.sheet(b, "nh66", True)
+    from openpyxl import load_workbook
+    import io
+    wb = load_workbook(io.BytesIO(data))
+    ws = wb.active
+    ws.cell(row=4, column=6).value = "Radius revised to 400 m"
+    buf = io.BytesIO(); wb.save(buf)
+    rows = compliance.read_sheet(buf.getvalue())
+    assert rows == [{"id": "A", "reply": "Radius revised to 400 m", "ref": ""}]
+
+
+def test_api_refuses_unaccepted(tmpdb):
+    c = TestClient(app)
+    assert c.post("/api/compliance/ZZZ", json={"stage": "sent"}).status_code == 400
+
+
+def test_traffic_lanes_rule():
+    from app.rules.engine import RULES, Ctx
+    r = next(x for x in RULES if x.id == "TRF-01")
+    ev = {"doc": "dpr_main", "doc_title": "d", "file": "d.pdf", "page": 1, "boxes": []}
+    def run(pcu, width):
+        ctx = Ctx({"dpr_main": {"lane_config": {"pcu": pcu, "ev": ev}}, "schedule_b": {"paved_width_open": {"value": width, "ev": ev}}})
+        r.fn(ctx, r)
+        return ctx.obs
+    assert run(30000, 2 * (2 * 3.5 + 1.5 + 0.5)) == []          # 4 lanes, within 40,000
+    over = run(52000, 2 * (2 * 3.5 + 1.5 + 0.5))
+    assert len(over) == 1 and over[0]["severity"] == "Major" and "6 lanes" in over[0]["observation"]
+    few = run(6000, 2 * (3 * 3.5 + 1.5 + 0.5))                 # 6 lanes for traffic 4 would carry
+    assert len(few) == 1 and few[0]["severity"] == "Advisory"
+
+
+def test_proofcheck_triage():
+    from app.proofcheck import triage
+    out = triage([
+        {"id": "a", "kind": "major_bridge", "spans": [[3, 45.0]], "ch": 100},
+        {"id": "b", "kind": "minor_bridge", "spans": [[2, 15.0]], "ch": 200},
+        {"id": "c", "kind": "vup", "spans": [[1, 20.0]], "ch": 300},
+        {"id": "d", "kind": "box_culvert", "spans": [[1, 3.0]], "ch": 400},
+        {"id": "e", "kind": "flyover", "spans": [], "ch": 500},
+    ])
+    st = {r["id"]: r["status"] for r in out["structures"]}
+    assert st == {"a": "in_scope", "b": "check_discharge", "c": "out_of_scope", "e": "unknown"}
+    assert out["count"]["in_scope"] == 1 and out["structures"][0]["id"] == "a"

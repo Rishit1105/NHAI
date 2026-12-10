@@ -218,6 +218,89 @@ def post_review(obs_id: str, body: ReviewIn, u: dict = Depends(auth.need("office
     return db.set_review(obs_id, body.status, officer, body.comment, body.severity, prev)
 
 
+class GroupIn(BaseModel):
+    obs_ids: list[str]
+    status: str
+    officer: str = "Reviewing Officer"
+    comment: str = ""
+
+
+@app.post("/api/review/group")
+def post_review_group(body: GroupIn, u: dict = Depends(auth.need("officer"))):
+    """one decision for every instance of a grouped issue; each is still recorded on its own"""
+    if body.status not in ("accepted", "rejected", "pending_review"):
+        raise HTTPException(400, "bad status")
+    officer = body.officer if u["open"] else u["name"]
+    prev = db.get_reviews()
+    return [db.set_review(i, body.status, officer, body.comment, None, prev.get(i)) for i in body.obs_ids]
+
+
+class MoveIn(BaseModel):
+    stage: str
+    reply: str = ""
+    note: str = ""
+    by: str = "Reviewing Officer"
+
+
+@app.get("/api/compliance")
+def get_compliance(cid: str = "nh753b"):
+    from . import compliance
+    try:
+        r = current_review(cid)
+    except KeyError:
+        raise HTTPException(404, "no DPR for this corridor")
+    return {**compliance.board(r["observations"], db.get_reviews()), "cid": cid, "synthetic": is_synthetic(cid)}
+
+
+@app.post("/api/compliance/{obs_id}")
+def post_compliance(obs_id: str, body: MoveIn, u: dict = Depends(auth.need("officer"))):
+    from . import compliance
+    rv = db.get_reviews().get(obs_id)
+    if not rv or rv["status"] not in compliance.ACCEPTED:
+        raise HTTPException(400, "only an accepted finding enters the compliance loop")
+    try:
+        return compliance.move(obs_id, body.stage, body.by if u["open"] else u["name"], body.reply, body.note)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
+@app.get("/api/compliance/sheet.xlsx")
+def compliance_sheet(cid: str = "nh753b"):
+    from . import compliance
+    r = current_review(cid)
+    b = compliance.board(r["observations"], db.get_reviews())
+    return Response(compliance.sheet(b, cid, is_synthetic(cid)), media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                    headers={"Content-Disposition": f"attachment; filename=PRAMAAN_{cid}_reply_sheet.xlsx"})
+
+
+@app.post("/api/compliance/sheet")
+async def compliance_import(cid: str = Form("nh753b"), file: UploadFile = File(...), u: dict = Depends(auth.need("officer"))):
+    """a filled reply sheet: every row with a reply moves its point to 'Consultant replied'"""
+    from . import compliance
+    rows = compliance.read_sheet(await file.read())
+    b = {i["id"]: i for i in compliance.board(current_review(cid)["observations"], db.get_reviews())["items"]}
+    done, skipped = [], []
+    for row in rows:
+        it = b.get(row["id"])
+        if not it or "replied" not in it["next"]:
+            skipped.append({"id": row["id"], "why": "not awaiting a reply" if it else "not an open point of this DPR"})
+            continue
+        compliance.move(row["id"], "replied", "Consultant (reply sheet)", row["reply"], row["ref"])
+        done.append(row["id"])
+    return {"replied": done, "skipped": skipped}
+
+
+@app.get("/api/proofcheck")
+def get_proofcheck(cid: str = "nh753b"):
+    """structures in scope for independent design verification, from the DPR's own structure lists"""
+    from . import proofcheck
+    try:
+        m = build_model(cid)
+    except (NoDpr, KeyError):
+        raise HTTPException(404, "no DPR for this corridor")
+    return {**proofcheck.triage(m["structures"]), "cid": cid, "synthetic": is_synthetic(cid)}
+
+
 @app.get("/api/audit/verify")
 def audit_verify():
     return db.verify()

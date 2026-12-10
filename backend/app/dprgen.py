@@ -484,7 +484,13 @@ class Design:
     def _pavement_and_traffic(self):
         r = self.rnd
         lanes = self.p["lanes"]
-        self.pcu = int(round(r.uniform(38000, 92000) / 100) * 100) * (lanes // 4 if lanes > 4 else 1)
+        # base-year traffic set so the design year (base × 3 in the lane table) sits at 65–95 % of the lanes' design
+        # service volume in plain terrain, as a sound DPR would; "lanes_short" marks a DPR whose traffic outgrows its lanes
+        cap = {2: 18000, 4: 40000, 6: 60000, 8: 80000}.get(lanes, 40000)
+        # a separate random stream decides the lane shortfall, so no other figure of the synthetic DPR moves
+        short = random.Random(f"lanes::{self.cid}").random() < 0.3
+        share = r.uniform(1.15, 1.35) if short else r.uniform(0.65, 0.95)
+        self.pcu = int(round(cap * share / 3 / 100) * 100)
         self.msa_comp = round(r.uniform(60, 180), 1)
         self.msa_design = int(math.ceil(self.msa_comp / 10) * 10)
         if self.has("msa_low"):

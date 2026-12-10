@@ -904,6 +904,40 @@ def r_width(ctx, r):
         check(ctx, r, abs(b["paved_width_builtup"]["value"] - 2 * (n * 3.5 + 2.5 + 0.5)) < 0.01)
 
 
+@rule("TRF-01", "Lanes against design-year traffic", "technical", "SP84-DSV",
+      "The design-year traffic of the DPR's lane table should fit the capacity of the lanes Schedule B builds, "
+      "and not need far fewer.")
+def r_traffic_lanes(ctx, r):
+    from .codes import CODES
+    lc = ctx.get("dpr_main", "lane_config")
+    b = ctx.get("schedule_b", default={})
+    if not lc or "paved_width_open" not in b:
+        return
+    w = b["paved_width_open"]["value"]
+    per_side = round((w / 2 - 2.0) / 3.5)
+    lanes = max(2, 2 * per_side)
+    cap = CODES["SP84-DSV"]["values"]
+    have = cap.get(str(lanes))
+    if not have:
+        return
+    pcu = lc["pcu"]
+    evs = [_ev(lc["ev"], "Design-year traffic", pcu), _ev(b["paved_width_open"]["ev"], "Paved width", w)]
+    if not check(ctx, r, pcu <= have):
+        need = next((int(k) for k, v in sorted(cap.items(), key=lambda kv: int(kv[0])) if v >= pcu), None)
+        emit(ctx, r, "Major", f"{pcu:,.0f} PCU/day exceeds the {lanes}-lane capacity of {have:,} PCU/day",
+             f"The DPR's lane table gives {pcu:,.0f} PCU/day in the design year. Schedule B's paved width of {w:g} m builds "
+             f"{lanes} lanes, whose design service volume in plain terrain is {have:,} PCU/day."
+             + (f" {need} lanes would carry it." if need else ""),
+             evs, extracted=pcu, expected=f"≤ {have:,}", action="Justify the lane configuration for the design-year traffic, or widen.",
+             confidence=0.8)
+    lower = cap.get(str(lanes - 2))
+    if lower and pcu < lower * 0.6:
+        emit(ctx, r, "Advisory", f"{pcu:,.0f} PCU/day would fit {lanes - 2} lanes",
+             f"Design-year traffic of {pcu:,.0f} PCU/day is well inside the {lower:,} PCU/day capacity of {lanes - 2} lanes, "
+             f"yet {lanes} lanes are proposed.", evs, extracted=pcu, expected=f"> {int(lower * 0.6):,} for {lanes} lanes",
+             action="State the reason for the extra lanes (future growth, network role, safety).", confidence=0.7)
+
+
 @rule("TEC-13", "Seismic zone for bridges", "technical", "IS1893-Z",
       "A DPR with bridges states its seismic zone and zone factor, the same everywhere, and the factor fits the zone. "
       "PRAMAAN does not know the true zone of the site: there is no openly licensed zone map on this machine.")

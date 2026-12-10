@@ -17,6 +17,11 @@ CODES = {
         "text": "Plain & rolling, open country: raised 5.0 m / depressed 7.0 m; built-up: 2.5 m; approach to grade-separated structures: 5.0 m (including 0.5 m kerb shyness each side).",
         "values": {"open_raised": 5.0, "open_depressed": 7.0, "builtup": 2.5, "approach_gs": 5.0},
         "verified_from": "IRC:SP:87-2019 Table 2.2 (p.10)"},
+    "SP84-DSV": {"code": "IRC:SP:84-2019 / IRC:SP:73-2018", "clause": "Design service volume", "title": "Lanes for the design-year traffic",
+                 "text": "The number of lanes is chosen so that the design-year traffic stays within the design service volume of the "
+                         "carriageway at level of service B. Values used here are for plain terrain, in PCU per day.",
+                 "values": {"2": 18000, "4": 40000, "6": 60000, "8": 80000},
+                 "verified_from": "Commonly quoted DPR values for plain terrain; to be checked against the code tables before use"},
     "SP84-2.4": {"code": "IRC:SP:84-2019", "clause": "Cl. 2.4", "title": "Lane width", "text": "Standard lane width shall be 3.5 m.",
                  "values": {"lane": 3.5}, "verified_from": "IRC:SP:87-2019 Cl. 2.4"},
     "SP84-2.8": {"code": "IRC:SP:84-2019", "clause": "Cl. 2.8.1–2.8.3", "title": "Crossfall",
