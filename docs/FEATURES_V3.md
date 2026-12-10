@@ -16,7 +16,7 @@ Written 10 Dec 2026 after the research in `06_Research_NHAI_Needs.md`. Each feat
 | 8 | Compliance board: cards by status, with ageing | Workload | PIU, RO | Built |
 | 9 | Auto re-check of a resubmission: resolved, persisting, new, regressed | PS v | PIU | Planned |
 | 10 | Chainage lanes: every document on one chainage axis, gaps and offsets marked | PS iii | Officer | Planned |
-| 11 | Structure card: one structure's chainage, spans and clearances across Schedule A, B, GAD, BOQ and the main report | PS iii | Bridges expert | Planned |
+| 11 | Structure card: one structure's chainage, spans and clearances across Schedule A, B, GAD, BOQ and the main report | PS iii | Bridges expert | Built |
 | 12 | Chainage equation: existing km to design chainage, used by every cross-check | PS iii | Everyone; fewer false alarms | Built |
 | 13 | Terrain-aware geometry limits (plain, rolling, mountainous, steep) | PS ii | Highway expert | Planned |
 

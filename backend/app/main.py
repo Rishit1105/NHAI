@@ -357,6 +357,36 @@ def get_chainage_equation(cid: str = "nh753b"):
     return {**chaineq.build(r["extracted"]), "cid": cid, "synthetic": is_synthetic(cid)}
 
 
+def _struct_inputs(cid: str):
+    try:
+        r = current_review(cid)
+    except KeyError:
+        raise HTTPException(404, "no DPR for this corridor")
+    obs = r["observations"]
+    st = db.get_reviews()
+    obs = [{**o, "status": (st.get(o["id"]) or {}).get("status", o.get("status"))} for o in obs]
+    return r["extracted"], build_model(cid)["structures"], obs
+
+
+@app.get("/api/structures")
+def get_structures(cid: str = "nh753b"):
+    """every structure with the documents that describe it"""
+    from . import structcard
+    ex, st, obs = _struct_inputs(cid)
+    return {"structures": structcard.index(ex, st, obs), "cid": cid, "synthetic": is_synthetic(cid)}
+
+
+@app.get("/api/structures/{sid}")
+def get_structure(sid: str, cid: str = "nh753b"):
+    """one structure as every document describes it"""
+    from . import structcard
+    ex, st, obs = _struct_inputs(cid)
+    c = structcard.card(ex, st, obs, sid)
+    if not c:
+        raise HTTPException(404, "no such structure")
+    return {**c, "cid": cid, "synthetic": is_synthetic(cid)}
+
+
 @app.get("/api/audit/verify")
 def audit_verify():
     return db.verify()

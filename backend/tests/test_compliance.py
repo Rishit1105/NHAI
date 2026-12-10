@@ -138,3 +138,18 @@ def test_chainage_equation():
     r = o["reconcile"]
     assert r["on_realigned"] == 1 and r["checked"] == 2 and r["matched_same"] == 2
     assert r["matched_raw_same"] == 0      # by raw chainage the first bridge lands on a culvert, the second on nothing
+
+
+def test_structure_card_on_synthetic():
+    from fastapi.testclient import TestClient
+    from app.main import app
+    c = TestClient(app)
+    ix = c.get("/api/structures?cid=nh66").json()["structures"]
+    assert ix and all("docs" in s for s in ix)
+    multi = next(s for s in ix if "GAD" in s["docs"])
+    card = c.get(f"/api/structures/{multi['id']}?cid=nh66").json()
+    assert {"Schedule B", "GAD"} <= set(card["docs"]) and card["fields"]
+    assert any(len(f["values"]) >= 2 for f in card["fields"])
+    assert c.get("/api/structures/nope?cid=nh66").status_code == 404
+    # every finding on the card is local, not corridor-wide
+    assert all(f["id"] for f in card["findings"])

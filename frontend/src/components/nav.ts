@@ -1,4 +1,4 @@
-import { Workflow, ArrowLeftRight, BadgeCheck, BookOpen, Library, Map, Network, Box, CalendarClock, ClipboardCheck, ChartColumn, Database, SlidersHorizontal, FileCheck2, FileSearch, FileText, FolderOpen, GitCompare, Grid3x3, HardHat, Inbox, LandPlot, LayoutGrid, Leaf, LayoutDashboard, Lightbulb, MessageSquareQuote, PencilRuler, Route, ScrollText, ShieldAlert, Sparkles, Table2, TrendingUp, Users, Zap, type LucideIcon, Repeat, Ruler, ListChecks, Clapperboard, Trees, MoveHorizontal } from 'lucide-react'
+import { Workflow, ArrowLeftRight, BadgeCheck, BookOpen, Library, Map, Network, Box, CalendarClock, ClipboardCheck, ChartColumn, Database, SlidersHorizontal, FileCheck2, FileSearch, FileText, FolderOpen, GitCompare, Grid3x3, HardHat, Inbox, LandPlot, LayoutGrid, Leaf, LayoutDashboard, Lightbulb, MessageSquareQuote, PencilRuler, Route, ScrollText, ShieldAlert, Sparkles, Table2, TrendingUp, Users, Zap, type LucideIcon, Repeat, Ruler, ListChecks, Clapperboard, Trees, MoveHorizontal, Landmark } from 'lucide-react'
 
 export interface NavItem {
   to: string; label: string; sub: string; icon: LucideIcon; match?: string[]
@@ -18,6 +18,7 @@ export const WORKSPACES: Workspace[] = [
   { key: 'review', title: 'Review', sub: 'The five checks, across documents', icon: FileSearch, items: [
     { to: '/clearances', label: 'Clearance register', sub: 'Forest, sanctuary, railway and canal consents', icon: Trees, ps: 'iv' },
     { to: '/tor', label: 'Package completeness', sub: 'Every deliverable the ToR asks for', icon: ListChecks, ps: 'iv' },
+    { to: '/structures', label: 'Structure cards', sub: 'One structure across every document', icon: Landmark, ps: 'iii' },
     { to: '/chainage', label: 'Chainage equation', sub: 'Existing km to design chainage', icon: MoveHorizontal, ps: 'iii' },
     { to: '/sld', label: 'Straight-line diagram', sub: 'The corridor by chainage', icon: Ruler, ps: 'iii' },
     { to: '/consistency', label: 'Consistency matrix', sub: 'One parameter, every document', icon: Table2, ps: 'iii · iv' },
