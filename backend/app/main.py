@@ -1398,6 +1398,10 @@ TILE_SRC = {
 }
 _session = requests.Session()
 _session.headers["User-Agent"] = "pramaan-dpr-twin/1.0"
+# Some networks resolve IPv6 but never answer on it: requests then waits the whole timeout on every tile, three times,
+# and the twin sits on "Loading terrain" for minutes. Tiles are fetched over IPv4 only.
+import urllib3.util.connection as _u3c  # noqa: E402
+_u3c.HAS_IPV6 = False
 
 
 @app.get("/api/tiles/{layer}/{z}/{x}/{y}")
@@ -1410,10 +1414,10 @@ def tiles(layer: str, z: int, x: int, y: int):
     f = d / f"{y}.{ext}"
     if not f.exists():
         last = None
-        for attempt in range(3):
+        for attempt in range(2):
             try:
                 with privacy.tile_request():
-                    r = _session.get(TILE_SRC[layer].format(z=z, x=x, y=y), timeout=20)
+                    r = _session.get(TILE_SRC[layer].format(z=z, x=x, y=y), timeout=(4, 12))
                 if r.ok:
                     f.write_bytes(r.content)
                     break
