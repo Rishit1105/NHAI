@@ -28,7 +28,7 @@ Written 10 Dec 2026 after the research in `06_Research_NHAI_Needs.md`. Each feat
 | 15 | Penalty-band panel: land ±5%, utilities ±10%, cost growth >10%, traffic >25%, as in the consultant contract | PS iv | HQ, contract management | Built (between versions) |
 | 16 | Traffic against lanes: design-year PCU against the lane configuration, limits in a rule pack | PS ii | Traffic expert, PATSC | Built |
 | 17 | Proof-check triage: structures that need independent design verification (span ≥ 40 m) with an evidence pack | Dec 2026 NHAI rule | AE/IE, RO, IITs | Built |
-| 18 | Clearance register: forest, wildlife, railway GAD approval, irrigation, against the structures and chainages that need them | PS iv | PIU, RO | Planned |
+| 18 | Clearance register: forest, wildlife, railway GAD approval, irrigation, against the structures and chainages that need them | PS iv | PIU, RO | Built |
 | 19 | Utility relocation plan against its estimate line | PS iv | PIU | Planned |
 | 20 | Drift from feasibility to DPR to sanction: length, cost per km, structures, land | PS iv; CAG finding | PATSC, SFC/EFC | Planned |
 | 21 | Geotechnical adequacy: boreholes per major structure; tunnel baseline report and risk register | PS ii, iv | Geotech expert | Planned |

@@ -331,6 +331,21 @@ def get_penalty(cid: str = "nh753b", new: str | None = None):
     return {**penalty.compare(a, b), "old": base, "new": other, "versions": vs, "synthetic": is_synthetic(base)}
 
 
+@app.get("/api/clearances")
+def get_clearances(cid: str = "nh753b"):
+    """stretches and crossings that need another authority's consent, and what the DPR does about each"""
+    from . import clearance
+    try:
+        r = current_review(cid)
+    except KeyError:
+        raise HTTPException(404, "no DPR for this corridor")
+    try:
+        structures = build_model(cid)["structures"]
+    except Exception:
+        structures = []
+    return {**clearance.register(r["extracted"], r["package"]["documents"], structures), "cid": cid, "synthetic": is_synthetic(cid)}
+
+
 @app.get("/api/audit/verify")
 def audit_verify():
     return db.verify()

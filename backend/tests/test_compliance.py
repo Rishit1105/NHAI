@@ -106,3 +106,19 @@ def test_penalty_bands():
     assert out["beyond"] == 1
     one = compare(ex(100.0, 10.0, 40000), None)
     assert {r["key"]: r["status"] for r in one["rows"]}["civil"] == "one_version"
+
+
+def test_clearance_register():
+    from app.clearance import register
+    ev = {"doc": "schedule_a", "page": 1}
+    ex = {"schedule_a": {"land_use": [{"from": 0, "to": 900, "text": "1 0+000 0+900 900 Reserved Forest", "ev": ev},
+                                      {"from": 900, "to": 2000, "text": "2 0+900 2+000 1100 Agriculture", "ev": ev}],
+                         "culverts": [{"ch": 1500, "kind": "Pipe", "syphon": True, "ev": ev}],
+                         "structure_totals": {"canal_syphon": {"value": 2}, "rob": {"value": 0}}},
+          "dpr_main": {"cost_totals": {"f": {"label": "Cost of Forest Clearance and Compensatory Afforestation", "amount": 5e7}}}}
+    out = register(ex, [], [])
+    st = {r["key"]: r for r in out["rows"]}
+    assert st["forest"]["status"] == "addressed" and st["forest"]["length_m"] == 900
+    assert st["irrigation"]["status"] == "unaddressed" and "give 2" in st["irrigation"]["note"]
+    assert st["railway"]["status"] == "none" and out["extent"] == {"from": 0, "to": 2000}
+    assert out["unaddressed"] == 1
