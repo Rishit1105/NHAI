@@ -508,6 +508,8 @@ NHAI/
 - On a CPU-only machine, Sahayak's free-form explanations take about 30–70 s with the 7B model. Fact answers take a few seconds.
 - Hindi explanations are given in English, because local models up to 7B do not write reliable Hindi prose.
 
+Work still open (next steps, known gaps in what is built, and features not built yet) is listed in [docs/REMAINING.md](docs/REMAINING.md).
+
 ---
 
 ## Credits
