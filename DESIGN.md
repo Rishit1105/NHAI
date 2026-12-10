@@ -341,3 +341,16 @@ The owner asked for a new colour scheme and a quicker way to reach features. The
 - **Palette: highway signs.** Paper `#f3f5f8`, sheet `#ffffff`, navy ink `#0f1d33`, NH blue `#1554c0` for links, selection and the primary action, km-stone saffron `#f08c00` for anything live, stamp violet `#6a3fc1` for officer decisions only. Severity colours are unchanged in meaning and always come with a glyph and a label. Corners are rounded (6–10 px) and panels carry a soft shadow instead of the old drawing-sheet square edge.
 - **Navigation: six workspaces.** A rail of icons (Inbox, Review, Observations, Rules, Report, Twin, plus Beyond the brief) and a panel listing only the pages of the workspace in use, each with a one-line description, so nothing needs scrolling.
 - **All features (`/features`).** Every page as a card, searchable, and filterable by the five areas of the problem statement. ⌘K still jumps to any page, corridor or finding.
+
+## v3 "Road materials" (10 Dec 2026, replaces the v2 colours)
+
+The owner rejected v2's gradients as looking machine-made. v3 follows the owner's own design systems (Constella v4 "Stone & Gold"): realistic materials, one accent, no purple-pink gradients, no glow. Here the materials are the highway's own.
+
+- **Canvas**: warm stone `#f6f4ef`, white sheets, warm rules `#e7e2d8`. Ink is asphalt `#1c1917`.
+- **Rail**: asphalt black with a faint grain. The active workspace has a km-stone yellow tick and icon.
+- **Accent**: NH signboard green `#0b6b3a` for links, selection and the primary action. Km-stone yellow `#f2b705` for anything live or awaiting a decision.
+- **Header**: a dashed yellow lane marking along its bottom edge. Dashed `.lane` lines divide panels.
+- **Labels**: mono, uppercase, tracked (`.label`). Figures are mono and tabular.
+- **Type**: DM Sans Variable (OFL, via @fontsource) with JetBrains Mono.
+- **Layout**: pages use the full width of the window.
+- **Do not**: gradients as fills, coloured glows, per-workspace rainbow colours, or glass on dense text.

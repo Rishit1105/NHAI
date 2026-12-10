@@ -6,7 +6,7 @@ import { api, pageUrl, type Evidence, type Review, type Risk, type Tone } from '
 import { SEV_HEX, SEV_TINT } from './Severity'
 
 const EASE = [0.16, 1, 0.3, 1] as const
-const REF_HEX = '#1554c0'
+const REF_HEX = '#0b6b3a'
 /** the risk note goes below the value unless the value is in the lower part of the page */
 const NOTE_BELOW = 0.62
 const TONE_TEXT: Record<Tone, string> = { good: 'text-ok', bad: 'text-crit', neutral: 'text-ink-2', info: 'text-reg' }
@@ -224,7 +224,7 @@ function SheetWindow({ e, lens }: { e: Evidence; lens: Lens }) {
                       const on = hl.has(ref)
                       const bad = typeof v === 'string' && v.startsWith('#')
                       return (
-                        <td key={ci} data-hl={on ? '' : undefined} className={`relative max-w-[260px] truncate border-b border-r border-rule px-2 py-1 ${on ? 'font-semibold text-[#0f1d33]' : bad ? 'text-crit' : lens?.show ? 'text-ink-3' : 'text-ink-2'}`}
+                        <td key={ci} data-hl={on ? '' : undefined} className={`relative max-w-[260px] truncate border-b border-r border-rule px-2 py-1 ${on ? 'font-semibold text-[#1c1917]' : bad ? 'text-crit' : lens?.show ? 'text-ink-3' : 'text-ink-2'}`}
                           style={on ? { background: tint, outline: `2px solid ${col}`, outlineOffset: -2 } : undefined} title={String(v)}>
                           {String(v)}
                           {on && lens?.show && <motion.span className="pointer-events-none absolute inset-0" style={{ outline: `2px solid ${col}` }} initial={{ opacity: 0.9, scale: 1 }} animate={{ opacity: 0, scale: 1.35 }} transition={{ duration: 1.3, repeat: 2, ease: 'easeOut' }} />}

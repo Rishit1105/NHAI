@@ -149,7 +149,7 @@ function RoadDetail({ part, m }: { part: PartInfo; m: TwinModel }) {
             <div key={l.key} className={`grid grid-cols-[96px_1fr_44px] items-center gap-2 rounded px-1 py-0.5 text-[12px] ${on ? 'bg-reg-wash' : ''}`}>
               <span className={`truncate ${on ? 'font-semibold text-reg' : 'text-ink'}`} title={l.label}>{l.label}</span>
               <span className="min-w-0">
-                <span className="block h-1.5 overflow-hidden rounded-full bg-rule"><motion.span className="block h-full rounded-full" style={{ background: v >= 0.999 ? '#3f7d4e' : '#1554c0' }} initial={false} animate={{ width: `${v * 100}%` }} transition={{ duration: 0.6, ease: EASE }} /></span>
+                <span className="block h-1.5 overflow-hidden rounded-full bg-rule"><motion.span className="block h-full rounded-full" style={{ background: v >= 0.999 ? '#3f7d4e' : '#0b6b3a' }} initial={false} animate={{ width: `${v * 100}%` }} transition={{ duration: 0.6, ease: EASE }} /></span>
                 {total > 0 && <span className="num mt-0.5 block text-[10.5px] text-ink-3">{int(total * v)} / {int(total)} {l.unit}</span>}
               </span>
               <span className="num text-right font-semibold text-ink">{Math.round(v * 100)}%</span>

@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "@fontsource-variable/dm-sans";
 
 @font-face { font-family: "Public Sans"; font-style: normal; font-weight: 100 900; font-display: swap;
   src: url("/fonts/public-sans-latin.woff2") format("woff2");
@@ -10,25 +11,25 @@
   src: url("/fonts/jetbrains-mono-latin.woff2") format("woff2"); }
 
 @theme {
-  --font-sans: "Public Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans Variable", "Public Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
 
-  /* highway-sign palette: white sheet, navy ink, NH blue, km-stone saffron */
-  --color-paper: #f3f5f8;
+  /* road materials: stone page, asphalt ink, NH signboard green, km-stone yellow (see DESIGN.md v3) */
+  --color-paper: #f6f4ef;
   --color-sheet: #ffffff;
-  --color-sheet-2: #f6f8fb;
-  --color-rule: #e2e7ee;
-  --color-rule-2: #c9d2de;
-  --color-ink: #0f1d33;
-  --color-ink-2: #34425a;
-  --color-ink-3: #5b687d;
-  --color-ink-4: #8a96a8;
+  --color-sheet-2: #faf8f4;
+  --color-rule: #e7e2d8;
+  --color-rule-2: #d3ccbe;
+  --color-ink: #1c1917;
+  --color-ink-2: #44403c;
+  --color-ink-3: #6b645c;
+  --color-ink-4: #a39b8f;
 
-  /* NH blue: selection, links, primary action */
-  --color-reg: #1554c0;
-  --color-reg-2: #0f3f94;
-  --color-reg-tint: #e2ebfb;
-  --color-reg-wash: #f0f5fd;
+  /* NH signboard green: selection, links, primary action */
+  --color-reg: #0b6b3a;
+  --color-reg-2: #08522c;
+  --color-reg-tint: #dcefe3;
+  --color-reg-wash: #eef6f0;
 
   --color-margin: #e9a23b;
 
@@ -50,10 +51,10 @@
   --color-ok-tint: #dff3ea;
 
   /* km-stone saffron: anything live or running; night for 3-D grounds */
-  --color-saf: #f08c00;
+  --color-saf: #f2b705;
   --color-saf-2: #ffc15e;
-  --color-night: #0f1d33;
-  --color-night-2: #182a45;
+  --color-night: #1c1917;
+  --color-night-2: #292524;
 
   --radius-sm: 4px;
   --radius-md: 6px;
@@ -62,8 +63,8 @@
   --radius-2xl: 14px;
 
   /* chart series */
-  --color-s1: #1554c0;
-  --color-s2: #f08c00;
+  --color-s1: #0b6b3a;
+  --color-s2: #c99a2e;
   --color-s3: #0e7a55;
 }
 
@@ -77,51 +78,27 @@
 }
 html, body, #root { height: 100%; }
 
-/* v3: colour. A night rail, a signal colour per workspace, and pages washed in that colour */
-.rail-bg {
-  background:
-    radial-gradient(120% 40% at 50% 0%, rgba(47,123,255,.35), transparent 70%),
-    radial-gradient(120% 40% at 50% 100%, rgba(224,64,156,.28), transparent 70%),
-    linear-gradient(180deg, #0b1630, #0f1d3d 55%, #1a1240);
-  box-shadow: inset -1px 0 0 rgba(255,255,255,.06);
-}
-.panel-grid {
-  background-image: linear-gradient(rgba(255,255,255,.18) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.18) 1px, transparent 1px);
-  background-size: 18px 18px;
-  mask-image: linear-gradient(120deg, transparent 20%, #000);
-}
-.app-bg {
-  background:
-    radial-gradient(60% 50% at 100% 0%, color-mix(in srgb, var(--ws-b, #00c2ff) 14%, transparent), transparent 70%),
-    radial-gradient(50% 45% at 0% 100%, color-mix(in srgb, var(--ws-a, #2f7bff) 10%, transparent), transparent 70%),
-    var(--color-paper);
-}
-.hdr::after {
-  content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px;
-  background: linear-gradient(90deg, var(--ws-a, #2f7bff), var(--ws-b, #00c2ff), #ffb020, #ff4d6d);
-  background-size: 200% 100%; animation: hdr-flow 9s linear infinite;
-}
-@keyframes hdr-flow { to { background-position: -200% 0; } }
-@media (prefers-reduced-motion: reduce) { .hdr::after { animation: none; } }
-.h1-grad {
-  background: linear-gradient(100deg, var(--color-ink) 30%, var(--ws-a, #2f7bff) 75%, var(--ws-b, #00c2ff));
-  -webkit-background-clip: text; background-clip: text; color: transparent;
-}
-.pop-card { position: relative; }
-.pop-card::before {
-  content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; border-radius: inherit;
-  background: linear-gradient(90deg, var(--ws-a, #2f7bff), var(--ws-b, #00c2ff));
-}
+/* v3: road materials. Asphalt rail with grain, a lane-marking line under the header, no gradients */
+.rail-bg { background-color: #1c1917; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.16'/%3E%3C/svg%3E"); }
+.app-bg { background: var(--color-paper); }
+.hdr::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px;
+  background: repeating-linear-gradient(90deg, var(--color-saf) 0 28px, transparent 28px 44px); opacity: .9; }
+.lane { height: 1px; background: repeating-linear-gradient(90deg, var(--color-rule-2) 0 10px, transparent 10px 18px); }
+.label { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--color-ink-3); }
+/* km stone: the shape of the chainage marker on every Indian national highway */
+.kmstone { display: inline-flex; flex-direction: column; align-items: center; border-radius: 999px 999px 3px 3px; overflow: hidden; border: 1px solid #d3ccbe; background: #fff; line-height: 1; }
+.kmstone > :first-child { background: var(--color-saf); color: #1c1917; width: 100%; text-align: center; padding: 4px 6px 2px; font-weight: 700; font-size: 10px; }
+.kmstone > :last-child { padding: 3px 6px 4px; font-family: var(--font-mono); font-size: 10.5px; color: #1c1917; }
 body { margin: 0; overflow: hidden; }
 
-::selection { background: #cddcf7; color: var(--color-ink); }
+::selection { background: rgb(242 183 5 / .35); color: var(--color-ink); }
 :focus-visible { outline: 2px solid var(--color-reg); outline-offset: 2px; border-radius: 2px; }
 @layer base { a { color: var(--color-reg); text-underline-offset: 3px; } }
 input, textarea, select { caret-color: var(--color-reg); }
 
-* { scrollbar-width: thin; scrollbar-color: #c9d2de transparent; }
+* { scrollbar-width: thin; scrollbar-color: #d3ccbe transparent; }
 *::-webkit-scrollbar { width: 10px; height: 10px; }
-*::-webkit-scrollbar-thumb { background: #c9d2de; border-radius: 8px; border: 3px solid var(--color-paper); }
+*::-webkit-scrollbar-thumb { background: #d3ccbe; border-radius: 8px; border: 3px solid var(--color-paper); }
 *::-webkit-scrollbar-track { background: transparent; }
 
 .num { font-variant-numeric: tabular-nums; }
@@ -141,8 +118,8 @@ input, textarea, select { caret-color: var(--color-reg); }
 .btn:hover { background: var(--color-sheet-2); border-color: #9aa7b9; }
 .btn:active { transform: scale(.97); }
 .btn:disabled { opacity: .5; cursor: not-allowed; }
-.btn-primary { background: linear-gradient(135deg, var(--ws-a, #2f7bff), var(--ws-b, #00c2ff)); border-color: transparent; color: #fff; box-shadow: 0 6px 16px -8px var(--ws-a, #2f7bff); }
-.btn-primary:hover { filter: brightness(1.08) saturate(1.1); }
+.btn-primary { background: var(--color-reg); border-color: var(--color-reg); color: #fff; }
+.btn-primary:hover { background: var(--color-reg-2); border-color: var(--color-reg-2); }
 .btn-stamp { background: var(--color-stamp); border-color: var(--color-stamp); color: #fff; }
 .btn-stamp:hover { background: #5631a3; }
 .btn-ghost { border-color: transparent; background: transparent; }
@@ -166,10 +143,7 @@ input, textarea, select { caret-color: var(--color-reg); }
 /* a row of figures, ruled off like a schedule rather than boxed */
 .figs { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; padding: 0; }
 .figs > * { background: var(--color-sheet); border: 1px solid var(--color-rule); border-radius: 10px; padding: 14px 16px; box-shadow: 0 1px 2px rgba(15,29,51,.04); position: relative; overflow: hidden; }
-.figs > *::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 4px; background: linear-gradient(180deg, var(--ws-a, #2f7bff), var(--ws-b, #00c2ff)); }
-.figs > *::after { content: ""; position: absolute; right: -30px; top: -30px; width: 90px; height: 90px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--ws-b, #00c2ff) 18%, transparent), transparent 70%); pointer-events: none; }
-.figs > * { transition: transform .2s ease, box-shadow .2s ease; }
-.figs > *:hover { transform: translateY(-2px); box-shadow: 0 10px 24px -12px color-mix(in srgb, var(--ws-a, #2f7bff) 45%, transparent); }
+.figs > *::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 3px; background: var(--color-reg); }
 
 .label { font-size: 11.5px; color: var(--color-ink-3); font-weight: 500; }
 .sim-tag { display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 600; color: #7a5a12; background: #fff4d6;
@@ -190,20 +164,20 @@ input[type=range] { accent-color: var(--color-saf); }
 /* ---- dark theme. Setting the tokens again restyles every component inside. */
 .dark {
   color-scheme: dark; color: var(--color-ink);
-  --color-paper: #0b1526; --color-sheet: #111e33; --color-sheet-2: #172640; --color-rule: #243550; --color-rule-2: #354a6b;
-  --color-ink: #eef2f8; --color-ink-2: #c7d0de; --color-ink-3: #97a4b8; --color-ink-4: #6f7d92;
-  --color-reg: #7eb0ff; --color-reg-2: #a6c8ff; --color-reg-tint: #1b3561; --color-reg-wash: #16284a;
+  --color-paper: #12100e; --color-sheet: #1c1917; --color-sheet-2: #232020; --color-rule: #34302c; --color-rule-2: #4a443e;
+  --color-ink: #f5f2ec; --color-ink-2: #d6d0c6; --color-ink-3: #a8a097; --color-ink-4: #7a736b;
+  --color-reg: #5cc489; --color-reg-2: #86d9a8; --color-reg-tint: #173a27; --color-reg-wash: #142a1e;
   --color-stamp: #c4aef0; --color-stamp-tint: #352a4c;
   --color-crit: #ff8a7a; --color-crit-tint: #452019; --color-major: #ff9d4d; --color-major-ink: #ffb272; --color-major-tint: #40270f;
   --color-minor: #e6bf3e; --color-minor-tint: #393011; --color-adv: #83b4f2; --color-adv-tint: #172c49; --color-ok: #56cfa8; --color-ok-tint: #10382e;
-  --color-s1: #85bde9;
+  --color-s1: #5cc489;
 }
-.dark .btn-primary { color: #0b1526; }
-.dark .btn-primary:hover { background: #a6c8ff; border-color: #a6c8ff; }
-.dark .bg-reg { background: #2d76b3; }
+.dark .btn-primary { color: #12100e; }
+.dark .btn-primary:hover { background: #86d9a8; border-color: #86d9a8; }
+.dark .bg-reg { background: #1f8a52; }
 .dark .btn-stamp { color: #2a0a1e; }
 .dark .sim-tag { color: #ffd88a; background: #33280f; border-color: #574519; }
-.dark ::selection { background: #2d5d85; color: #fff; }
+.dark ::selection { background: #6b5410; color: #fff; }
 
 .skeleton { border-radius: 6px; background: linear-gradient(90deg, var(--color-rule) 25%, var(--color-sheet-2) 45%, var(--color-rule) 65%); background-size: 300% 100%; animation: shimmer 1.4s linear infinite; }
 @keyframes shimmer { from { background-position: 120% 0 } to { background-position: -60% 0 } }
@@ -217,7 +191,8 @@ input[type=range] { accent-color: var(--color-saf); }
   .brief { print-color-adjust: exact; -webkit-print-color-adjust: exact; background: #fff !important; }
 }
 
-.feat-card::after { content: ""; position: absolute; inset: auto -40px -40px auto; width: 120px; height: 120px; border-radius: 50%;
-  background: radial-gradient(circle, color-mix(in srgb, var(--b) 22%, transparent), transparent 70%); opacity: 0; transition: opacity .25s; pointer-events: none; }
-.feat-card:hover { border-color: color-mix(in srgb, var(--a) 55%, var(--color-rule)); box-shadow: 0 14px 30px -18px var(--a); }
-.feat-card:hover::after { opacity: 1; }
+.feat-card { transition: border-color .18s, transform .18s; }
+.feat-card:hover { border-color: var(--color-ink-3); transform: translateY(-1px); }
+
+/* pages use the full width of the window (owner asked for full-page layouts) */
+main .mx-auto[class*='max-w-[1'] { max-width: none; }

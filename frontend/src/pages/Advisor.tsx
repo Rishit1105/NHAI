@@ -478,15 +478,15 @@ function Forecast({ p }: { p: AdvisorOut['prediction'] }) {
           {p.years.filter(v => v % 5 === 0).map(v => <text key={v} x={x(v)} y={H - 8} fontSize={10} textAnchor="middle" fill="#66717e">yr {v}</text>)}
           <line x1={L} x2={W - R} y1={y(p.trigger_iri)} y2={y(p.trigger_iri)} stroke="#a8500a" strokeDasharray="4 4" strokeOpacity={0.7} />
           <text x={L + 4} y={y(p.trigger_iri) - 4} fontSize={10} fill="#a8500a">Intervention trigger {p.trigger_iri}</text>
-          {p.renewals.map(r => <line key={r} x1={x(r)} x2={x(r)} y1={H - B} y2={H - B - 6} stroke="#1554c0" strokeWidth={2} />)}
+          {p.renewals.map(r => <line key={r} x1={x(r)} x2={x(r)} y1={H - B} y2={H - B - 6} stroke="#0b6b3a" strokeWidth={2} />)}
           <motion.path key={'n' + path(p.do_nothing)} d={path(p.do_nothing)} fill="none" stroke="#d2782a" strokeWidth={2} initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.7, ease: EASE }} />
-          <motion.path key={'t' + path(p.treated)} d={path(p.treated)} fill="none" stroke="#1554c0" strokeWidth={2} initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.7, delay: 0.1, ease: EASE }} />
+          <motion.path key={'t' + path(p.treated)} d={path(p.treated)} fill="none" stroke="#0b6b3a" strokeWidth={2} initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.7, delay: 0.1, ease: EASE }} />
           <text x={W - R + 6} y={y(lastN) + 3.5} fontSize={11} fill="#3f4b5a">Do nothing</text>
           <text x={W - R + 6} y={y(lastT) + 3.5} fontSize={11} fill="#3f4b5a">With work</text>
           {hi != null && <>
             <line x1={x(hi)} x2={x(hi)} y1={T} y2={H - B} stroke="#18212d" strokeOpacity={0.25} />
             <circle cx={x(hi)} cy={y(p.do_nothing[hi])} r={4} fill="#fff" stroke="#d2782a" strokeWidth={2} />
-            <circle cx={x(hi)} cy={y(p.treated[hi])} r={4} fill="#fff" stroke="#1554c0" strokeWidth={2} />
+            <circle cx={x(hi)} cy={y(p.treated[hi])} r={4} fill="#fff" stroke="#0b6b3a" strokeWidth={2} />
           </>}
         </svg>
         {hi != null && (
@@ -498,9 +498,9 @@ function Forecast({ p }: { p: AdvisorOut['prediction'] }) {
         )}
       </div>
       <div className="mt-1 flex flex-wrap gap-4 text-[11px] text-ink-2">
-        <span className="flex items-center gap-1.5"><svg width="18" height="4"><line x1="0" x2="18" y1="2" y2="2" stroke="#1554c0" strokeWidth="2" /></svg>With recommended work and renewals</span>
+        <span className="flex items-center gap-1.5"><svg width="18" height="4"><line x1="0" x2="18" y1="2" y2="2" stroke="#0b6b3a" strokeWidth="2" /></svg>With recommended work and renewals</span>
         <span className="flex items-center gap-1.5"><svg width="18" height="4"><line x1="0" x2="18" y1="2" y2="2" stroke="#d2782a" strokeWidth="2" /></svg>Do nothing</span>
-        <span className="flex items-center gap-1.5"><svg width="4" height="10"><line x1="2" x2="2" y1="0" y2="10" stroke="#1554c0" strokeWidth="2" /></svg>Renewal year</span>
+        <span className="flex items-center gap-1.5"><svg width="4" height="10"><line x1="2" x2="2" y1="0" y2="10" stroke="#0b6b3a" strokeWidth="2" /></svg>Renewal year</span>
       </div>
     </div>
   )

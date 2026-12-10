@@ -139,7 +139,7 @@ function PartsList({ cid, parts, f, onLocate }: { cid: string; parts: PartInfo[]
                   {p.delayed && <span className="ml-1.5 font-sans text-major-ink">· +{p.eta?.delay_days} d</span>}</span>
                 </span>
                 <span className="w-[64px] shrink-0">
-                  <span className="block h-1.5 overflow-hidden rounded-full bg-rule"><span className="block h-full rounded-full transition-[width] duration-700" style={{ width: `${p.progress * 100}%`, background: p.status === 'complete' ? '#3f7d4e' : '#1554c0' }} /></span>
+                  <span className="block h-1.5 overflow-hidden rounded-full bg-rule"><span className="block h-full rounded-full transition-[width] duration-700" style={{ width: `${p.progress * 100}%`, background: p.status === 'complete' ? '#3f7d4e' : '#0b6b3a' }} /></span>
                 </span>
                 <span className="num w-9 shrink-0 text-right text-[12px] font-semibold text-ink">{Math.round(p.progress * 100)}%</span>
               </button>

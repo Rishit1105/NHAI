@@ -92,7 +92,7 @@ export default function Corridors() {
               </g>) })}
             {labels.map(l => { const on = hot === l.id || zoom === l.id; return (
               <g key={l.id} className="cursor-pointer" onMouseEnter={() => setHot(l.id)} onMouseLeave={() => setHot(null)} onClick={() => setZoom(zoom === l.id ? null : l.id)}>
-                <path d={`M${l.px} ${l.py}L${l.x} ${l.y}`} stroke="#fff" strokeOpacity=".7" /><rect x={l.x} y={l.y - 11} width={l.name.length * 8 + 16} height="22" rx="2" fill={on ? '#f08c00' : '#0f1d33'} /><text x={l.x + 8} y={l.y + 4.5} fontSize="13" fontWeight="600" fill="#fff">{l.name}</text>
+                <path d={`M${l.px} ${l.py}L${l.x} ${l.y}`} stroke="#fff" strokeOpacity=".7" /><rect x={l.x} y={l.y - 11} width={l.name.length * 8 + 16} height="22" rx="2" fill={on ? '#f2b705' : '#1c1917'} /><text x={l.x + 8} y={l.y + 4.5} fontSize="13" fontWeight="600" fill="#fff">{l.name}</text>
               </g>) })}
           </svg>
         ) : <div className="absolute inset-0 grid place-items-center text-[14px] text-white/80">Loading the map…</div>}

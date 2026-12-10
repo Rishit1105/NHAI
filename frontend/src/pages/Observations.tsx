@@ -69,7 +69,7 @@ export default function Observations() {
           <div className="mt-3 grid grid-cols-3 gap-1 rounded-lg bg-sheet-2 p-1" role="tablist" aria-label="View">
             {([['all', 'Findings', review.observations.length], ['issues', 'Issues', review.groups?.length ?? 0], ['evidence', 'Needs evidence', review.observations.filter(o => o.grounding?.complete === false).length]] as const).map(([k, l, n]) => (
               <button key={k} role="tab" aria-selected={view === k} onClick={() => set('view', k)}
-                className={`flex h-8 items-center justify-center gap-1.5 rounded-md text-[12px] font-semibold transition-colors ${view === k ? 'bg-gradient-to-r from-[#7b4dff] to-[#c04dff] text-white shadow' : 'text-ink-2 hover:bg-sheet'}`}>
+                className={`flex h-8 items-center justify-center gap-1.5 rounded-md text-[12px] font-semibold transition-colors ${view === k ? 'bg-ink text-white' : 'text-ink-2 hover:bg-sheet'}`}>
                 <T>{l}</T><span className={`num rounded-full px-1.5 text-[10.5px] ${view === k ? 'bg-white/25' : 'bg-rule'}`}>{n}</span>
               </button>
             ))}
@@ -105,7 +105,7 @@ export default function Observations() {
                   <span className="absolute left-[18px] top-[15px]"><SevGlyph s={g.severity} size={11} /></span>
                   <div className="flex items-start gap-2">
                     <div className="min-w-0 flex-1 text-[13.5px] font-semibold leading-snug text-ink">{g.count > 1 ? g.rule_title : g.title}</div>
-                    {g.count > 1 && <span className="num shrink-0 rounded-full bg-gradient-to-r from-[#ff4d6d] to-[#ff9a3d] px-2 py-0.5 text-[11px] font-bold text-white">×{g.count}</span>}
+                    {g.count > 1 && <span className="num shrink-0 rounded-full bg-saf px-2 py-0.5 text-[11px] font-bold text-ink">×{g.count}</span>}
                   </div>
                   <div className="mt-1 flex items-center gap-2 text-[12px] text-ink-3">
                     <span className="ch">{g.ch_from !== null ? fmtRange(g.ch_from, g.ch_to) : g.rule_id}</span>
@@ -322,7 +322,7 @@ function Details({ o, fix, onTwin }: { o: Observation; fix: Fix | null; onTwin: 
       <dl className="grid grid-cols-[96px_1fr] gap-x-3 gap-y-1.5 text-[12px]">
         {facts.map(([k, v]) => <div key={k} className="contents"><dt className="text-ink-3">{k}</dt><dd className="text-ink">{v}</dd></div>)}
       </dl>
-      {o.severity_why && <div className="rounded-xl border border-rule p-3" style={{ background: 'linear-gradient(135deg, color-mix(in srgb, #7b4dff 7%, transparent), transparent 60%)' }}>
+      {o.severity_why && <div className="rounded-xl border border-rule bg-sheet-2 p-3">
         <div className="text-[11.5px] font-semibold text-ink-3"><T>Why this severity</T></div>
         <p className="mt-1 text-[12.5px] leading-relaxed text-ink-2"><b className="text-ink">{o.severity_why.severity}</b>: {o.severity_why.meaning}.</p>
         {o.severity_why.margin && <p className="num mt-1 text-[12px] text-ink-2">Found {o.severity_why.margin.found}, required {o.severity_why.margin.required}: {o.severity_why.margin.difference > 0 ? '+' : ''}{o.severity_why.margin.difference} ({o.severity_why.margin.percent > 0 ? '+' : ''}{o.severity_why.margin.percent}%).</p>}

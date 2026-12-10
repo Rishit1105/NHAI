@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion } from 'motion/react'
 import { ArrowUpRight, Search } from 'lucide-react'
-import { WORKSPACES, accentOf } from '@/components/nav'
+import { WORKSPACES } from '@/components/nav'
 import { PageHeader, T } from '@/components/Common'
 import { useT } from '@/lib/i18n'
 import { dur, ease, stagger } from '@/lib/motion'
@@ -50,17 +50,17 @@ export default function Features() {
           <span className="num text-[12px] text-ink-3">{n}</span>
         </label>
         <div className="flex flex-wrap gap-1.5" role="group" aria-label={t('Problem statement area')}>
-          <button className={`chip !h-8 !px-3 ${ps === null ? '!border-transparent !bg-gradient-to-r !from-[#2f7bff] !to-[#8a4dff] !text-white' : ''}`} aria-pressed={ps === null} onClick={() => setPs(null)}><T>Everything</T></button>
+          <button className={`chip !h-8 !px-3 ${ps === null ? '!border-ink !bg-ink !text-white' : ''}`} aria-pressed={ps === null} onClick={() => setPs(null)}><T>Everything</T></button>
           {PS.map(p => (
-            <button key={p.key} className={`chip !h-8 !px-3 ${ps === p.key ? '!border-transparent !bg-gradient-to-r !from-[#2f7bff] !to-[#8a4dff] !text-white' : 'hover:border-reg'}`} aria-pressed={ps === p.key} onClick={() => setPs(ps === p.key ? null : p.key)}>{t(p.label)}</button>
+            <button key={p.key} className={`chip !h-8 !px-3 ${ps === p.key ? '!border-ink !bg-ink !text-white' : 'hover:border-reg'}`} aria-pressed={ps === p.key} onClick={() => setPs(ps === p.key ? null : p.key)}>{t(p.label)}</button>
           ))}
         </div>
       </div>
 
       {groups.map((g, gi) => (
-        <section key={g.key} className="mb-8" style={{ ['--a' as string]: accentOf(g.beyond ? 'beyond' : g.key)[0], ['--b' as string]: accentOf(g.beyond ? 'beyond' : g.key)[1] } as React.CSSProperties}>
+        <section key={g.key} className="mb-8">
           <div className="mb-3 flex items-baseline gap-3">
-            <span className="grid h-7 w-7 translate-y-[5px] place-items-center rounded-lg text-white" style={{ background: 'linear-gradient(135deg, var(--a), var(--b))' }}><g.icon size={15} /></span>
+            <g.icon size={17} className="translate-y-[2px] text-reg" />
             <h2 className="text-[17px] font-semibold tracking-[-0.015em] text-ink">{t(g.title)}</h2>
             <span className="text-[12.5px] text-ink-3">{t(g.sub)}</span>
           </div>
@@ -71,7 +71,7 @@ export default function Features() {
                 <motion.div key={it.to} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: dur.ui, ease: ease.out, delay: stagger(i) }}>
                   <Link to={it.to} className="feat-card group relative flex h-full flex-col overflow-hidden rounded-xl border border-rule bg-sheet p-4 no-underline shadow-[0_1px_2px_rgba(15,29,51,.04)] transition-[border-color,box-shadow,transform] hover:-translate-y-0.5 hover:border-reg hover:shadow-[0_10px_28px_-14px_rgba(21,84,192,.45)]">
                     <div className="flex items-start gap-3">
-                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-white shadow-[0_6px_14px_-6px_var(--a)] transition-transform group-hover:scale-110 group-hover:-rotate-6" style={{ background: 'linear-gradient(135deg, var(--a), var(--b))' }}><it.icon size={19} /></span>
+                      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-rule bg-sheet-2 text-ink-2 transition-colors group-hover:border-reg group-hover:bg-reg group-hover:text-white"><it.icon size={18} /></span>
                       <span className="min-w-0 flex-1">
                         <span className="block text-[14px] font-semibold text-ink">{t(it.label)}</span>
                         <span className="mt-0.5 block text-[12.5px] leading-snug text-ink-3">{t(it.sub)}</span>

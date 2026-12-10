@@ -22,7 +22,7 @@ function RadiusChart({ hcr }: { hcr: H[] }) {
   const y = (r: number) => T + (1 - (Math.log10(Math.max(150, Math.min(20000, r))) - lo) / (hi - lo)) * (Hh - T - B)
   const { tip, setTip } = useTip()
   const ref = useRef<HTMLDivElement>(null)
-  const col = (r: number) => (r < 250 ? '#b3261e' : r < 400 ? '#e8710a' : '#1554c0')
+  const col = (r: number) => (r < 250 ? '#b3261e' : r < 400 ? '#e8710a' : '#0b6b3a')
   return (
     <div ref={ref} className="relative">
       <svg viewBox={`0 0 ${W} ${Hh}`} className="block h-[250px] w-full" preserveAspectRatio="none">
@@ -58,11 +58,11 @@ function ProfileChart({ vcr }: { vcr: V[] }) {
     <div ref={ref} className="relative">
       <svg viewBox={`0 0 ${W} ${Hh}`} className="block h-[230px] w-full" preserveAspectRatio="none">
         {ticks.map(v => <line key={v} x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke="var(--color-rule)" vectorEffect="non-scaling-stroke" />)}
-        <path d={`M${x(pts[0].pvi)},${Hh - B} ` + pts.map(p => `L${x(p.pvi)},${y(p.elev)}`).join(' ') + ` L${x(pts[pts.length - 1].pvi)},${Hh - B}Z`} fill="#1554c0" opacity={0.06} />
+        <path d={`M${x(pts[0].pvi)},${Hh - B} ` + pts.map(p => `L${x(p.pvi)},${y(p.elev)}`).join(' ') + ` L${x(pts[pts.length - 1].pvi)},${Hh - B}Z`} fill="#0b6b3a" opacity={0.06} />
         {pts.slice(0, -1).map((p, i) => {
           const q = pts[i + 1]
           const g = Math.abs(((q.elev - p.elev) / (q.pvi - p.pvi)) * 100)
-          const c = g > 3.3 + 1e-6 ? '#b3261e' : g > 2.5 + 1e-6 ? '#e8710a' : '#1554c0'
+          const c = g > 3.3 + 1e-6 ? '#b3261e' : g > 2.5 + 1e-6 ? '#e8710a' : '#0b6b3a'
           return <line key={i} x1={x(p.pvi)} y1={y(p.elev)} x2={x(q.pvi)} y2={y(q.elev)} stroke={c} strokeWidth={2} vectorEffect="non-scaling-stroke"
             onMouseEnter={e => { const r = ref.current!.getBoundingClientRect(); setTip({ x: e.clientX - r.left, y: e.clientY - r.top, html: <><b className="ch">{fmtCh(p.pvi)} → {fmtCh(q.pvi)}</b><br />grade {g.toFixed(2)}%<br />FRL {p.elev.toFixed(2)} → {q.elev.toFixed(2)} m</> }) }}
             onMouseLeave={() => setTip(null)} />
