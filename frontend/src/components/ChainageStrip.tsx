@@ -52,9 +52,9 @@ export function ChainageStrip({ model, state, focus, half = 1600, onFocus, selec
         onMouseMove={e => { const r = ref.current!.getBoundingClientRect(); setHover({ x: e.clientX - r.left, ch: pick(e) }) }}
         onMouseLeave={() => setHover(null)}>
         {/* view window */}
-        <rect x={X(a)} y={4} width={Math.max(2, X(b) - X(a))} height={84} fill="#1f5f94" opacity={0.08} />
-        <line x1={X(a)} x2={X(a)} y1={4} y2={88} stroke="#1f5f94" strokeWidth={1.2} vectorEffect="non-scaling-stroke" />
-        <line x1={X(b)} x2={X(b)} y1={4} y2={88} stroke="#1f5f94" strokeWidth={1.2} vectorEffect="non-scaling-stroke" />
+        <rect x={X(a)} y={4} width={Math.max(2, X(b) - X(a))} height={84} fill="#1554c0" opacity={0.08} />
+        <line x1={X(a)} x2={X(a)} y1={4} y2={88} stroke="#1554c0" strokeWidth={1.2} vectorEffect="non-scaling-stroke" />
+        <line x1={X(b)} x2={X(b)} y1={4} y2={88} stroke="#1554c0" strokeWidth={1.2} vectorEffect="non-scaling-stroke" />
 
         {/* pavement bands at true extent */}
         <rect x={PADL} y={rowY.prog - 6} width={W - PADL - PADR} height={12} fill="var(--color-rule)" />
@@ -71,7 +71,7 @@ export function ChainageStrip({ model, state, focus, half = 1600, onFocus, selec
           const p = sp.get(s.id) ?? 0
           const w = Math.max(big ? 2.2 : 0.8, X(s.ch + s.length / 2) - X(s.ch - s.length / 2))
           return <rect key={s.id} x={X(s.ch) - w / 2} y={rowY.str - (big ? 6 : 3)} width={w} height={big ? 12 : 6} rx={0.6}
-            fill={p >= 1 ? '#1f5f94' : p > 0 ? '#7f9ec7' : '#c3ccd6'} />
+            fill={p >= 1 ? '#1554c0' : p > 0 ? '#7f9ec7' : '#c3ccd6'} />
         })}
         {/* observations at true extent */}
         <line x1={PADL} x2={W - PADR} y1={rowY.obs} y2={rowY.obs} stroke="var(--color-rule)" vectorEffect="non-scaling-stroke" />

@@ -14,7 +14,7 @@ type Spans = [number, number][]
 interface Gad { page: number; kind: string | null; ch: number | null; fields: Record<string, { value: any }>; ev: { file: string } }
 const list = (s: Spans) => s.flatMap(([n, L]) => Array<number>(Math.round(n)).fill(L))
 const txt = (s?: Spans | null) => (s?.length ? s.map(([n, L]) => `${n} × ${L} m`).join(' + ') : 'Not given')
-const PART = { foundation: ['Foundations', '#857f70'], sub: ['Piers and abutments', '#c4bdac'], deck: ['Deck', '#dcd6c7'], wear: ['Road surface', '#33383b'], barrier: ['Crash barriers', '#e2641a'] } as const
+const PART = { foundation: ['Foundations', '#857f70'], sub: ['Piers and abutments', '#c4bdac'], deck: ['Deck', '#dcd6c7'], wear: ['Road surface', '#33383b'], barrier: ['Crash barriers', '#f08c00'] } as const
 type PartKey = keyof typeof PART
 
 export default function Bridge({ cid, model }: { cid: string; model: TwinModel }) {
@@ -81,7 +81,7 @@ function Model({ spans, under, water, clearance, given, apart, hot, onHot }: { g
   const L = spans.reduce((a, b) => a + b, 0), W = 25, H = clearance
   const joints = [-L / 2]; for (const s of spans) joints.push(joints[joints.length - 1] + s)
   const piers = under ? [joints[0], joints[joints.length - 1]] : joints
-  const mat = (k: PartKey) => <meshStandardMaterial color={hot === k ? '#e2641a' : PART[k][1]} roughness={0.85} />
+  const mat = (k: PartKey) => <meshStandardMaterial color={hot === k ? '#f08c00' : PART[k][1]} roughness={0.85} />
   const on = (k: PartKey) => ({ onPointerOver: (e: { stopPropagation: () => void }) => { e.stopPropagation(); onHot(k) }, onPointerOut: () => onHot(null) })
   const depth = Math.max(1, Math.min(2.4, Math.max(...spans) / 16))
   return (
@@ -95,9 +95,9 @@ function Model({ spans, under, water, clearance, given, apart, hot, onHot }: { g
         : <group key={x} position={[x, 0, 0]}>{[-8, -2.7, 2.7, 8].map(z => <mesh key={z} position={[0, 0.9 + (H - 1) / 2, z]} castShadow><cylinderGeometry args={[0.7, 0.7, H - 1, 18]} />{mat('sub')}</mesh>)}<mesh position={[0, 0.4 + H, 0]} castShadow><boxGeometry args={[2, 1, W - 1]} />{mat('sub')}</mesh></group>)}</Lift></group>
       <group {...on('deck')}><Lift y={apart * 16}>{spans.map((s, i) => <RoundedBox key={i} args={[s - 0.15, depth, W]} radius={0.12} position={[joints[i] + s / 2, 0.9 + H + depth / 2, 0]} castShadow receiveShadow>{mat('deck')}</RoundedBox>)}</Lift></group>
       <group {...on('wear')}><Lift y={apart * 22}><mesh position={[0, 1 + H + depth, 0]} receiveShadow><boxGeometry args={[L, 0.16, W - 1.6]} />{mat('wear')}</mesh>
-        {Array.from({ length: Math.floor(L / 9) }, (_, i) => [-5.6, 5.6].map(z => <mesh key={`${i}${z}`} position={[-L / 2 + 3 + i * 9, 1.1 + H + depth, z]}><boxGeometry args={[3, 0.03, 0.18]} /><meshBasicMaterial color="#f4f2eb" /></mesh>))}</Lift></group>
+        {Array.from({ length: Math.floor(L / 9) }, (_, i) => [-5.6, 5.6].map(z => <mesh key={`${i}${z}`} position={[-L / 2 + 3 + i * 9, 1.1 + H + depth, z]}><boxGeometry args={[3, 0.03, 0.18]} /><meshBasicMaterial color="#ffffff" /></mesh>))}</Lift></group>
       <group {...on('barrier')}><Lift y={apart * 26}>{[-W / 2 + 0.4, 0, W / 2 - 0.4].map(z => <mesh key={z} position={[0, 1.6 + H + depth, z]} castShadow><boxGeometry args={[L, 1.1, 0.4]} />{mat('barrier')}</mesh>)}</Lift></group>
-      <group position={[under ? 0 : joints[0] + spans[0] / 2, 0, W / 2 + 2]}><mesh position={[0, 0.9 + H / 2, 0]}><boxGeometry args={[0.1, H, 0.1]} /><meshBasicMaterial color="#1f5f94" /></mesh>
+      <group position={[under ? 0 : joints[0] + spans[0] / 2, 0, W / 2 + 2]}><mesh position={[0, 0.9 + H / 2, 0]}><boxGeometry args={[0.1, H, 0.1]} /><meshBasicMaterial color="#1554c0" /></mesh>
         <Label position={[0.6, 0.9 + H / 2, 0]} text={`${H.toFixed(1)} m${given ? '' : ' (assumed)'}`} scale={2.4 + L / 60} /></group>
     </group>
   )

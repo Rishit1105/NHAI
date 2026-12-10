@@ -199,10 +199,10 @@ function PartMarks({ cl, parts, a, b, surface, hi, current }: { cl: Centreline; 
     <group>
       <instancedMesh ref={ref} args={[undefined, undefined, 400]} castShadow>
         <boxGeometry args={[0.35, 3.2, 0.35]} />
-        <meshStandardMaterial color="#1f5f94" emissive="#1f5f94" emissiveIntensity={0.25} roughness={0.5} />
+        <meshStandardMaterial color="#1554c0" emissive="#1554c0" emissiveIntensity={0.25} roughness={0.5} />
       </instancedMesh>
       {current && <EdgeRails cl={cl} a={current.from} b={current.to} surface={surface} />}
-      {hp && hp.pid !== current?.pid && <SpanBand cl={cl} a={Math.max(a, hp.from)} b={Math.min(b, hp.to)} surface={surface} color="#1f5f94" />}
+      {hp && hp.pid !== current?.pid && <SpanBand cl={cl} a={Math.max(a, hp.from)} b={Math.min(b, hp.to)} surface={surface} color="#1554c0" />}
     </group>
   )
 }

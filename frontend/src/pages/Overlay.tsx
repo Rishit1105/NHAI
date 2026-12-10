@@ -73,20 +73,20 @@ export default function Overlay() {
           {tiles.map(t => <img key={t.k} src={`/api/tiles/imagery/${t.k}`} alt="" draggable={false} className="absolute max-w-none" style={{ left: t.l, top: t.t, width: 256.5, height: 256.5 }} />)}
           <svg className="absolute inset-0 h-full w-full" aria-label={`Map at ${fmtCh(here)}`}>
             <polyline points={line.map(p => p.join(',')).join(' ')} fill="none" stroke="#fff" strokeWidth={7} strokeOpacity={0.85} />
-            <polyline points={line.map(p => p.join(',')).join(' ')} fill="none" stroke="#e2641a" strokeWidth={3} />
+            <polyline points={line.map(p => p.join(',')).join(' ')} fill="none" stroke="#f08c00" strokeWidth={3} />
             {[...(d.forest?.areas ?? []), ...(d.wet?.areas ?? [])].flatMap(a => a.runs.map(r => {
               const seg = d.alignment.filter(p => p[0] >= r.from && p[0] <= r.to).map(p => P(p[1], p[2]))
               return seg.length > 1 && <polyline key={a.osm + r.from} points={seg.map(p => p.join(',')).join(' ')} fill="none" stroke={COLOR[a.kind]} strokeWidth={6} strokeOpacity={0.9}><title>{`${a.name ?? a.kind}: ${fmtCh(r.from)} to ${fmtCh(r.to)}`}</title></polyline>
             }))}
             {d.structures.map(st => { const p = P(st.lat, st.lon); return inView(p) && <g key={st.kind + st.ch} transform={`translate(${p[0]},${p[1]})`}>
-              <rect x={-6} y={-6} width={12} height={12} fill="#1f5f94" stroke="#fff" strokeWidth={1.5} />
-              <text x={9} y={-8} fontSize={11} fontWeight={700} fill="#fff" stroke="#1b2125" strokeWidth={3} paintOrder="stroke">{SHORT[st.kind] ?? st.kind} {fmtCh(st.ch)}</text></g> })}
+              <rect x={-6} y={-6} width={12} height={12} fill="#1554c0" stroke="#fff" strokeWidth={1.5} />
+              <text x={9} y={-8} fontSize={11} fontWeight={700} fill="#fff" stroke="#0f1d33" strokeWidth={3} paintOrder="stroke">{SHORT[st.kind] ?? st.kind} {fmtCh(st.ch)}</text></g> })}
             {d.crossings.map(c => { const p = P(c.lat, c.lon); return inView(p) && <g key={c.osm + c.ch} transform={`translate(${p[0]},${p[1]})`}>
               <circle r={9} fill={c.covered ? '#1e8a5a' : '#c2410c'} stroke="#fff" strokeWidth={2} />
-              <text x={12} y={16} fontSize={11.5} fontWeight={600} fill="#fff" stroke="#1b2125" strokeWidth={3} paintOrder="stroke">{c.name ?? c.type} · {c.kind}</text></g> })}
+              <text x={12} y={16} fontSize={11.5} fontWeight={600} fill="#fff" stroke="#0f1d33" strokeWidth={3} paintOrder="stroke">{c.name ?? c.type} · {c.kind}</text></g> })}
             {d.heritage.map(hh => { const p = P(hh.lat, hh.lon); return inView(p) && <g key={hh.osm} transform={`translate(${p[0]},${p[1]})`}>
               <rect x={-7} y={-7} width={14} height={14} transform="rotate(45)" fill="#7c3aed" stroke="#fff" strokeWidth={1.5} />
-              <text x={12} y={4} fontSize={11.5} fontWeight={600} fill="#fff" stroke="#1b2125" strokeWidth={3} paintOrder="stroke">{hh.name ?? hh.type}</text></g> })}
+              <text x={12} y={4} fontSize={11.5} fontWeight={600} fill="#fff" stroke="#0f1d33" strokeWidth={3} paintOrder="stroke">{hh.name ?? hh.type}</text></g> })}
           </svg>
           <div className="absolute left-3 top-3 flex items-center gap-2 bg-paper/90 px-2.5 py-1.5 text-[12px] text-ink">
             <span className="num font-semibold">{fmtCh(here)}</span>
@@ -95,7 +95,7 @@ export default function Overlay() {
             <button className="btn btn-ghost !px-1.5" onClick={() => setZ(v => Math.min(18, v + 1))} aria-label="Zoom in"><Plus size={14} /></button>
           </div>
           <div className="absolute bottom-2 left-2 flex flex-wrap gap-3 bg-paper/90 px-2.5 py-1 text-[11.5px] text-ink-2">
-            <span className="flex items-center gap-1"><span className="h-2.5 w-2.5 bg-[#1f5f94]" />Schedule B structure</span>
+            <span className="flex items-center gap-1"><span className="h-2.5 w-2.5 bg-[#1554c0]" />Schedule B structure</span>
             <span className="flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full bg-[#c2410c]" />crossing, nothing near</span>
             <span className="flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full bg-[#1e8a5a]" />crossing, structure near</span>
             <span className="flex items-center gap-1"><span className="h-2.5 w-2.5 rotate-45 bg-[#7c3aed]" />heritage</span>

@@ -20,15 +20,15 @@ export function SCurve({ data, today, height = 150 }: { data: { day: number; pla
             <text x={L - 6} y={y(v) + 3.5} fontSize={10} textAnchor="end" fill="#66717e">{v * 100}%</text></g>
         ))}
         <path d={path('planned')} fill="none" stroke="#8b95a0" strokeWidth={2} strokeDasharray="5 4" />
-        <path d={path('actual')} fill="none" stroke="#1f5f94" strokeWidth={2} />
-        <line x1={x(today)} x2={x(today)} y1={T} y2={H - B} stroke="#1f5f94" strokeOpacity={0.35} />
-        <text x={x(today) + 4} y={H - B - 4} fontSize={10} fill="#1f5f94">today</text>
+        <path d={path('actual')} fill="none" stroke="#1554c0" strokeWidth={2} />
+        <line x1={x(today)} x2={x(today)} y1={T} y2={H - B} stroke="#1554c0" strokeOpacity={0.35} />
+        <text x={x(today) + 4} y={H - B - 4} fontSize={10} fill="#1554c0">today</text>
         <text x={L} y={H - 6} fontSize={10} fill="#66717e">day 0</text>
         <text x={W - R} y={H - 6} fontSize={10} textAnchor="end" fill="#66717e">day {Math.round(maxD)}</text>
         {hd && <>
           <line x1={x(hd.day)} x2={x(hd.day)} y1={T} y2={H - B} stroke="#18212d" strokeOpacity={0.25} />
           <circle cx={x(hd.day)} cy={y(hd.planned)} r={4} fill="#fff" stroke="#8b95a0" strokeWidth={2} />
-          {hd.actual !== null && <circle cx={x(hd.day)} cy={y(hd.actual)} r={4} fill="#fff" stroke="#1f5f94" strokeWidth={2} />}
+          {hd.actual !== null && <circle cx={x(hd.day)} cy={y(hd.actual)} r={4} fill="#fff" stroke="#1554c0" strokeWidth={2} />}
         </>}
       </svg>
       {hd && (
@@ -39,7 +39,7 @@ export function SCurve({ data, today, height = 150 }: { data: { day: number; pla
         </div>
       )}
       <div className="mt-1 flex gap-4 text-[11px] text-ink-2">
-        <span className="flex items-center gap-1.5"><svg width="18" height="4"><line x1="0" x2="18" y1="2" y2="2" stroke="#1f5f94" strokeWidth="2" /></svg>Actual (simulated feed)</span>
+        <span className="flex items-center gap-1.5"><svg width="18" height="4"><line x1="0" x2="18" y1="2" y2="2" stroke="#1554c0" strokeWidth="2" /></svg>Actual (simulated feed)</span>
         <span className="flex items-center gap-1.5"><svg width="18" height="4"><line x1="0" x2="18" y1="2" y2="2" stroke="#8b95a0" strokeWidth="2" strokeDasharray="5 4" /></svg>Planned</span>
       </div>
     </div>
@@ -47,7 +47,7 @@ export function SCurve({ data, today, height = 150 }: { data: { day: number; pla
 }
 
 /** Horizontal bar with a hover tooltip; value labels in text ink. */
-export function Bar({ value, max = 1, color = '#1f5f94', label, right, title }: { value: number; max?: number; color?: string; label: React.ReactNode; right: React.ReactNode; title?: string }) {
+export function Bar({ value, max = 1, color = '#1554c0', label, right, title }: { value: number; max?: number; color?: string; label: React.ReactNode; right: React.ReactNode; title?: string }) {
   return (
     <div className="group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1" title={title}>
       <div className="truncate text-[12px] text-ink-2">{label}</div>

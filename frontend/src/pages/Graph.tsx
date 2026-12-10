@@ -68,12 +68,12 @@ export default function Graph() {
           const [p, r] = a.col < b.col ? [a, b] : [b, a]
           const x1 = X(p.col) + colW - 30, x2 = X(r.col) - 4, on = focus && near.has(e.from) && near.has(e.to)
           return <path key={i} d={`M${x1},${p.y} C${(x1 + x2) / 2},${p.y} ${(x1 + x2) / 2},${r.y} ${x2},${r.y}`} fill="none"
-            stroke={on ? '#e2641a' : 'var(--color-ink-4)'} strokeOpacity={focus ? (on ? 0.9 : 0.05) : 0.16} strokeWidth={on ? Math.min(3, 0.8 + Math.log2(e.weight + 1) * 0.5) : 0.8} />
+            stroke={on ? '#f08c00' : 'var(--color-ink-4)'} strokeOpacity={focus ? (on ? 0.9 : 0.05) : 0.16} strokeWidth={on ? Math.min(3, 0.8 + Math.log2(e.weight + 1) * 0.5) : 0.8} />
         })}
         {lay.cols.flatMap((c, i) => c.map(n => {
           const p = lay.pos[n.id], dim = focus && !near.has(n.id)
           return <g key={n.id} transform={`translate(${X(i)},${p.y})`} opacity={dim ? 0.25 : 1} className="cursor-pointer" onMouseEnter={() => setHover(n.id)} onClick={() => setPin(v => v === n.id ? null : n.id)}>
-            <rect x={-8} y={-4} width={8} height={8} fill={n.id === focus ? '#e2641a' : n.kind === 'dpr' ? '#1f5f94' : 'var(--color-ink-2)'} />
+            <rect x={-8} y={-4} width={8} height={8} fill={n.id === focus ? '#f08c00' : n.kind === 'dpr' ? '#1554c0' : 'var(--color-ink-2)'} />
             <text x={4} y={4} fontSize={11.5} fill="var(--color-ink)" fontWeight={n.id === focus ? 700 : 400}>{(n.kind === 'rule' ? `${n.label} ${n.title ?? ''}` : n.label).slice(0, n.kind === 'rule' ? 30 : 28)}</text>
             <title>{[n.label, n.title, n.text].filter(Boolean).join('\n')}</title>
           </g>

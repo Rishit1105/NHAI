@@ -33,7 +33,7 @@ function Fit({ cam, target }: { cam: [number, number, number]; target: [number, 
 /** the 3-D stage: a model standing on a drawing sheet */
 export function Stage({ children, cam, target = [0, 0, 0], far = 4000, shadow, label }: { children: React.ReactNode; cam: [number, number, number]; target?: [number, number, number]; far?: number; shadow?: number; label: string }) {
   const dark = useUi(s => s.theme === 'dark')
-  const bg = dark ? '#13181b' : '#e9e6dc'
+  const bg = dark ? '#13181b' : '#f3f5f8'
   return (
     <div className="absolute inset-0" role="img" aria-label={label}>
       <Canvas shadows dpr={[1, 1.5]} camera={{ position: cam, fov: 36, near: 0.5, far }} gl={{ preserveDrawingBuffer: true }}>
@@ -55,8 +55,8 @@ export function Label({ text, position, scale = 1 }: { text: string; position: [
     const c = document.createElement('canvas'), x = c.getContext('2d')!
     const font = '600 44px "Public Sans", sans-serif'
     x.font = font; c.width = Math.ceil(x.measureText(text).width) + 40; c.height = 72
-    x.fillStyle = '#f4f2eb'; x.fillRect(0, 0, c.width, c.height); x.strokeStyle = '#b7b1a1'; x.lineWidth = 3; x.strokeRect(1.5, 1.5, c.width - 3, c.height - 3)
-    x.font = font; x.fillStyle = '#1b2125'; x.textBaseline = 'middle'; x.fillText(text, 20, 38)
+    x.fillStyle = '#ffffff'; x.fillRect(0, 0, c.width, c.height); x.strokeStyle = '#c9d2de'; x.lineWidth = 3; x.strokeRect(1.5, 1.5, c.width - 3, c.height - 3)
+    x.font = font; x.fillStyle = '#0f1d33'; x.textBaseline = 'middle'; x.fillText(text, 20, 38)
     const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace
     return { tex, r: c.width / c.height }
   }, [text])
@@ -121,7 +121,7 @@ export function Band({ rb, width = 2.4, color, colorKey, lift = 0, wall = true, 
 export function Sheet({ size = 260 }: { size?: number }) {
   const dark = useUi(s => s.theme === 'dark')
   return <>
-    <gridHelper key={String(dark)} args={dark ? [size, 26, '#3a4449', '#262e32'] : [size, 26, '#b7b1a1', '#cfcabb']} position={[0, -0.05, 0]} />
+    <gridHelper key={String(dark)} args={dark ? [size, 26, '#3a4449', '#262e32'] : [size, 26, '#c9d2de', '#cfcabb']} position={[0, -0.05, 0]} />
   </>
 }
 

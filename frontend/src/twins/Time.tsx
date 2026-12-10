@@ -36,7 +36,7 @@ export default function Time({ cid, geo, model }: { cid: string; geo: Geometry; 
         <Band rb={rb} color={() => '#6d695d'} colorKey="plain" width={1} wall={false} />
         <Bars rb={rb} model={model} f={f} />
       </Stage>
-      <div className="plate absolute left-3 top-3 grid gap-1 px-3 py-2 text-[12.5px] text-ink-2">{([['#b7b1a1', 'Not started'], ['#e2641a', 'Being built'], ['#2b8a6b', 'Complete'], ['#1f5f94', 'Bridge or culvert']] as const).map(([c, l]) => <span key={l} className="flex items-center gap-2"><span className="h-2.5 w-2.5" style={{ background: c }} />{l}</span>)}<span className="text-ink-3">Taller means more built</span></div>
+      <div className="plate absolute left-3 top-3 grid gap-1 px-3 py-2 text-[12.5px] text-ink-2">{([['#c9d2de', 'Not started'], ['#f08c00', 'Being built'], ['#2b8a6b', 'Complete'], ['#1554c0', 'Bridge or culvert']] as const).map(([c, l]) => <span key={l} className="flex items-center gap-2"><span className="h-2.5 w-2.5" style={{ background: c }} />{l}</span>)}<span className="text-ink-3">Taller means more built</span></div>
     </>}
     bar={<div className="flex items-center gap-3 text-[13px]">
       <button className="btn btn-primary" onClick={() => { if (k >= last) setAt(0); setPlay(p => !p) }}>{play ? <Pause size={15} /> : <Play size={15} />}{play ? 'Pause' : 'Play'}</button>
@@ -64,7 +64,7 @@ function Bars({ rb, model, f }: { rb: Ribbon; model: TwinModel; f: FrameAt }) {
     model.stretches.forEach((s, i) => {
       const p = rb.at((s.from + s.to) / 2), v = f.road[i], h = 0.3 + v * 14
       o.position.set(p.x, p.y + h / 2, p.z); o.rotation.set(0, Math.atan2(p.nx, p.nz), 0); o.scale.set(len, h, 2.2); o.updateMatrix()
-      road.current?.setMatrixAt(i, o.matrix); road.current?.setColorAt(i, c.set(v >= 0.99 ? '#2b8a6b' : v > 0.01 ? '#e2641a' : '#b7b1a1'))
+      road.current?.setMatrixAt(i, o.matrix); road.current?.setColorAt(i, c.set(v >= 0.99 ? '#2b8a6b' : v > 0.01 ? '#f08c00' : '#c9d2de'))
     })
     structs.forEach(({ i, p, s }) => {
       const big = !s.kind.includes('culvert'), h = 0.2 + f.structures[i] * (big ? 9 : 4)
@@ -74,6 +74,6 @@ function Bars({ rb, model, f }: { rb: Ribbon; model: TwinModel; f: FrameAt }) {
   }, [rb, model, f, structs, len])
   return <>
     <instancedMesh ref={road} args={[undefined, undefined, model.stretches.length]} castShadow receiveShadow><boxGeometry /><meshStandardMaterial roughness={0.7} /></instancedMesh>
-    {structs.length > 0 && <instancedMesh ref={st} args={[undefined, undefined, structs.length]} castShadow><cylinderGeometry args={[0.5, 0.5, 1, 12]} /><meshStandardMaterial color="#1f5f94" /></instancedMesh>}
+    {structs.length > 0 && <instancedMesh ref={st} args={[undefined, undefined, structs.length]} castShadow><cylinderGeometry args={[0.5, 0.5, 1, 12]} /><meshStandardMaterial color="#1554c0" /></instancedMesh>}
   </>
 }

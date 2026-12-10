@@ -9,7 +9,7 @@ import { Figures, PageHeader, Stat, openEvidence } from '@/components/Common'
 
 const STATUS: { key: CoverStatus; label: string; means: string; hex: string; mark?: string }[] = [
   { key: 'finding', label: 'Finding', means: 'An observation points at it', hex: '#e8710a' },
-  { key: 'checked', label: 'Checked', means: 'A rule used a value from it', hex: '#1f5f94' },
+  { key: 'checked', label: 'Checked', means: 'A rule used a value from it', hex: '#1554c0' },
   { key: 'extracted', label: 'Extracted, no rule', means: 'A value was taken, but no rule uses it', hex: '#9db8da' },
   { key: 'read', label: 'Read only', means: 'Text was read; no value was taken', hex: '#d3d9d3' },
   { key: 'failed', label: 'Could not read', means: 'It should have been read and was not', hex: '#b3261e', mark: '×' },

@@ -14,7 +14,7 @@ interface Data { old: Side; new: Side; stale: boolean; unrelated: boolean; items
 interface Version { id: string; label: string }
 
 const ORDER: Status[] = ['fixed', 'moved', 'changed', 'open', 'gone', 'unchecked', 'new', 'withdrawn']
-const COL: Record<Status, string> = { fixed: '#2b8a6b', moved: '#8a4fb0', changed: '#e39a1c', open: '#c62f1e', gone: '#8a8677', unchecked: '#b7b1a1', new: '#1f5f94', withdrawn: '#cfcabb' }
+const COL: Record<Status, string> = { fixed: '#2b8a6b', moved: '#8a4fb0', changed: '#e39a1c', open: '#c62f1e', gone: '#8a8677', unchecked: '#c9d2de', new: '#1554c0', withdrawn: '#cfcabb' }
 const SEVS: Severity[] = ['Critical', 'Major', 'Minor', 'Advisory']
 
 /** what the consultant did with each finding between two versions of a DPR */
