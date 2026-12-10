@@ -46,11 +46,16 @@ export function Terrain({ cl, box, zImg, zDem, seg, carve, drop = 0, hole, onRea
       const pos = new Float32Array((nx + 1) * (nz + 1) * 3)
       const uv = new Float32Array((nx + 1) * (nz + 1) * 2)
       const pts = carve ? cl.window(carve.a, carve.b) : []
+      // where elevation tiles are missing, use the existing ground level of the nearest stretch of road
+      const mid = cl.nearest((x0 + x1) / 2, (z0 + z1) / 2)
+      const near = cl.window(mid - 3000, mid + 3000)
+      const flat = near.length ? near.reduce((a, p) => a + p.g, 0) / near.length - 0.3 : 0
       for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) {
         const k = j * (nx + 1) + i
         const x = x0 + (W * i) / nx, z = z0 + (D * j) / nz
         const lon = f.lon(x), lat = f.lat(z)
-        let h = H(lon, lat) - f.base - drop
+        const raw = H(lon, lat)
+        let h = (Number.isFinite(raw) ? raw - f.base : flat) - drop
         if (hole) {
           const m = Math.max(W / nx, D / nz) * 1.05
           if (x > hole[0] + m && x < hole[2] - m && z > hole[1] + m && z < hole[3] - m) h -= 120
