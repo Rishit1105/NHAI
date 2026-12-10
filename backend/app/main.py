@@ -387,6 +387,18 @@ def get_structure(sid: str, cid: str = "nh753b"):
     return {**c, "cid": cid, "synthetic": is_synthetic(cid)}
 
 
+@app.get("/api/twin/{cid}/codecheck")
+def twin_codecheck(cid: str):
+    """curve radii, grades, crest sight lines and underpass envelopes, placed on the road for the 3-D overlay"""
+    from . import codecheck
+    _known(cid)
+    try:
+        ex = current_review(cid)["extracted"]
+    except KeyError:
+        raise HTTPException(404, "no DPR for this corridor")
+    return {**codecheck.build(ex, build_model(cid)["structures"]), "cid": cid, "synthetic": is_synthetic(cid)}
+
+
 @app.get("/api/audit/verify")
 def audit_verify():
     return db.verify()

@@ -58,7 +58,7 @@ Written 10 Dec 2026 after the research in `06_Research_NHAI_Needs.md`. Each feat
 | 35 | Rubber-stamp animation on an officer decision | Presentation | Officer | Planned |
 | 36 | Portfolio heat map: every DPR against every matrix parameter | Scale | HQ | Planned |
 | 37 | Twin that draws the DPR as submitted, with conflict ghosts where documents disagree | PS iii | Committee | Planned |
-| 38 | Code-check overlays in 3-D: radius arcs, gradient bands, sight lines, clearance boxes | PS ii | Committee | Planned |
+| 38 | Code-check overlays in 3-D: radius arcs, gradient bands, sight lines, clearance boxes | PS ii | Committee | Built |
 | 39 | Section cutter: a live cross-section at any chainage from the TCS schedule | PS iii | Officer | Planned |
 | 40 | Fly-through review that stops at each Critical and Major finding, recordable as video | Presentation | Jury, committee | Planned |
 | 41 | Smooth 3-D: pauses off-screen, adaptive resolution, ground when tiles are offline | Usability | Everyone | Built |

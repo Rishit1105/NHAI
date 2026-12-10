@@ -5,7 +5,9 @@ import { ToneMappingMode } from 'postprocessing'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import * as THREE from 'three'
-import { Pause, Play, Crosshair, Tags, MapPin, Users, ArrowRight, Moon, Sun, Sunset } from 'lucide-react'
+import { Pause, Play, Crosshair, Tags, MapPin, Users, ArrowRight, Moon, Sun, Sunset, Ruler, X } from 'lucide-react'
+import { CodeOverlay } from './CodeOverlay'
+import { CODE_COL, type CodeData, type CodeItem } from './codeCheck'
 import type { Overlay, Severity, StoryCam, TwinModel, TwinState } from '@/lib/api'
 import { ShotRig, StoryLayer, overlayAnchor } from './StoryLayer'
 import { useStore, useLiveTwin } from '@/lib/store'
@@ -310,7 +312,16 @@ export function TwinView({ cid, className = '', full = false, part = null, story
   const onScreen = useOnScreen(wrap)
   const surface = useSurface(cl ?? (null as any), scene, m?.structures ?? [])
   const [fly, setFly] = useState(false)
-  const [show, setShow] = useState({ pins: !part && !story, crews: true, labels: !story })
+  const [show, setShow] = useState({ pins: !part && !story, crews: true, labels: !story, code: false })
+  const [code, setCode] = useState<CodeData | null>(null)
+  const [codeKinds, setCodeKinds] = useState<Set<string>>(() => new Set(['radius', 'grade', 'crest', 'envelope']))
+  useEffect(() => {
+    if (!show.code || code) return
+    const c = new AbortController()
+    fetch(`/api/twin/${cid}/codecheck`, { signal: c.signal }).then(r => r.ok ? r.json() : null).then(d => d && setCode(d)).catch(() => {})
+    return () => c.abort()
+  }, [show.code, code, cid])
+  useEffect(() => { setCode(null) }, [cid])
   const [partHover, setPartHover] = useState<string | null>(null)
   const parts = useMemo(() => (m ? buildParts(m, scene) : []), [m, scene])
   const [loading, setLoading] = useState(true)
@@ -409,6 +420,13 @@ export function TwinView({ cid, className = '', full = false, part = null, story
           <div className="mt-1 text-[11px] text-ink-3">{p.o.rule_id} · machine-generated · {p.o.status === 'pending_review' ? 'awaiting test-check' : p.o.status}</div>
         </div>) })
     }
+    if (show.code && code) for (const it of code.items) {
+      if (!codeKinds.has(it.kind) || it.status === 'pass' && it.kind !== 'envelope' || it.to < a || it.from > b) continue
+      const ch = it.at ?? (it.from + it.to) / 2, c = cl.at(ch)
+      const side = it.kind === 'radius' ? 1 : it.kind === 'grade' ? -1 : 0
+      const q = cl.off(c, side * (HW + 5))
+      out.push({ id: 'k' + it.kind + it.from, pos: [q.x, Math.max(c.g, surface.top(ch)) + (it.kind === 'envelope' ? 3 : 6), q.z], z: 15, node: <CodeTag it={it} /> })
+    }
     if (story) {
       const top = (ch: number) => { const c = cl.at(ch); return Math.max(c.g, surface.top(ch)) }
       for (const o of story.overlays) {
@@ -419,7 +437,7 @@ export function TwinView({ cid, className = '', full = false, part = null, story
       }
     }
     return out
-  }, [cl, m, show.labels, show.pins, a, b, pins, pinHover, selectedObs, parts, partHover, part, surface, nav, cid, story])
+  }, [cl, m, show.labels, show.pins, show.code, code, codeKinds, a, b, pins, pinHover, selectedObs, parts, partHover, part, surface, nav, cid, story])
   const [pickedLight, setLight] = useState<Light>('day')
   const light = fixedLight ?? pickedLight
   const L = LIGHT[light]
@@ -472,6 +490,7 @@ export function TwinView({ cid, className = '', full = false, part = null, story
           {show.crews && scene && <Crews cl={cl!} crews={scene.crews} a={a - 300} b={b + 300} surface={surface} />}
           {show.crews && scene && <WorkZones cl={cl!} crews={scene.crews} a={a - 300} b={b + 300} surface={surface} />}
           {show.labels && <PartMarks cl={cl!} parts={parts} a={a - 300} b={b + 300} surface={surface} hi={partHover} current={part} />}
+          {show.code && code && <CodeOverlay cl={cl!} surface={surface} data={code} a={a - 300} b={b + 300} kinds={codeKinds} />}
           {show.pins && <Pins cl={cl!} pins={pins} surface={surface} selected={selectedObs} hover={pinHover} onHover={setPinHover} onSelect={id => selectObs(id)} />}
           <Projector tags={tags} els={tagEls} />
           <Rain on={rain} center={target} />
@@ -521,8 +540,12 @@ export function TwinView({ cid, className = '', full = false, part = null, story
           <button className={`btn btn-sm ${show.pins ? 'btn-ghost text-reg' : 'btn-ghost text-ink-3'}`} title="Observation pins" onClick={() => setShow(s => ({ ...s, pins: !s.pins }))}><MapPin size={14} /></button>
           <button className={`btn btn-sm ${show.crews ? 'btn-ghost text-reg' : 'btn-ghost text-ink-3'}`} title="Crews & plant" onClick={() => setShow(s => ({ ...s, crews: !s.crews }))}><Users size={14} /></button>
           <button className={`btn btn-sm ${show.labels ? 'btn-ghost text-reg' : 'btn-ghost text-ink-3'}`} title="Part tags: every package and structure; click one to open its twin" onClick={() => setShow(s => ({ ...s, labels: !s.labels }))}><Tags size={14} /><span className="hidden sm:inline">Parts</span></button>
+          <button className={`btn btn-sm ${show.code ? 'btn-ghost text-reg' : 'btn-ghost text-ink-3'}`} title="Code checks on the road: curve radii, gradients, sight over crests, underpass clearances" onClick={() => setShow(s => ({ ...s, code: !s.code }))}><Ruler size={14} /><span className="hidden sm:inline">Code checks</span></button>
         </div>
       </div>}
+
+      {show.code && code && !story && <CodePanel data={code} kinds={codeKinds} a={a} b={b} onKinds={setCodeKinds} onClose={() => setShow(s => ({ ...s, code: false }))}
+        onGo={ch => { setFly(false); if (part) setLocalCh(Math.min(b - 40, Math.max(a + 40, ch))); else setFocus(cid, ch) }} />}
 
       {loading && ready && (
         <div className="pointer-events-none absolute inset-0 grid place-items-center">
@@ -663,4 +686,54 @@ function useOnScreen(ref: React.RefObject<HTMLElement | null>) {
     return () => document.removeEventListener('visibilitychange', h)
   }, [])
   return vis && inView
+}
+
+const CODE_KIND: Record<string, { label: string; what: string }> = {
+  radius: { label: 'Curve radius', what: 'ribbon on the outer edge' },
+  grade: { label: 'Gradient', what: 'ribbon on the inner edge, steep grades only' },
+  crest: { label: 'Sight over crests', what: 'line from eye 1.2 m to object 0.15 m' },
+  envelope: { label: 'Underpass clearance', what: 'dashed: required · solid: stated' },
+}
+
+function CodeTag({ it }: { it: CodeItem }) {
+  const c = CODE_COL[it.status]
+  return (
+    <div className="flex flex-col items-center">
+      <div className="whitespace-nowrap rounded-md bg-night/90 px-1.5 py-0.5 text-[10.5px] font-semibold text-white shadow" style={{ boxShadow: `inset 3px 0 0 ${c}` }}>
+        <span className="pl-1">{it.label}</span> <span className="font-normal text-white/60">{it.status === 'fail' ? 'fails' : it.status === 'near' ? 'close' : it.status === 'unknown' ? 'not stated' : 'meets'}</span>
+      </div>
+      <div className="h-3 w-px" style={{ background: c }} />
+    </div>
+  )
+}
+
+/** the overlay's key and the checks in view that fail or come close, each a jump to its place on the road */
+function CodePanel({ data, kinds, a, b, onKinds, onClose, onGo }: { data: CodeData; kinds: Set<string>; a: number; b: number; onKinds: (k: Set<string>) => void; onClose: () => void; onGo: (ch: number) => void }) {
+  const flagged = data.items.filter(i => kinds.has(i.kind) && (i.status === 'fail' || i.status === 'near'))
+  const inView = flagged.filter(i => i.to >= a && i.from <= b)
+  const list = (inView.length ? inView : flagged).slice(0, 8)
+  const toggle = (k: string) => { const n = new Set(kinds); if (n.has(k)) n.delete(k); else n.add(k); onKinds(n) }
+  return (
+    <div className="pointer-events-auto absolute right-3 top-16 z-30 w-[300px] rounded-xl border border-white/10 bg-night/92 p-3 text-white shadow-xl backdrop-blur">
+      <div className="flex items-center justify-between"><span className="text-[12px] font-semibold uppercase tracking-[0.08em] text-white/70">Code checks on the road</span><button onClick={onClose} aria-label="Hide code checks" className="text-white/50 hover:text-white"><X size={14} /></button></div>
+      <div className="mt-2 space-y-1">
+        {Object.entries(CODE_KIND).map(([k, v]) => { const c = data.count[k]; if (!c) return null; return (
+          <button key={k} onClick={() => toggle(k)} className={`flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left ${kinds.has(k) ? 'bg-white/[.08]' : 'opacity-45'}`}>
+            <span className="min-w-0 flex-1"><span className="block text-[12.5px] font-semibold">{v.label}</span><span className="block text-[10.5px] text-white/50">{v.what}</span></span>
+            <span className="flex gap-1.5 text-[11px]">{(['fail', 'near', 'pass'] as const).map(s => c[s] ? <span key={s} className="num flex items-center gap-0.5"><span className="h-2 w-2 rounded-full" style={{ background: CODE_COL[s] }} />{c[s]}</span> : null)}</span>
+          </button>) })}
+      </div>
+      <div className="mt-2 border-t border-white/10 pt-2 text-[10.5px] uppercase tracking-[0.08em] text-white/50">{inView.length ? 'In view' : flagged.length ? 'Elsewhere on the corridor' : 'Nothing fails or comes close'}</div>
+      <ul className="mt-1 max-h-[220px] space-y-0.5 overflow-y-auto">
+        {list.map(i => (
+          <li key={i.kind + i.from}><button onClick={() => onGo(i.at ?? (i.from + i.to) / 2)} className="flex w-full items-baseline gap-2 rounded px-1.5 py-1 text-left hover:bg-white/[.08]">
+            <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: CODE_COL[i.status] }} />
+            <span className="num w-[58px] shrink-0 text-[11px] text-saf">{fmtCh(i.at ?? i.from)}</span>
+            <span className="min-w-0 text-[11.5px] leading-snug"><span className="font-semibold">{i.label}</span> <span className="text-white/60">{i.detail}</span></span>
+          </button></li>
+        ))}
+      </ul>
+      <div className="mt-2 text-[10px] leading-snug text-white/40">Values from the DPR's curve report and Schedule B; limits from {Object.values(data.codes).map(c => c.code).filter((v, i, a) => a.indexOf(v) === i).join(', ')}.</div>
+    </div>
+  )
 }

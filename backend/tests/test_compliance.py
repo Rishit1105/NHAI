@@ -153,3 +153,20 @@ def test_structure_card_on_synthetic():
     assert c.get("/api/structures/nope?cid=nh66").status_code == 404
     # every finding on the card is local, not corridor-wide
     assert all(f["id"] for f in card["findings"])
+
+
+def test_codecheck_overlay():
+    from app.codecheck import build, _ssd_from_k
+    assert round(_ssd_from_k(73.6)) == 180 and round(_ssd_from_k(38.4)) == 130      # the SSDs behind the SP:23 K-values
+    cr = {"hcr": [{"radius": 200.0, "speed": 80.0, "e": 7.0, "start": 0.0, "end": 150.0}, {"radius": 900.0, "speed": 100.0, "e": 5.0, "start": 400.0, "end": 600.0},
+                    {"radius": 300.0, "speed": 80.0, "e": 7.0, "start": 1000.0, "end": 1100.0}, {"radius": 300.0, "speed": 80.0, "e": 7.0, "start": 2000.0, "end": 2100.0}],
+          "vcr": [{"pvi": 0.0, "g_in": None, "g_out": 0.036}, {"pvi": 500.0, "g_in": 0.036, "g_out": -0.02, "K": 30.0, "speed": 80.0}, {"pvi": 900.0, "g_in": -0.02, "g_out": 0.0}]}
+    st = [{"id": "vup-1", "kind": "vup", "ch": 700.0, "spans": [[1, 20.0]], "clearance": 5.0}]
+    o = build({"curve_report": cr, "schedule_b": {"deficiencies": [{"from": 1900.0, "to": 2200.0}]}}, st)
+    by = {(i["kind"], i["from"]): i["status"] for i in o["items"]}
+    assert by[("radius", 0.0)] == "fail" and by[("radius", 400.0)] == "pass"
+    assert by[("radius", 1000.0)] == "fail" and by[("radius", 2000.0)] == "near"     # 300 m: undeclared fails, declared is allowed
+    assert by[("grade", 0.0)] == "fail" and by[("grade", 500.0)] == "pass"
+    crest = next(i for i in o["items"] if i["kind"] == "crest")
+    assert crest["status"] == "fail" and crest["at"] == 500.0 and crest["ssd"] == 130
+    assert next(i for i in o["items"] if i["kind"] == "envelope")["status"] == "fail"     # 5.0 m under a VUP that needs 5.5 m
