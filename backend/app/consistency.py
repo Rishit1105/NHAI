@@ -281,7 +281,7 @@ def link_observations(matrix: dict, observations: list[dict]) -> dict:
     import re
     for r in matrix["rows"]:
         pat = MATCH.get(r["key"])
-        r["obs"] = [o["id"] for o in observations
+        r["obs"] = [] if r["status"] != "conflict" else [o["id"] for o in observations
                     if o["rule_id"] == "CON-08" and r["label"] in o["title"]
                     or (o["rule_id"] in r["covered_by"] and pat and re.search(pat, o["title"], re.I))]
     return matrix
