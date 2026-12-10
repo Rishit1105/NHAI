@@ -93,3 +93,16 @@ def test_tor_checklist_on_synthetic():
     assert st["safety"]["status"] == "missing"            # no synthetic package carries a road safety audit
     assert t["met"] == t["count"]["document"] + t["count"]["section"] and t["of"] == len(t["items"])
     assert all("path" not in w for i in t["items"] for w in i["where"])
+
+
+def test_penalty_bands():
+    from app.penalty import compare
+    def ex(civil, util, pcu):
+        return {"cost_estimate": {"totals": {"c": {"label": "Total Civil Cost", "amount": civil}, "u": {"label": "Utility Shifting Excl GST", "amount": util}}},
+                "dpr_main": {"lane_config": {"pcu": pcu}}}
+    out = compare(ex(100.0, 10.0, 40000), ex(115.0, 10.5, 41000))
+    st = {r["key"]: r["status"] for r in out["rows"]}
+    assert st == {"land": "not_stated", "utility": "within", "civil": "beyond", "traffic": "within"}
+    assert out["beyond"] == 1
+    one = compare(ex(100.0, 10.0, 40000), None)
+    assert {r["key"]: r["status"] for r in one["rows"]}["civil"] == "one_version"

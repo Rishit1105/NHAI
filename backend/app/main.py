@@ -316,6 +316,21 @@ def get_tor(cid: str = "nh753b"):
     return {**out, "cid": cid, "synthetic": is_synthetic(cid)}
 
 
+@app.get("/api/penalty")
+def get_penalty(cid: str = "nh753b", new: str | None = None):
+    """key DPR quantities between two versions, against the consultant contract's tolerance bands"""
+    from . import penalty, revisions
+    vs = revisions.versions(cid)
+    base = vs[0]["id"] if vs else cid
+    other = new or next((v["id"] for v in vs[1:]), None)
+    try:
+        a = current_review(base)["extracted"]
+        b = current_review(other)["extracted"] if other else None
+    except KeyError:
+        raise HTTPException(404, "no DPR for this corridor")
+    return {**penalty.compare(a, b), "old": base, "new": other, "versions": vs, "synthetic": is_synthetic(base)}
+
+
 @app.get("/api/audit/verify")
 def audit_verify():
     return db.verify()

@@ -100,6 +100,7 @@ export default function Revisions() {
           {d && <a className="btn btn-primary" href={`/api/revisions/sheet.csv?old=${d.old.id}&new=${d.new.id}`}><Download size={14} />Compliance sheet</a>}
         </div>
       </header>
+      {pair && <Bands old={pair.old} next={pair.new} />}
       {job && <p role="status" className="mt-3 text-[13px] text-ink-2">{job}…</p>}
       {err && <p role="alert" className="mt-3 border border-crit/40 bg-crit-tint px-3 py-2 text-[13px] text-crit">{err}</p>}
       {list && !pair && !err && <p className="mt-8 text-[13.5px] text-ink-2">There is only one version so far. Upload the consultant's new version to compare it.</p>}
@@ -197,4 +198,55 @@ function Changes({ d }: { d: Data }) {
       </div> })}
     </section>)}
   </div>
+}
+
+interface Band { key: string; what: string; band: number; contract: string; how: string; old: number | null; new: number | null; change: number | null; status: 'within' | 'near' | 'beyond' | 'not_stated' | 'one_version'; old_ev: Evidence | null; new_ev: Evidence | null }
+
+/** key figures between the two versions, against the tolerance bands of the consultant's contract */
+function Bands({ old, next }: { old: string; next: string }) {
+  const [d, setD] = useState<{ rows: Band[]; source: string; beyond: number } | null>(null)
+  useEffect(() => {
+    const c = new AbortController()
+    fetch(`/api/penalty?cid=${old}&new=${next}`, { signal: c.signal }).then(r => r.ok ? r.json() : null).then(setD).catch(() => {})
+    return () => c.abort()
+  }, [old, next])
+  if (!d) return null
+  const fmt = (k: string, v: number | null) => v === null ? '—' : k === 'traffic' ? `${Math.round(v).toLocaleString('en-IN')} PCU` : `₹${(v / 1e7).toLocaleString('en-IN', { maximumFractionDigits: 2 })} Cr`
+  const tone = { within: 'text-ok', near: 'text-major-ink', beyond: 'text-crit', not_stated: 'text-ink-4', one_version: 'text-ink-4' }
+  const word = { within: 'Within band', near: 'Close to band', beyond: 'Beyond band', not_stated: 'Not stated', one_version: 'One version only' }
+  return (
+    <section className="mt-4 rounded-xl border border-rule bg-sheet p-4">
+      <div className="flex flex-wrap items-baseline gap-x-3">
+        <div className="label">Contract tolerance bands</div>
+        <span className="text-[12px] text-ink-3">How far each figure moved between the two versions, against the band in the consultant's contract. A move beyond its band means the figure is not settled. No penalty is computed.</span>
+      </div>
+      <div className="mt-3 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+        {d.rows.map(r => {
+          const pos = r.change === null ? null : Math.max(-1, Math.min(1, r.change / (r.band * 2)))
+          return (
+            <div key={r.key} className="rounded-lg border border-rule bg-sheet-2 p-3">
+              <div className="flex items-baseline justify-between"><span className="text-[13px] font-semibold text-ink">{r.what}</span><span className="num text-[11px] text-ink-3">band ±{Math.round(r.band * 100)}%</span></div>
+              <div className="mt-1 flex items-baseline gap-2">
+                <span className={`num text-[22px] font-semibold ${tone[r.status]}`}>{r.change === null ? '—' : `${r.change > 0 ? '+' : ''}${(r.change * 100).toFixed(1)}%`}</span>
+                <span className={`text-[11.5px] font-semibold ${tone[r.status]}`}>{word[r.status]}</span>
+              </div>
+              {/* the band as a gauge: centre is no change, the shaded part is inside the band */}
+              <svg viewBox="0 0 200 14" className="mt-2 w-full" aria-hidden>
+                <rect x={0} y={5} width={200} height={4} rx={2} fill="#e7e2d8" />
+                <rect x={50} y={5} width={100} height={4} fill="#cfe0d3" />
+                <line x1={100} x2={100} y1={2} y2={12} stroke="#a39b8f" />
+                {pos !== null && <circle cx={100 + pos * 100} cy={7} r={5} fill={r.status === 'beyond' ? '#b3261e' : r.status === 'near' ? '#e8710a' : '#0b6b3a'} stroke="#fff" strokeWidth={1.5} />}
+              </svg>
+              <div className="mt-1.5 grid grid-cols-2 gap-2 text-[11.5px]">
+                <div><div className="text-ink-4">Earlier</div><div className="num text-ink-2">{fmt(r.key, r.old)}</div></div>
+                <div><div className="text-ink-4">New</div><div className="num text-ink-2">{fmt(r.key, r.new)}</div></div>
+              </div>
+              <div className="mt-1.5 text-[11px] leading-snug text-ink-3" title={r.how}>{r.contract}</div>
+            </div>
+          )
+        })}
+      </div>
+      <p className="mt-2 text-[11px] text-ink-4">{d.source}</p>
+    </section>
+  )
 }
