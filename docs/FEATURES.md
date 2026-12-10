@@ -1,6 +1,6 @@
 # Features
 
-**89 of 89 done** (11 of them verified) · 0 in progress · 0 not started. Several are done with stated limits (see the notes)
+**90 of 90 done** (11 of them verified) · 0 in progress · 0 not started. Several are done with stated limits (see the notes)
 
 Verified: tested and checked in the app. Done: built and working, with the limit noted. Drawings and BOQs have only been tested on documents PRAMAAN generated.
 
@@ -132,3 +132,9 @@ Verified: tested and checked in the app. Done: built and working, with the limit
 | 87 | Redesign: design system and components | Done |  |
 | 88 | Redesign: app shell and navigation | Done |  |
 | 89 | Redesign: every page rebuilt | Done | Every page in the new layout, Advisor, Reports, Submission and part pages included |
+
+## v2 · Problem statement first (docs/V2_PLAN.md)
+
+| # | Feature | Status | Note |
+|---|---|---|---|
+| 90 | Cross-document consistency matrix | Done | `/consistency`: 19 parameters (extent, design standards, proposed structures, crust, cost) across 8 documents, every value opens its page or cell. Rule CON-08 raises conflicts no other rule checks (design speed so far). Synthetic DPRs only until the real sample is on this machine |

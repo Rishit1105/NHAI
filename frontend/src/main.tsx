@@ -8,6 +8,7 @@ import { Shell } from './components/Shell'
 const Landing = lazy(() => import('./pages/Landing'))
 const Twins = lazy(() => import('./pages/Twins'))
 const Dashboard = lazy(() => import('./pages/Dashboard'))
+const Consistency = lazy(() => import('./pages/Consistency'))
 const Review = lazy(() => import('./pages/Review'))
 const Coverage = lazy(() => import('./pages/Coverage'))
 const Drawings = lazy(() => import('./pages/Drawings'))
@@ -48,6 +49,7 @@ const router = createBrowserRouter([
     { path: 'app', element: S(Dashboard) },
     { path: 'twins', element: S(Twins) },
     { path: 'twins/:kind', element: S(Twins) },
+    { path: 'consistency', element: S(Consistency) },
     { path: 'review', element: S(Review) },
     { path: 'review/:step', element: S(Review) },
     // earlier deep links land on the matching review step with its full analysis open

@@ -1,9 +1,10 @@
-import { Workflow, ArrowLeftRight, BadgeCheck, BookOpen, Library, Map, Network, Box, CalendarClock, ClipboardCheck, ChartColumn, Database, SlidersHorizontal, FileCheck2, FileSearch, FileText, FolderOpen, GitCompare, Grid3x3, HardHat, LandPlot, Leaf, LayoutDashboard, Lightbulb, MessageSquareQuote, PencilRuler, Route, ShieldAlert, TrendingUp, Users, type LucideIcon } from 'lucide-react'
+import { Table2, Workflow, ArrowLeftRight, BadgeCheck, BookOpen, Library, Map, Network, Box, CalendarClock, ClipboardCheck, ChartColumn, Database, SlidersHorizontal, FileCheck2, FileSearch, FileText, FolderOpen, GitCompare, Grid3x3, HardHat, LandPlot, Leaf, LayoutDashboard, Lightbulb, MessageSquareQuote, PencilRuler, Route, ShieldAlert, TrendingUp, Users, type LucideIcon } from 'lucide-react'
 
 export interface NavItem { to: string; label: string; sub: string; icon: LucideIcon; match?: string[] }
 export const NAV: { title: string; items: NavItem[] }[] = [
   { title: 'Appraise', items: [
     { to: '/app', label: 'Overview', sub: 'The corridor at a glance', icon: LayoutDashboard },
+    { to: '/consistency', label: 'Consistency matrix', sub: 'One parameter, every document', icon: Table2 },
     { to: '/review', label: 'DPR review', sub: 'Run the five checks', icon: FileSearch },
     { to: '/observations', label: 'Observations', sub: 'Findings and officer decisions', icon: ClipboardCheck },
     { to: '/ask', label: 'Ask the DPR', sub: 'Questions answered from its pages', icon: MessageSquareQuote },

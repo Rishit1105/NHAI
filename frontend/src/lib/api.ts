@@ -189,7 +189,21 @@ export interface DprRow {
 export interface ShapPart { base_logodds: number; logodds: number; p: number; base_p: number; rows: { feature: string; label: string; text: string; logodds: number }[]; window?: [number, number] }
 export interface OverrunWhy { cost: ShapPart; time: ShapPart; method: string }
 
+export interface MatrixCell { value: number; display: string; ev: Evidence[]; note: string | null }
+export interface MatrixRow {
+  key: string; group: string; label: string; unit: string; tolerance: number; compare: 'equal' | 'floor'
+  covered_by: string[]; status: 'agree' | 'conflict' | 'single' | 'missing'; odd: string[]; spread: number | null
+  cells: Record<string, MatrixCell>; sources: string[]; obs: string[]
+}
+export interface Matrix {
+  cid: string; synthetic: boolean; package: string; groups: string[]
+  columns: { role: string; label: string; title: string; present: boolean; stated: number }[]
+  rows: MatrixRow[]
+  summary: { parameters: number; compared: number; conflicts: number; agree: number; single: number; missing: number; cells: number; documents: number }
+}
+
 export const api = {
+  consistency: () => j<Matrix>(`/api/consistency?cid=${dprCid}`),
   dprs: () => j<DprRow[]>('/api/dprs'),
   risk: (obs: string) => j<Risk>(`/api/risk/${obs}`),
   reportSummary: () => j<ReportSummary>('/api/report/summary'),

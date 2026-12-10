@@ -28,7 +28,7 @@ export function Mark({ size = 26 }: { size?: number }) {
   )
 }
 
-const DPR_PAGES = ['/review', '/observations', '/documents', '/schedules', '/technical', '/completeness', '/cost', '/drawings', '/coverage', '/safety', '/ask', '/land', '/accuracy']
+const DPR_PAGES = ['/consistency', '/review', '/observations', '/documents', '/schedules', '/technical', '/completeness', '/cost', '/drawings', '/coverage', '/safety', '/ask', '/land', '/accuracy']
 
 export function Shell() {
   useAuthLoad()
