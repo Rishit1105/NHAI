@@ -82,3 +82,14 @@ def test_proofcheck_triage():
     st = {r["id"]: r["status"] for r in out["structures"]}
     assert st == {"a": "in_scope", "b": "check_discharge", "c": "out_of_scope", "e": "unknown"}
     assert out["count"]["in_scope"] == 1 and out["structures"][0]["id"] == "a"
+
+
+def test_tor_checklist_on_synthetic():
+    from fastapi.testclient import TestClient
+    from app.main import app
+    t = TestClient(app).get("/api/tor?cid=nh66").json()
+    st = {i["key"]: i for i in t["items"]}
+    assert st["main"]["status"] == "document" and st["sch_b"]["status"] == "document"
+    assert st["safety"]["status"] == "missing"            # no synthetic package carries a road safety audit
+    assert t["met"] == t["count"]["document"] + t["count"]["section"] and t["of"] == len(t["items"])
+    assert all("path" not in w for i in t["items"] for w in i["where"])

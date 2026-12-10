@@ -301,6 +301,21 @@ def get_proofcheck(cid: str = "nh753b"):
     return {**proofcheck.triage(m["structures"]), "cid": cid, "synthetic": is_synthetic(cid)}
 
 
+@app.get("/api/tor")
+def get_tor(cid: str = "nh753b"):
+    """the package against the deliverables of a DPR consultant's terms of reference"""
+    from . import tor
+    try:
+        r = current_review(cid)
+    except KeyError:
+        raise HTTPException(404, "no DPR for this corridor")
+    out = tor.check(r["package"]["documents"])
+    for it in out["items"]:
+        for w in it["where"]:
+            w.pop("path", None)
+    return {**out, "cid": cid, "synthetic": is_synthetic(cid)}
+
+
 @app.get("/api/audit/verify")
 def audit_verify():
     return db.verify()

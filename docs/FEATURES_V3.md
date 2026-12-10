@@ -24,7 +24,7 @@ Written 10 Dec 2026 after the research in `06_Research_NHAI_Needs.md`. Each feat
 
 | # | Feature | Serves | Who gains | Status |
 |---|---|---|---|---|
-| 14 | DPR completeness against the ToR and the stage checklist (volumes I–IX, chapters, annexures) | PS iv | DPR Cell, PIU | Next |
+| 14 | DPR completeness against the ToR and the stage checklist (volumes I–IX, chapters, annexures) | PS iv | DPR Cell, PIU | Built |
 | 15 | Penalty-band panel: land ±5%, utilities ±10%, cost growth >10%, traffic >25%, as in the consultant contract | PS iv | HQ, contract management | Planned |
 | 16 | Traffic against lanes: design-year PCU against the lane configuration, limits in a rule pack | PS ii | Traffic expert, PATSC | Built |
 | 17 | Proof-check triage: structures that need independent design verification (span ≥ 40 m) with an evidence pack | Dec 2026 NHAI rule | AE/IE, RO, IITs | Built |

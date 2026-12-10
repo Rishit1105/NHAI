@@ -12,6 +12,7 @@ const Features = lazy(() => import('./pages/Features'))
 const Consistency = lazy(() => import('./pages/Consistency'))
 const Compliance = lazy(() => import('./pages/Compliance'))
 const StraightLine = lazy(() => import('./pages/StraightLine'))
+const TorPage = lazy(() => import('./pages/Tor'))
 const Review = lazy(() => import('./pages/Review'))
 const Coverage = lazy(() => import('./pages/Coverage'))
 const Drawings = lazy(() => import('./pages/Drawings'))
@@ -56,6 +57,7 @@ const router = createBrowserRouter([
     { path: 'consistency', element: S(Consistency) },
     { path: 'compliance', element: S(Compliance) },
     { path: 'sld', element: S(StraightLine) },
+    { path: 'tor', element: S(TorPage) },
     { path: 'review', element: S(Review) },
     { path: 'review/:step', element: S(Review) },
     // earlier deep links land on the matching review step with its full analysis open
