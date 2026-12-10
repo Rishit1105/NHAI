@@ -207,8 +207,17 @@ export interface Matrix {
   summary: { parameters: number; compared: number; conflicts: number; agree: number; single: number; missing: number; cells: number; documents: number }
 }
 
+export interface CompItem { id: string; rule_id: string; title: string; severity: Severity; ch_from: number | null; ch_to: number | null; action: string; stage: string; stage_label: string; reply: string; note: string; by: string; updated: number; age_days: number; rounds: number; next: string[] }
+export interface CompBoard { stages: { key: string; label: string; count: number }[]; items: CompItem[]; open: number; closed: number; cid: string; synthetic: boolean }
+
 export const api = {
   consistency: () => j<Matrix>(`/api/consistency?cid=${dprCid}`),
+  compliance: () => j<CompBoard>(`/api/compliance?cid=${dprCid}`),
+  moveCompliance: (id: string, body: { stage: string; reply?: string; note?: string; by?: string }) =>
+    j<{ stage: string }>(`/api/compliance/${id}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }),
+  importReplies: (file: File) => { const f = new FormData(); f.append('cid', dprCid); f.append('file', file); return j<{ replied: string[]; skipped: { id: string; why: string }[] }>('/api/compliance/sheet', { method: 'POST', body: f }) },
+  decideGroup: (obs_ids: string[], status: string, officer: string) =>
+    j<Review[]>('/api/review/group', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ obs_ids, status, officer }) }),
   dprs: () => j<DprRow[]>('/api/dprs'),
   risk: (obs: string) => j<Risk>(`/api/risk/${obs}`),
   reportSummary: () => j<ReportSummary>('/api/report/summary'),

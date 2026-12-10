@@ -1,4 +1,4 @@
-import { Workflow, ArrowLeftRight, BadgeCheck, BookOpen, Library, Map, Network, Box, CalendarClock, ClipboardCheck, ChartColumn, Database, SlidersHorizontal, FileCheck2, FileSearch, FileText, FolderOpen, GitCompare, Grid3x3, HardHat, Inbox, LandPlot, LayoutGrid, Leaf, LayoutDashboard, Lightbulb, MessageSquareQuote, PencilRuler, Route, ScrollText, ShieldAlert, Sparkles, Table2, TrendingUp, Users, Zap, type LucideIcon } from 'lucide-react'
+import { Workflow, ArrowLeftRight, BadgeCheck, BookOpen, Library, Map, Network, Box, CalendarClock, ClipboardCheck, ChartColumn, Database, SlidersHorizontal, FileCheck2, FileSearch, FileText, FolderOpen, GitCompare, Grid3x3, HardHat, Inbox, LandPlot, LayoutGrid, Leaf, LayoutDashboard, Lightbulb, MessageSquareQuote, PencilRuler, Route, ScrollText, ShieldAlert, Sparkles, Table2, TrendingUp, Users, Zap, type LucideIcon, Repeat, Ruler } from 'lucide-react'
 
 export interface NavItem {
   to: string; label: string; sub: string; icon: LucideIcon; match?: string[]
@@ -16,6 +16,7 @@ export const WORKSPACES: Workspace[] = [
     { to: '/corridors', label: 'Corridors', sub: 'Every DPR loaded', icon: Route },
   ] },
   { key: 'review', title: 'Review', sub: 'The five checks, across documents', icon: FileSearch, items: [
+    { to: '/sld', label: 'Straight-line diagram', sub: 'The corridor by chainage', icon: Ruler, ps: 'iii' },
     { to: '/consistency', label: 'Consistency matrix', sub: 'One parameter, every document', icon: Table2, ps: 'iii · iv' },
     { to: '/review', label: 'DPR review', sub: 'Run the five checks', icon: FileSearch, ps: 'i–v' },
     { to: '/drawings', label: 'Drawings', sub: 'GADs and cross sections against the schedules', icon: PencilRuler, ps: 'i · iii' },
@@ -27,6 +28,7 @@ export const WORKSPACES: Workspace[] = [
   ] },
   { key: 'observations', title: 'Observations', sub: 'Findings, evidence and decisions', icon: ClipboardCheck, items: [
     { to: '/observations', label: 'Observation register', sub: 'Findings and officer decisions', icon: ClipboardCheck, match: ['/observations', '/story'], ps: 'v' },
+    { to: '/compliance', label: 'Compliance loop', sub: 'Memo, reply, verify, close', icon: Repeat, ps: 'v' },
     { to: '/advisor', label: 'Advisor', sub: 'Options to fix a finding', icon: Lightbulb, ps: 'v' },
   ] },
   { key: 'automate', title: 'Rules', sub: 'Codes, circulars and rule packs', icon: Zap, items: [

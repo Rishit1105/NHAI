@@ -25,7 +25,9 @@ export default function Agents() {
   const [filter, setFilter] = useState<Crit['verdict'] | 'all'>('all')
   const t = useRef(0)
   useEffect(() => () => clearTimeout(t.current), [])
-  useEffect(() => { setRun(null); clearTimeout(t.current) }, [cid])
+  const startRef = useRef<() => void>(() => {})
+  // the run is quick and repeatable, so it starts as the page opens instead of leaving the page empty
+  useEffect(() => { setRun(null); clearTimeout(t.current); const k = window.setTimeout(() => startRef.current(), 300); return () => clearTimeout(k) }, [cid])
   const poll = (id: string) => fetch(`/api/agents/run/${id}`).then(r => r.json()).then((r: Run) => { setRun(r); if (r.status === 'running') t.current = window.setTimeout(() => poll(id), 400) })
   const start = async () => {
     const r = await fetch(`/api/agents/run?cid=${cid}`, { method: 'POST' })
@@ -33,6 +35,7 @@ export default function Agents() {
     if (!r.ok) { toast(x.detail ?? 'The run did not start.', { tone: 'bad' }); return }
     poll(x.id)
   }
+  useEffect(() => { startRef.current = start })
   const crit: Crit[] = run?.steps.find(s => s.agent === 'critic' && s.status === 'done')?.output ?? []
   const shown = crit.filter(c => filter === 'all' || c.verdict === filter)
   const busy = run?.status === 'running'
