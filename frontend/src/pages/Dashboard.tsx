@@ -19,7 +19,7 @@ export default function Dashboard() {
   const st = live[corridorId]
   const nav = useNavigate()
   const c = corridors.find(x => x.id === corridorId)
-  const obs = review?.observations ?? []
+  const obs = useMemo(() => review?.observations ?? [], [review])
   const sel = obs.find(o => o.id === selectedObs)
   const worst = useMemo(() => [...obs].filter(o => o.ch_from !== null).sort((a, b) => RANK[a.severity_final] - RANK[b.severity_final] || b.confidence - a.confidence).slice(0, 4), [obs])
   const gap = st ? (st.physical - st.planned) * 100 : 0

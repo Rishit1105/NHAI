@@ -55,7 +55,7 @@ export default function Coverage() {
   }
 
   return (
-    <div className="mx-auto max-w-[1680px] px-4 py-5 sm:px-6">
+    <div className="mx-auto max-w-[1680px] px-4 pt-5 pb-24 sm:px-6">
       <PageHeader title={data ? <>{part(used)} of the package was used by a check</> : 'Coverage'}>Every page and sheet, coloured by what PRAMAAN did with it. Select one to see its lines.</PageHeader>
       {err ? <div className="panel p-6 text-[13px] text-ink-2">Coverage is not available for this package: {err}</div>
         : !data ? <div className="panel h-[520px] animate-pulse bg-sheet-2" /> : (

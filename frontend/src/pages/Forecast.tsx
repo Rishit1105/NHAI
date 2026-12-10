@@ -61,7 +61,7 @@ export default function Forecast() {
   const late = out ? Math.round(out.delay_months.median) : 0
 
   return (
-    <div className="mx-auto max-w-[1480px] px-5 py-6 sm:px-8">
+    <div className="mx-auto max-w-[1480px] px-5 pt-6 pb-24 sm:px-8">
       <PageHeader title={out ? <>Expected to finish <span className={late > 3 ? 'text-crit' : late > 0 ? 'text-major-ink' : 'text-ok'}>{Math.abs(late) < 1 ? 'on time' : `${Math.abs(late).toFixed(0)} months ${late > 0 ? 'late' : 'early'}`}</span></> : 'Overrun forecast'}>Learned from {info ? info.n_projects.toLocaleString('en-IN') : '…'} real highway projects in MoSPI's monthly reports, using only what the DPR states.</PageHeader>
       {err && <div className="mb-3 rounded-md border border-crit/30 bg-crit-tint px-3 py-2 text-[12.5px] text-crit">{err}</div>}
 

@@ -39,7 +39,7 @@ export default function Features() {
   const offset = groups.map((_, gi) => groups.slice(0, gi).reduce((a, g) => a + g.items.length, 0))
 
   return (
-    <div className="mx-auto max-w-[1400px] px-4 py-5 sm:px-6">
+    <div className="mx-auto max-w-[1400px] px-4 pt-5 pb-24 sm:px-6">
       <PageHeader title="All features">Every part of PRAMAAN on one screen. Search, or pick an area of the problem statement to see the pages that serve it.</PageHeader>
 
       <div className="sticky top-0 z-10 -mx-1 mb-6 flex flex-wrap items-center gap-2 bg-paper/90 px-1 py-2 backdrop-blur">

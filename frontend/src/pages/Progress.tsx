@@ -19,7 +19,8 @@ export default function Progress() {
   const [speed, setSpeed] = useState(0.08)
   const [tab, setTab] = useState<'programme' | 'parts' | 'structures'>('parts')
   const [sc, setSc] = useState<any[]>([])
-  useEffect(() => { api.scurve(corridorId).then(setSc).catch(() => {}) }, [corridorId, Math.floor((st?.day ?? 0) / 5)])
+  const week = Math.floor((st?.day ?? 0) / 5)   // refresh the S-curve every five programme days, not every tick
+  useEffect(() => { api.scurve(corridorId).then(setSc).catch(() => {}) }, [corridorId, week])
   const f = focus[corridorId] ?? m?.meta.ch_start ?? 0
   const structs = useMemo(() => {
     const sp = new Map((st?.structures_state ?? []).map(x => [x.id, x]))

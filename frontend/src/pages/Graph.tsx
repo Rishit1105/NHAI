@@ -33,7 +33,7 @@ export default function Graph() {
     const edges = g.edges.filter(e => pos[e.from] && pos[e.to] && e.rel !== 'checks')
     return { cols, pos, H, edges }
   }, [g])
-  if (q.error) return <div className="mx-auto max-w-[1180px] px-6 pt-6"><Offline what="the knowledge graph" /></div>
+  if (q.error) return <div className="mx-auto max-w-[1180px] px-6 pb-24 pt-6"><Offline what="the knowledge graph" /></div>
   if (!g || !lay) return <div className="p-8 text-[13px] text-ink-3">Loading…</div>
 
   const focus = pin ?? hover

@@ -9,7 +9,7 @@ const OPEN = (o: boolean | null) => o === true ? { t: 'Open', c: 'text-ok' } : o
 
 export default function DataSources() {
   const q = useJson<{ sources: Row[] }>('/api/sources')
-  if (q.error) return <div className="mx-auto max-w-[1180px] px-6 pt-6"><Offline what="the data sources" /></div>
+  if (q.error) return <div className="mx-auto max-w-[1180px] px-6 pb-24 pt-6"><Offline what="the data sources" /></div>
   const rows = q.data?.sources ?? []
   const open = rows.filter(r => r.open === true).length
   return (

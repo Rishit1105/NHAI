@@ -1,5 +1,5 @@
 import { T } from '@/components/Common'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
 import { ArrowLeft, Check, ChevronLeft, ChevronRight, Pause, Play, RotateCcw } from 'lucide-react'

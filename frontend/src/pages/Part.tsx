@@ -30,7 +30,7 @@ export default function Part() {
 
   if (!m) return <div className="p-8 text-[13px] text-ink-3">Loading corridor…</div>
   if (!part) return (
-    <div className="mx-auto max-w-[720px] px-6 py-16">
+    <div className="mx-auto max-w-[720px] px-6 pt-16 pb-24">
       <h1 className={H1}>No part {pid} on this corridor</h1>
       <p className="mt-2 text-[13px] text-ink-3">Codes run RW-001 onward for road packages, and by kind (VUP-, MNB-, BXC-…) for structures.</p>
       <Link to="/progress" className="btn mt-4">Back to Live site</Link>

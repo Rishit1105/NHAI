@@ -34,7 +34,7 @@ export function Mic({ onText, lang }: { onText: (t: string) => void; lang?: 'en'
     m.start(); rec.current = m; setState('rec')
     timer.current = window.setTimeout(() => m.state === 'recording' && m.stop(), 30_000)
   }
-  const stop = () => { clearTimeout(timer.current); rec.current?.state === 'recording' && rec.current.stop() }
+  const stop = () => { clearTimeout(timer.current); if (rec.current?.state === 'recording') rec.current.stop() }
   return (
     <button type="button" className={`btn !h-12 !px-3.5 ${state === 'rec' ? '!border-[#b42318] !text-[#b42318]' : ''}`} disabled={state === 'busy'} onClick={state === 'rec' ? stop : start}
       aria-label={state === 'rec' ? 'Stop recording' : 'Ask by voice'} title="Speak the question. It is turned into text on this machine; no audio leaves it.">

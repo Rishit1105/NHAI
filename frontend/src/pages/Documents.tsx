@@ -60,7 +60,7 @@ export default function Documents() {
   ] : []
 
   return (
-    <div className="mx-auto max-w-[1480px] px-6 py-5">
+    <div className="mx-auto max-w-[1480px] px-6 pt-5 pb-24">
       <PageHeader title="Documents & extraction"
         actions={<>
           <input ref={fileRef} type="file" multiple accept=".pdf,.xlsx,.kmz,.kml,.pptx" className="hidden" onChange={e => upload(e.target.files)} />

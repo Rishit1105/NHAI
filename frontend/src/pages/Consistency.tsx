@@ -40,7 +40,7 @@ export default function Consistency() {
   const s = m?.summary
 
   return (
-    <div className="mx-auto max-w-[1680px] px-4 py-5 sm:px-6">
+    <div className="mx-auto max-w-[1680px] px-4 pt-5 pb-24 sm:px-6">
       <PageHeader
         title={s ? (s.conflicts ? <>{s.conflicts} of {s.compared} parameters disagree across documents</> : <>All {s.compared} compared parameters agree</>) : 'Consistency matrix'}
         actions={<label className="btn btn-sm cursor-pointer select-none"><input type="checkbox" className="accent-[var(--color-crit)]" checked={only} onChange={e => setOnly(e.target.checked)} /> <T>Conflicts only</T></label>}>

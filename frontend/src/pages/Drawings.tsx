@@ -66,7 +66,7 @@ export default function Drawings() {
   }, [cur, field])
 
   return (
-    <div className="mx-auto max-w-[1680px] px-4 py-5 sm:px-6">
+    <div className="mx-auto max-w-[1680px] px-4 pt-5 pb-24 sm:px-6">
       <PageHeader title={sheets && drawn.length > 0 ? `${drawn.length} drawings, ${drawn.filter(s => findings.has(keyOf(s))).length} that disagree` : 'Drawings'}>{sheets && drawn.length > 0 ? <>{drawn.reduce((a, s) => a + Object.keys(s.fields).length, 0)} values read and checked against Schedule B. Scanned sheets read by OCR: {drawn.filter(s => s.source === 'ocr' && s.status === 'read').length}.</> : 'General arrangement drawings and cross sections, checked against Schedule B.'}</PageHeader>
       {note && <div className="mb-3 rounded-lg border border-rule bg-sheet px-3 py-2 text-[12.5px] text-ink-2">{note}</div>}
       {err ? <div className="panel p-6 text-[13px] text-crit">Could not load the drawings: {err}</div>

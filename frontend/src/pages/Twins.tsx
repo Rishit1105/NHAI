@@ -38,7 +38,7 @@ export default function Twins() {
 function Hub() {
   const name = useStore(s => s.corridors.find(c => c.id === s.corridorId)?.name)
   return (
-    <div className="mx-auto max-w-[1320px] px-4 py-8 sm:px-8">
+    <div className="mx-auto max-w-[1320px] px-4 pt-8 pb-24 sm:px-8">
       <h1 className={H1}><T>Digital twins</T></h1>
       <p className="mt-1 text-[15px] text-ink-2">{name ? `Five ways to look at ${name}.` : 'Five ways to look at a corridor.'}</p>
       <div className="mt-7 border-b border-rule-2">

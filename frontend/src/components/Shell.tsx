@@ -52,7 +52,8 @@ function Frame() {
   const pending = review?.observations.filter(o => o.status === 'pending_review').length ?? 0
   const dark = theme === 'dark'
   const page = pageOf(loc.pathname)
-  useEffect(() => { document.title = `${page ? t(page.label) : 'PRAMAAN'} · PRAMAAN` }, [page?.label, lang])
+  const title = page ? t(page.label) : 'PRAMAAN'
+  useEffect(() => { document.title = `${title} · PRAMAAN` }, [title])
 
   const ws = workspaceOf(loc.pathname)
   const launcherOn = isOn(LAUNCHER, loc.pathname)

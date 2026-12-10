@@ -55,7 +55,7 @@ export default function Completeness() {
   ] as [string, number, string, any][] : []
 
   return (
-    <div className="mx-auto max-w-[1480px] px-6 py-5">
+    <div className="mx-auto max-w-[1480px] px-6 pt-5 pb-24">
       <PageHeader title="Completeness & consistency">
         The same quantity appears in several documents. Here they are side by side.
       </PageHeader>

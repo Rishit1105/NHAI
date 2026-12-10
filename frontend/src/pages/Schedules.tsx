@@ -23,7 +23,7 @@ export default function Schedules() {
   const obs = (review?.observations ?? []).filter(o => o.area === 'schedule' && o.ch_from !== null)
 
   return (
-    <div className="mx-auto max-w-[1480px] px-6 py-5">
+    <div className="mx-auto max-w-[1480px] px-6 pt-5 pb-24">
       <PageHeader title="Schedule cross-check" actions={<Link to="/drawings" className="btn btn-sm no-underline"><T>Open drawings</T></Link>}>
         Every document laid on one chainage axis.
       </PageHeader>

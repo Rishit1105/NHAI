@@ -12,7 +12,7 @@ export default function Accuracy() {
   useEffect(() => { load() }, [])
   const areas = b ? Object.entries((b.mutations as any[]).reduce((m: Record<string, { t: number; d: number }>, r) => { const a = (m[r.area] ??= { t: 0, d: 0 }); a.t += r.trials; a.d += r.detected; return m }, {})) : []
   return (
-    <div className="mx-auto max-w-[1280px] px-5 py-6 sm:px-8">
+    <div className="mx-auto max-w-[1280px] px-5 pt-6 pb-24 sm:px-8">
       <div className="flex flex-wrap items-start justify-between gap-4 pt-2">
         <h1 className={H1}><T>Accuracy</T></h1>
         <button className="btn" onClick={() => load(true)} disabled={busy}><RefreshCw size={14} className={busy ? 'animate-spin' : ''} />Run the test again</button>

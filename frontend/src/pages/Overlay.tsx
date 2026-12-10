@@ -47,7 +47,7 @@ export default function Overlay() {
     let i = a.findIndex(p => p[0] >= here); if (i < 0) i = a.length - 1
     return [a[i][1], a[i][2]] as [number, number]
   }, [d, here])
-  if (q.error) return <div className="mx-auto max-w-[1180px] px-6 pt-6"><PageHeader title="Design on imagery">The public map data for this corridor has not been fetched. Run <code className="font-mono">backend/scripts/fetch_osm.py</code> once; the app itself stays offline.</PageHeader><Offline what="the site screens" /></div>
+  if (q.error) return <div className="mx-auto max-w-[1180px] px-6 pb-24 pt-6"><PageHeader title="Design on imagery">The public map data for this corridor has not been fetched. Run <code className="font-mono">backend/scripts/fetch_osm.py</code> once; the app itself stays offline.</PageHeader><Offline what="the site screens" /></div>
   if (!d || !centre) return <div className="p-8 text-[13px] text-ink-3">Loading…</div>
 
   const S = 256 * 2 ** z
@@ -114,13 +114,15 @@ export default function Overlay() {
           </div>
           <ul className="min-h-0 flex-1 divide-y divide-rule overflow-y-auto">
             {issues.map(({ ch: c0, c, h: hh }) => <li key={(c?.osm ?? hh!.osm) + c0}>
-              <button onClick={() => setCh(c0)} className={`block w-full px-3 py-2.5 text-left hover:bg-sheet-2 ${Math.abs(c0 - here) < 30 ? 'bg-sheet-2' : ''}`}>
+              {/* a row that holds its own source link, so it cannot itself be a <button> */}
+              <div role="button" tabIndex={0} onClick={() => setCh(c0)} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setCh(c0) } }}
+                className={`block w-full cursor-pointer px-3 py-2.5 text-left hover:bg-sheet-2 ${Math.abs(c0 - here) < 30 ? 'bg-sheet-2' : ''}`}>
                 <div className="flex items-baseline gap-2"><span className="num text-[12px] text-ink-3">{fmtCh(c0)}</span>
                   <span className="font-semibold text-ink">{c ? `${c.name ?? c.type}` : hh!.name ?? hh!.type}</span>
                   <span className={`ml-auto text-[11.5px] font-semibold ${c ? 'text-crit' : hh!.zone === 'prohibited' ? 'text-crit' : 'text-major-ink'}`}>{c ? c.kind : `${hh!.distance_m} m`}</span></div>
                 <div className="mt-0.5 text-[12px] text-ink-2">{c ? (c.nearest ? <>Nearest listed: {c.nearest.kind} at {fmtCh(c.nearest.ch)}, {c.nearest.gap_m} m away (more than {c.near_m} m){c.nearest.ev && <> · <Src ev={c.nearest.ev} title="Schedule B row">Schedule B</Src></>}</> : 'No structure of this kind in Schedule B')
                   : <>Within the {hh!.zone} area if it is a centrally protected monument. Check with the ASI.</>}</div>
-              </button></li>)}
+              </div></li>)}
             {!issues.length && <li className="px-3 py-4 text-[13px] text-ink-2">Every crossing has a structure near it, and no heritage site is within 300 m.</li>}
           </ul>
           {d.forest && <div className="border-t border-rule-2 px-3 py-2.5">

@@ -25,7 +25,7 @@ export default function Cost() {
   const errSheets = w ? Object.entries((w.formula_errors as any[]).reduce((m: Record<string, number>, e) => { m[e.sheet] = (m[e.sheet] ?? 0) + 1; return m }, {})).sort((a, b) => b[1] - a[1]) : []
 
   return (
-    <div className="mx-auto max-w-[1480px] px-6 py-5">
+    <div className="mx-auto max-w-[1480px] px-6 pt-5 pb-24">
       <PageHeader title="Cost & BOQ">
         The abstract of cost, worked out again and compared with the workbook.
       </PageHeader>

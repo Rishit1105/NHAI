@@ -12,7 +12,7 @@ export default function Exchange() {
   const { corridorId, uploadId } = useStore()
   const cid = uploadId ?? corridorId
   const q = useJson<{ note: string; systems: Sys[] }>(`/api/exchange?cid=${cid}`)
-  if (q.error) return <div className="mx-auto max-w-[1180px] px-6 pt-6"><Offline what="the exchange files" /></div>
+  if (q.error) return <div className="mx-auto max-w-[1180px] px-6 pb-24 pt-6"><Offline what="the exchange files" /></div>
   const d = q.data
   return (
     <div className="mx-auto max-w-[1180px] px-6 pb-24 pt-6">

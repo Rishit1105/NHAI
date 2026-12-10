@@ -86,7 +86,7 @@ export default function Technical() {
   const minKey: Record<string, string> = { BC: 'BC', DBM: 'DBM', 'Reinforced WMM': 'Reinforced WMM', GSB: 'GSB', Subgrade: 'Subgrade' }
 
   return (
-    <div className="mx-auto max-w-[1480px] px-6 py-5">
+    <div className="mx-auto max-w-[1480px] px-6 pt-5 pb-24">
       <PageHeader title="Technical validation">
         Geometry, pavement and structures against the clauses they must meet. Select a flagged curve to open its source row.
       </PageHeader>

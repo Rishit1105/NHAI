@@ -15,10 +15,6 @@ export const HW = 12 // formation half-width (m): 2 × (7.0 m carriageway + 1.5 
 
 export interface Surface { top: (ch: number) => number; stage: (ch: number) => Stage }
 
-const SLOPE: [number, number, number] = [0.3, 0.215, 0.13]
-const TURF: [number, number, number] = [0.15, 0.19, 0.075]
-const SHOULDER: [number, number, number] = [0.6, 0.57, 0.5]
-const MEDIAN: [number, number, number] = [0.72, 0.71, 0.67]
 
 function jitter(c: [number, number, number], s: number): [number, number, number] {
   const n = (Math.sin(s * 12.9898) * 43758.5453) % 1
@@ -26,14 +22,14 @@ function jitter(c: [number, number, number], s: number): [number, number, number
   return [c[0] * k, c[1] * k, c[2] * k]
 }
 
-export function useSurface(cl: Centreline, state: TwinState | null, structures: Structure[]): Surface {
+export function useSurface(cl: Centreline, state: TwinState | null, _structures: Structure[]): Surface {
   return useMemo(() => {
     const ps = progressSampler(state)
     return {
       stage: (ch: number) => ps(ch).stage,
       top: (ch: number) => { const c = cl.at(ch); return topAt(ps(ch).stage, c.frl, c.g) },
     }
-  }, [cl, state, structures])
+  }, [cl, state])
 }
 
 export function Road({ cl, a, b, state, structures, sideRoads, rain = false, dest }: { cl: Centreline; a: number; b: number; state: TwinState | null; structures: Structure[]; sideRoads: SideRoad[]; rain?: boolean; dest?: { name: string; nh: string } }) {

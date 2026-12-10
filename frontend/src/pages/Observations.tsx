@@ -262,11 +262,11 @@ function Details({ o, fix, onTwin }: { o: Observation; fix: Fix | null; onTwin: 
   const facts: [string, ReactNode][] = [
     ['Rule', <><span className="font-mono">{o.rule_id}</span> · {o.rule_title}</>],
     ['Area', o.area_label],
-    ...(o.ch_from !== null ? [['Chainage', <button className="ch inline-flex items-center gap-0.5 hover:text-reg" onClick={onTwin}><MapPin size={11} />{fmtRange(o.ch_from, o.ch_to)}</button>] as [string, ReactNode]] : []),
-    ...(o.extracted !== undefined && o.extracted !== null ? [['In the DPR', <b className="num text-crit">{val(o.extracted)}</b>] as [string, ReactNode]] : []),
-    ...(o.expected !== undefined && o.expected !== null ? [['Required', <b className="num">{val(o.expected)}</b>] as [string, ReactNode]] : []),
+    ...(o.ch_from !== null ? [['Chainage', <button key="ch" className="ch inline-flex items-center gap-0.5 hover:text-reg" onClick={onTwin}><MapPin size={11} />{fmtRange(o.ch_from, o.ch_to)}</button>] as [string, ReactNode]] : []),
+    ...(o.extracted !== undefined && o.extracted !== null ? [['In the DPR', <b key="found" className="num text-crit">{val(o.extracted)}</b>] as [string, ReactNode]] : []),
+    ...(o.expected !== undefined && o.expected !== null ? [['Required', <b key="req" className="num">{val(o.expected)}</b>] as [string, ReactNode]] : []),
     ['Severity', o.severity !== o.severity_final ? `${o.severity_final} (machine: ${o.severity})` : o.severity_final],
-    ['Confidence', <span className="num">{Math.round(o.confidence * 100)}%</span>],
+    ['Confidence', <span key="conf" className="num">{Math.round(o.confidence * 100)}%</span>],
     ['Evidence', `${o.evidence.length} item${o.evidence.length === 1 ? '' : 's'}`],
   ]
   return (

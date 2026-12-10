@@ -318,7 +318,7 @@ export function TwinView({ cid, className = '', full = false, part = null, story
     const xs = pts.map(p => p.x), zs = pts.map(p => p.z)
     const M = part || story ? 520 : 650
     return [Math.min(...xs) - M, Math.min(...zs) - M, Math.max(...xs) + M, Math.max(...zs) + M]
-  }, [cl, a, b])
+  }, [cl, a, b, part, story])
   const boxKey = box?.join(',') ?? ''
   useEffect(() => { setLoading(true) }, [boxKey])
 
