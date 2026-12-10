@@ -122,3 +122,19 @@ def test_clearance_register():
     assert st["irrigation"]["status"] == "unaddressed" and "give 2" in st["irrigation"]["note"]
     assert st["railway"]["status"] == "none" and out["extent"] == {"from": 0, "to": 2000}
     assert out["unaddressed"] == 1
+
+
+def test_chainage_equation():
+    from app.chaineq import build, to_design
+    ex = {"schedule_a": {"length_km": {"value": 20.0, "from": 10000.0, "to": 30000.0},
+                         "minor_bridges": [{"ch": 12000.0}, {"ch": 26000.0}], "culverts": [{"ch": 17000.0}]},
+          "schedule_b": {"extent": {"from": 8000.0, "to": 27500.0},
+                         "realignments": [{"ex_from": 15000.0, "ex_to": 19000.0, "from": 13000.0, "to": 16500.0}],
+                         "recon_bridges": [{"ch": 10020.0}, {"ch": 23490.0}], "recon_culverts": [{"ch": 12010.0}]}}
+    o = build(ex)
+    assert [p["offset"] for p in o["anchors"]] == [-2000.0, -2000.0, -2500.0, -2500.0]
+    assert to_design(25000.0, o["anchors"]) == 22500.0
+    assert o["stretches"][1]["kind"] == "realignment" and o["stretches"][1]["change_m"] == -500
+    r = o["reconcile"]
+    assert r["on_realigned"] == 1 and r["checked"] == 2 and r["matched_same"] == 2
+    assert r["matched_raw_same"] == 0      # by raw chainage the first bridge lands on a culvert, the second on nothing

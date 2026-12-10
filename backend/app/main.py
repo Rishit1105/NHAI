@@ -346,6 +346,17 @@ def get_clearances(cid: str = "nh753b"):
     return {**clearance.register(r["extracted"], r["package"]["documents"], structures), "cid": cid, "synthetic": is_synthetic(cid)}
 
 
+@app.get("/api/chainage-equation")
+def get_chainage_equation(cid: str = "nh753b"):
+    """existing km to design chainage from the DPR's own anchor points, and Schedule A's structures found again in Schedule B"""
+    from . import chaineq
+    try:
+        r = current_review(cid)
+    except KeyError:
+        raise HTTPException(404, "no DPR for this corridor")
+    return {**chaineq.build(r["extracted"]), "cid": cid, "synthetic": is_synthetic(cid)}
+
+
 @app.get("/api/audit/verify")
 def audit_verify():
     return db.verify()
