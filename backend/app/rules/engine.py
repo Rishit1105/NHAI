@@ -597,6 +597,25 @@ def r_speed_decl(ctx, r):
                  ch_from=a, ch_to=b, clause="SP84-T2.1")
 
 
+@rule("CON-08", "Cross-document parameter matrix", "completeness", "SCH-CONSIST",
+      "A parameter stated in two or more documents (design speed, toll plazas and others no other rule compares) has one value in all of them.")
+def r_matrix(ctx, r):
+    from ..consistency import SHORT, build_matrix, describe
+    m = build_matrix(ctx.d)
+    for row in m["rows"]:
+        if row["covered_by"] or row["status"] not in ("agree", "conflict"):
+            continue     # another rule raises these conflicts, or fewer than two documents state the value
+        if check(ctx, r, row["status"] == "agree"):
+            continue
+        cells = row["cells"]
+        odd = ", ".join(SHORT[c] for c in row["odd"])
+        emit(ctx, r, "Major", f"{row['label']} differs across documents ({odd})",
+             f"{row['label']} is stated in {len(cells)} documents with different values: {describe(row)}.",
+             [_ev(c["ev"][0], SHORT[k], c["value"]) for k, c in cells.items() if c["ev"]],
+             extracted={SHORT[k]: c["value"] for k, c in cells.items()}, expected="one value in every document",
+             action=f"Confirm the correct {row['label'].lower()} and correct {odd}.", tags=[f"matrix:{row['key']}"])
+
+
 # =============================================================================================
 # ii. TECHNICAL VALIDATION
 # =============================================================================================
