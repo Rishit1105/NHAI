@@ -79,3 +79,23 @@ def test_api_links_conflicts_to_their_observations():
     conflicts = [r for r in m["rows"] if r["status"] == "conflict"]
     assert any(r["obs"] for r in conflicts)
     assert client.get("/api/consistency?cid=nope").status_code == 404
+
+
+def test_a_stated_range_agrees_with_values_inside_it(extracted):
+    d = copy.deepcopy(extracted)
+    k = d["dpr_main"]["key_features"]["design_speed"]
+    k.update(raw="80-100 kmph", value=80.0, lo=80.0, hi=100.0)
+    sb = d["schedule_b"]["design_speed"]["value"]
+    r = row(consistency.build_matrix(d), "design_speed")
+    assert r["cells"]["dpr_main"]["display"] == "80–100"
+    assert r["status"] == ("agree" if 80 <= sb <= 100 else "conflict")
+    d["schedule_b"]["design_speed"]["value"] = 120.0
+    r = row(consistency.build_matrix(d), "design_speed")
+    assert r["status"] == "conflict" and "dpr_main" in r["odd"]
+
+
+def test_furniture_and_plan_profile_drawings_are_not_gads(tmp_path):
+    from app.pipeline import classify
+    assert classify(tmp_path / "Corridor Road Furniture Drawing.pdf") == "furniture_drawings"
+    assert classify(tmp_path / "NH 1 - Plan & Profile.pdf") == "plan_profile"
+    assert classify(tmp_path / "GAD Drawings (NE-1).pdf") == "gad_drawings"

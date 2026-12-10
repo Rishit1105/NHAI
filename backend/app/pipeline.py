@@ -22,7 +22,8 @@ NAME_RULES = [
     (r"schedule[\s_-]*d\b", "schedule_d"), (r"tcs\s*schedule", "tcs_schedule"), (r"\btcs\b", "tcs_drawings"),
     (r"main\s*report|draft\s*dpr", "dpr_main"), (r"pavement", "pavement_report"), (r"traffic", "traffic_report"),
     (r"cost\s*estimate|boq|abstract", "cost_estimate"), (r"curve\s*report", "curve_report"),
-    (r"alignment.*\.(kmz|kml)$|\.(kmz|kml)$", "alignment_kml"), (r"\bgads?\b|general\s*arrangement|\bdrawings?\b", "gad_drawings"), (r"patsc.*\.pptx$|\.pptx$", "patsc_ppt"),
+    (r"alignment.*\.(kmz|kml)$|\.(kmz|kml)$", "alignment_kml"), (r"road\s*furniture", "furniture_drawings"),
+    (r"plan\s*(&|and)\s*profile", "plan_profile"), (r"\bgads?\b|general\s*arrangement|\bdrawings?\b", "gad_drawings"), (r"patsc.*\.pptx$|\.pptx$", "patsc_ppt"),
 ]
 CONTENT_RULES = [
     (r"SCHEDULE\s*-\s*A\b.*SITE OF THE PROJECT", "schedule_a"), (r"SCHEDULE\s*[–-]\s*B\b", "schedule_b"),

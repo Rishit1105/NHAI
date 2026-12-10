@@ -30,5 +30,7 @@ DOC_ROLES = {
     "curve_report": "Horizontal & Vertical Curve Reports",
     "alignment_kml": "Design Alignment (KML/KMZ)",
     "patsc_ppt": "PATSC Presentation",
+    "furniture_drawings": "Road Furniture Drawings",
+    "plan_profile": "Plan and Profile Drawings",
     "unknown": "Unclassified document",
 }
