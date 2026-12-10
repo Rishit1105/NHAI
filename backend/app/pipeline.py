@@ -143,13 +143,24 @@ def run_review(folder: Path | None = None, progress=None, files: list[dict] | No
         for o in res["observations"]:
             o["id"] = "OBS-" + hashlib.sha1(f"{cid}|{o['id']}".encode()).hexdigest()[:8].upper()
 
+    # chapter on every piece of evidence, then the seven-point evidence gate and the reason for the severity
+    from . import chapters, grounding
+    try:
+        chapters.annotate(res["observations"], {f["file"]: f["path"] for f in files if f.get("path")})
+    except Exception:  # a heading the outline cannot read never stops a review
+        pass
+    for o in res["observations"]:
+        o["grounding"] = grounding.ground(o)
+        o["severity_why"] = grounding.why(o)
+    groups = grounding.group(res["observations"])
     cover = coverage.build(files, data, tracked, res["observations"])
     total_pages = sum(f.get("pages") or 0 for f in files)
     return {
         "package": {"name": name or "NH-753B sample DPR", "folder": str(folder),
                     "documents": inventory, "pages": total_pages, "cid": cid, "synthetic": is_synthetic(cid)},
         "extracted": _public(data), "coverage": cover,
-        "observations": res["observations"], "rules": res["rules"], "summary": {
+        "observations": res["observations"], "groups": groups, "rules": res["rules"], "summary": {
+            "issues": len(groups), "ungrounded": sum(1 for o in res["observations"] if not o["grounding"]["complete"]),
             **res["summary"], "documents": len(files), "pages": total_pages, "seconds": round(time.time() - t0, 2),
             "entities": sum(sum(x["entities"].values()) for x in inventory)},
     }
