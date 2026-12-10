@@ -28,8 +28,8 @@ Ranked by marks per hour. Items lower down are cut first if time runs out.
 | Phase | Scope | Status |
 |---|---|---|
 | A | Audit, this plan, `.gitignore` fix | Done |
-| C | **Consistency Matrix**: `consistency.py`, `/api/consistency`, `/consistency` page, CON-08 observations, tests | Next |
-| D | Chainage Lanes (extend `ChainageStrip`), observation grouping, evidence gate with 7-dot badge and needs-evidence queue | |
+| C | **Consistency Matrix**: `consistency.py`, `/api/consistency`, `/consistency` page, CON-08 observations, tests | Done |
+| D | Chainage Lanes (extend `ChainageStrip`), observation grouping, evidence gate with 7-dot badge and needs-evidence queue | Next |
 | F | Compliance loop: status, consultant reply, verify and close; reply-sheet xlsx out and in; Kanban board | |
 | B | Five workspaces in the nav, context bar, "Beyond the brief" group; hero strip on new pages only | |
 | H2 | `chapter` in evidence (schema v2), terrain-aware geometry limits | |
