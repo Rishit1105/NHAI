@@ -142,7 +142,9 @@ def get_review(cid: str = "nh753b"):
         rv = reviews.get(o["id"])
         obs.append({**o, "review": rv, "status": rv["status"] if rv else o["status"],
                     "severity_final": (rv or {}).get("severity") or o["severity"]})
+    from . import grounding
     return {"package": r["package"], "summary": r["summary"], "rules": r["rules"], "observations": obs, "cid": cid,
+            "groups": grounding.group(obs),  # regrouped with the officer's decisions, so each issue shows how far it is decided
             "synthetic": is_synthetic(cid)}
 
 

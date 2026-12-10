@@ -66,6 +66,7 @@ function Where({ e, children }: { e: Evidence; children?: ReactNode }) {
   return (
     <div className="flex shrink-0 flex-wrap items-center gap-x-2 gap-y-1 border-b border-rule bg-sheet px-3 py-1.5 text-[12px]">
       <span className="truncate font-semibold text-ink" title={e.doc_title}>{e.doc_title}</span>
+      {e.chapter && <><span className="text-ink-4">›</span><span className="max-w-[34ch] truncate text-ink-2" title={e.chapter}>{e.chapter}</span></>}
       {e.table && <><span className="text-ink-4">›</span><span className="truncate text-ink-2">{e.table}</span></>}
       {e.row_text && <span className="max-w-[46ch] truncate rounded bg-minor-tint px-1.5 py-px font-mono text-[11px] text-ink-2" title={e.row_text}>{e.row_text}</span>}
       <div className="ml-auto flex items-center gap-1">{children}</div>

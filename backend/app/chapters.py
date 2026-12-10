@@ -101,6 +101,21 @@ def annotate(observations: list[dict], files: dict[str, str]) -> None:
                 if b and int(b[0]) == int(page):
                     y = float(b[2])
                     break
+            if not y and (e.get("search") or e.get("row_text")):
+                y = _find_y(path, int(page), e.get("search") or e["row_text"])
             ch = locate(path, int(page), y)
             if ch:
                 e["chapter"] = ch
+
+
+def _find_y(path: str, page: int, text: str) -> float:
+    """top of the first place the quoted text sits on the page; 0 when it is not found"""
+    try:
+        import pymupdf
+        with pymupdf.open(path) as d:
+            if not 1 <= page <= d.page_count:
+                return 0.0
+            hits = d[page - 1].search_for(text[:60])
+            return float(hits[0].y0) if hits else 0.0
+    except Exception:
+        return 0.0

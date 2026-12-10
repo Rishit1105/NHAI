@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { GroundingDots, GroundingList } from '@/components/Grounding'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
 import { Check, X, PencilLine, RotateCcw, MapPin, Search, Bot, Play, Scale, Wrench, Info, History, FileText } from 'lucide-react'
@@ -20,12 +21,18 @@ export default function Observations() {
   const { review, applyReview, selectObs, setFocus, corridorId, uploadId } = useStore()
   const nav = useNavigate()
   const [q, setQ] = useState('')
+  const view = (sp.get('view') ?? 'all') as 'all' | 'issues' | 'evidence'
   const sev = sp.get('sev') ?? 'all', area = sp.get('area') ?? 'all', status = sp.get('status') ?? 'all'
   const set = (k: string, v: string) => { const n = new URLSearchParams(sp); if (v === 'all') n.delete(k); else n.set(k, v); setSp(n, { replace: true }) }
 
   const list = useMemo(() => (review?.observations ?? []).filter(o =>
-    (sev === 'all' || o.severity_final === sev) && (area === 'all' || o.area === area) && (status === 'all' || o.status === status) &&
-    (!q || `${o.title} ${o.observation} ${o.rule_id} ${o.evidence.map(e => e.doc_title).join(' ')}`.toLowerCase().includes(q.toLowerCase()))), [review, sev, area, status, q])
+    (view !== 'evidence' || o.grounding?.complete === false) && (sev === 'all' || o.severity_final === sev) && (area === 'all' || o.area === area) && (status === 'all' || o.status === status) &&
+    (!q || `${o.title} ${o.observation} ${o.rule_id} ${o.evidence.map(e => e.doc_title).join(' ')}`.toLowerCase().includes(q.toLowerCase()))), [review, sev, area, status, q, view])
+  const groups = useMemo(() => {
+    const ids = new Set(list.map(o => o.id))
+    return (review?.groups ?? []).filter(g => g.obs.some(id => ids.has(id)))
+  }, [review, list])
+  const [open, setOpen] = useState<string | null>(null)
 
   const selId = sp.get('obs') ?? list[0]?.id
   const sel = review?.observations.find(o => o.id === selId) ?? null
@@ -59,6 +66,16 @@ export default function Observations() {
             <a className="font-semibold text-ink hover:text-reg" href={`/api/memo.html?cid=${uploadId ?? corridorId}&lang=bi`} target="_blank" rel="noreferrer" lang="hi">हिंदी + English</a>
             <a className="font-semibold text-ink hover:text-reg" href={`/api/memo.html?cid=${uploadId ?? corridorId}&lang=en`} target="_blank" rel="noreferrer">English</a>
             <a className="font-semibold text-ink hover:text-reg" href={`/api/memo.docx?cid=${uploadId ?? corridorId}&lang=bi`} download title="Word file for the eOffice eFile">Word</a></div>
+          <div className="mt-3 grid grid-cols-3 gap-1 rounded-lg bg-sheet-2 p-1" role="tablist" aria-label="View">
+            {([['all', 'Findings', review.observations.length], ['issues', 'Issues', review.groups?.length ?? 0], ['evidence', 'Needs evidence', review.observations.filter(o => o.grounding?.complete === false).length]] as const).map(([k, l, n]) => (
+              <button key={k} role="tab" aria-selected={view === k} onClick={() => set('view', k)}
+                className={`flex h-8 items-center justify-center gap-1.5 rounded-md text-[12px] font-semibold transition-colors ${view === k ? 'bg-gradient-to-r from-[#7b4dff] to-[#c04dff] text-white shadow' : 'text-ink-2 hover:bg-sheet'}`}>
+                <T>{l}</T><span className={`num rounded-full px-1.5 text-[10.5px] ${view === k ? 'bg-white/25' : 'bg-rule'}`}>{n}</span>
+              </button>
+            ))}
+          </div>
+          {view === 'issues' && review.summary.issues !== undefined && <p className="mt-2 text-[12px] text-ink-3"><b className="num text-ink">{review.observations.length}</b> findings fold into <b className="num text-ink">{review.summary.issues}</b> issues: one defect repeated at many places is one issue.</p>}
+          {view === 'evidence' && <p className="mt-2 text-[12px] text-ink-3">These findings miss at least one of the seven evidence points, so they stay out of the memo until an officer completes or rejects them.</p>}
           <div className="mt-2.5 h-1 bg-rule"><div className="h-full bg-stamp transition-[width] duration-500" style={{ width: `${decided / Math.max(1, review.observations.length) * 100}%` }} /></div>
           <div className="relative mt-3"><Search size={14} className="absolute left-2.5 top-[9px] text-ink-3" />
             <input className="field w-full !pl-8" placeholder="Search title, rule, document…" value={q} onChange={e => setQ(e.target.value)} aria-label="Search observations" /></div>
@@ -79,14 +96,39 @@ export default function Observations() {
           </div>
         </div>
         <div ref={listRef} className="min-h-0 flex-1 overflow-y-auto">
-          {list.map(o => (
+          {view === 'issues' && groups.map(g => {
+            const isOpen = open === g.id || g.obs.includes(selId ?? '')
+            return (
+              <div key={g.id} className="border-b border-rule">
+                <button onClick={() => { setOpen(isOpen && open === g.id ? null : g.id); set('obs', g.obs[0]) }}
+                  className={`relative block w-full py-3 pl-11 pr-4 text-left ${isOpen ? 'bg-paper' : 'hover:bg-reg-wash'}`}>
+                  <span className="absolute left-[18px] top-[15px]"><SevGlyph s={g.severity} size={11} /></span>
+                  <div className="flex items-start gap-2">
+                    <div className="min-w-0 flex-1 text-[13.5px] font-semibold leading-snug text-ink">{g.count > 1 ? g.rule_title : g.title}</div>
+                    {g.count > 1 && <span className="num shrink-0 rounded-full bg-gradient-to-r from-[#ff4d6d] to-[#ff9a3d] px-2 py-0.5 text-[11px] font-bold text-white">×{g.count}</span>}
+                  </div>
+                  <div className="mt-1 flex items-center gap-2 text-[12px] text-ink-3">
+                    <span className="ch">{g.ch_from !== null ? fmtRange(g.ch_from, g.ch_to) : g.rule_id}</span>
+                    <span className="ml-auto num">{g.decided}/{g.count} decided</span>
+                  </div>
+                </button>
+                {isOpen && g.count > 1 && <div className="bg-paper pb-2 pl-11 pr-3">
+                  {g.obs.map(id => { const o = review.observations.find(x => x.id === id); return o && (
+                    <button key={id} data-id={id} onClick={() => set('obs', id)} className={`block w-full truncate rounded px-2 py-1 text-left text-[12px] ${id === selId ? 'bg-stamp-tint font-semibold text-ink' : 'text-ink-2 hover:bg-sheet'}`}>{o.title}</button>
+                  ) })}
+                </div>}
+              </div>
+            )
+          })}
+          {view !== 'issues' && list.map(o => (
             <button key={o.id} data-id={o.id} onClick={() => set('obs', o.id)}
               className={`relative block w-full border-b border-rule py-3 pl-11 pr-4 text-left ${o.id === selId ? 'bg-paper shadow-[inset_3px_0_0_var(--color-saf)]' : 'hover:bg-reg-wash'}`}>
               <span className="absolute left-[18px] top-[15px]"><SevGlyph s={o.severity_final} size={11} /></span>
               <div className="text-[13.5px] font-semibold leading-snug text-ink">{o.title}</div>
               <div className="mt-1 flex items-center gap-2 text-[12px] text-ink-3">
                 <span className="ch">{o.ch_from !== null ? fmtRange(o.ch_from, o.ch_to) : o.evidence[0]?.doc_title}</span>
-                {o.status !== 'pending_review' && <span className="ml-auto font-semibold text-stamp">{o.status === 'rejected' ? 'Not accepted' : o.status === 'modified' ? 'Modified' : 'Accepted'}</span>}
+                <span className="ml-auto"><GroundingDots g={o.grounding} /></span>
+                {o.status !== 'pending_review' && <span className="font-semibold text-stamp">{o.status === 'rejected' ? 'Not accepted' : o.status === 'modified' ? 'Modified' : 'Accepted'}</span>}
               </div>
             </button>
           ))}
@@ -181,6 +223,8 @@ function Workspace({ o, onSaved, onTwin }: { o: Observation; onSaved: (r: any) =
               <span className="font-mono text-ink-2">{o.rule_id}</span>
               {o.ch_from !== null && <button onClick={onTwin} title="Show this place on the twin" className="ch inline-flex shrink-0 items-center gap-0.5 text-ink hover:text-reg"><MapPin size={12} />{fmtRange(o.ch_from, o.ch_to)}</button>}
               <span className="num">{Math.round(o.confidence * 100)}% sure</span>
+              <GroundingDots g={o.grounding} labels />
+              {o.status === 'pending_review' && <span className="rounded-full bg-saf/15 px-2 py-0.5 text-[11px] font-semibold text-major-ink">Machine-generated · pending officer review</span>}
             </div>
             <h2 className="mt-1.5 text-[21px] font-semibold leading-tight tracking-[-0.025em] text-ink">{o.title}</h2>
             <p className="mt-1 line-clamp-2 max-w-[90ch] text-[13px] text-ink-2" title={o.observation}>{o.observation}</p>
@@ -278,6 +322,16 @@ function Details({ o, fix, onTwin }: { o: Observation; fix: Fix | null; onTwin: 
       <dl className="grid grid-cols-[96px_1fr] gap-x-3 gap-y-1.5 text-[12px]">
         {facts.map(([k, v]) => <div key={k} className="contents"><dt className="text-ink-3">{k}</dt><dd className="text-ink">{v}</dd></div>)}
       </dl>
+      {o.severity_why && <div className="rounded-xl border border-rule p-3" style={{ background: 'linear-gradient(135deg, color-mix(in srgb, #7b4dff 7%, transparent), transparent 60%)' }}>
+        <div className="text-[11.5px] font-semibold text-ink-3"><T>Why this severity</T></div>
+        <p className="mt-1 text-[12.5px] leading-relaxed text-ink-2"><b className="text-ink">{o.severity_why.severity}</b>: {o.severity_why.meaning}.</p>
+        {o.severity_why.margin && <p className="num mt-1 text-[12px] text-ink-2">Found {o.severity_why.margin.found}, required {o.severity_why.margin.required}: {o.severity_why.margin.difference > 0 ? '+' : ''}{o.severity_why.margin.difference} ({o.severity_why.margin.percent > 0 ? '+' : ''}{o.severity_why.margin.percent}%).</p>}
+        <p className="mt-1 text-[11.5px] text-ink-3">Set by {o.severity_why.set_by}. The officer may change it.</p>
+      </div>}
+      {o.grounding && <div>
+        <div className="mb-1.5 flex items-center gap-2 text-[11.5px] font-semibold text-ink-3"><T>Evidence points</T><GroundingDots g={o.grounding} labels /></div>
+        <GroundingList g={o.grounding} />
+      </div>}
       <div className="rounded-xl border border-rule bg-sheet-2 p-3">
         {fix ? <>
           <div className="flex items-start gap-2">

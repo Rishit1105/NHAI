@@ -57,3 +57,12 @@ def test_chapter_headings():
     assert heading("7 PAVEMENT DESIGN FOR MAIN CARRIAGEWAY")
     assert heading("2.9.1 Vehicle Overpass (VOP)")
     assert not heading("12 Nos")
+
+
+def test_review_api_returns_groups_and_gate():
+    from fastapi.testclient import TestClient
+    from app.main import app
+    r = TestClient(app).get("/api/review?cid=nh66").json()
+    assert r["groups"] and sum(g["count"] for g in r["groups"]) == len(r["observations"])
+    assert all("grounding" in o and "severity_why" in o for o in r["observations"])
+    assert r["summary"]["issues"] == len(r["groups"])

@@ -2,8 +2,11 @@ export type Severity = 'Critical' | 'Major' | 'Minor' | 'Advisory'
 
 export interface Evidence {
   doc: string; doc_title: string; file: string; page?: number; table?: string; row_text?: string
-  boxes?: number[][]; label?: string; value?: unknown; search?: string; sheet?: string; cell?: string
+  boxes?: number[][]; label?: string; value?: unknown; search?: string; sheet?: string; cell?: string; chapter?: string
 }
+export interface Grounding { points: Record<'document' | 'chapter' | 'page' | 'table' | 'found' | 'requirement' | 'action', boolean>; score: number; of: number; complete: boolean; missing: string[] }
+export interface SeverityWhy { severity: string; meaning: string; set_by: string; margin: { found: number; required: number; difference: number; percent: number } | null }
+export interface IssueGroup { id: string; rule_id: string; rule_title: string; pattern: string; title: string; example: string; severity: Severity; count: number; area: string; ch_from: number | null; ch_to: number | null; obs: string[]; status: Record<string, number>; decided: number }
 export interface Requirement { id?: string; code: string; clause: string; title: string; text: string; values?: Record<string, unknown>; verified_from?: string }
 export interface Review { obs_id: string; status: string; severity: string | null; comment: string; officer: string; updated: number }
 export interface Observation {
@@ -11,14 +14,16 @@ export interface Observation {
   title: string; observation: string; evidence: Evidence[]; requirement: Requirement; action: string
   ch_from: number | null; ch_to: number | null; confidence: number; status: string; machine_generated: boolean
   extracted?: unknown; expected?: unknown; review?: Review | null
+  grounding?: Grounding; severity_why?: SeverityWhy
 }
 export interface RuleStat { id: string; title: string; area: string; area_label: string; clause: Requirement; description: string; checks: number; passed: number; observations: number; seconds?: number }
 export interface DocInfo { file: string; role: string; title: string; pages: number; kind: string; size?: number; sha1?: string; entities?: number }
 export interface ReviewData {
   package: { name: string; documents: DocInfo[]; [k: string]: unknown }
-  summary: { checks: number; passed: number; by_severity: Record<Severity, number>; by_area: Record<string, number>; documents: number; pages: number; seconds: number; entities: number }
+  summary: { checks: number; passed: number; by_severity: Record<Severity, number>; by_area: Record<string, number>; documents: number; pages: number; seconds: number; entities: number; issues?: number; ungrounded?: number }
   rules: RuleStat[]
   observations: Observation[]
+  groups?: IssueGroup[]
   cid?: string
   synthetic?: boolean
 }
