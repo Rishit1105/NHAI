@@ -7,6 +7,13 @@ export interface NavItem {
 }
 export interface Workspace { key: string; title: string; sub: string; icon: LucideIcon; items: NavItem[]; beyond?: boolean }
 
+/** each workspace has its own signal colour: rail glow, panel band and page wash */
+export const ACCENT: Record<string, [string, string]> = {
+  inbox: ['#2f7bff', '#00c2ff'], review: ['#7b4dff', '#c04dff'], observations: ['#ff4d6d', '#ff9a3d'],
+  automate: ['#00b37e', '#4fe3a8'], report: ['#ffb020', '#ff6a3d'], twin: ['#00a3c4', '#3d7bff'], beyond: ['#e0409c', '#8a4dff'],
+}
+export const accentOf = (key?: string) => ACCENT[key ?? ''] ?? ['#2f7bff', '#00c2ff']
+
 /** Six workspaces, in the order an officer works, plus the pages outside the brief. */
 export const WORKSPACES: Workspace[] = [
   { key: 'inbox', title: 'Inbox', sub: 'DPRs in, revisions, deadlines', icon: Inbox, items: [

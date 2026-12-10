@@ -76,6 +76,42 @@
   text-rendering: optimizeLegibility;
 }
 html, body, #root { height: 100%; }
+
+/* v3: colour. A night rail, a signal colour per workspace, and pages washed in that colour */
+.rail-bg {
+  background:
+    radial-gradient(120% 40% at 50% 0%, rgba(47,123,255,.35), transparent 70%),
+    radial-gradient(120% 40% at 50% 100%, rgba(224,64,156,.28), transparent 70%),
+    linear-gradient(180deg, #0b1630, #0f1d3d 55%, #1a1240);
+  box-shadow: inset -1px 0 0 rgba(255,255,255,.06);
+}
+.panel-grid {
+  background-image: linear-gradient(rgba(255,255,255,.18) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.18) 1px, transparent 1px);
+  background-size: 18px 18px;
+  mask-image: linear-gradient(120deg, transparent 20%, #000);
+}
+.app-bg {
+  background:
+    radial-gradient(60% 50% at 100% 0%, color-mix(in srgb, var(--ws-b, #00c2ff) 14%, transparent), transparent 70%),
+    radial-gradient(50% 45% at 0% 100%, color-mix(in srgb, var(--ws-a, #2f7bff) 10%, transparent), transparent 70%),
+    var(--color-paper);
+}
+.hdr::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px;
+  background: linear-gradient(90deg, var(--ws-a, #2f7bff), var(--ws-b, #00c2ff), #ffb020, #ff4d6d);
+  background-size: 200% 100%; animation: hdr-flow 9s linear infinite;
+}
+@keyframes hdr-flow { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .hdr::after { animation: none; } }
+.h1-grad {
+  background: linear-gradient(100deg, var(--color-ink) 30%, var(--ws-a, #2f7bff) 75%, var(--ws-b, #00c2ff));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.pop-card { position: relative; }
+.pop-card::before {
+  content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; border-radius: inherit;
+  background: linear-gradient(90deg, var(--ws-a, #2f7bff), var(--ws-b, #00c2ff));
+}
 body { margin: 0; overflow: hidden; }
 
 ::selection { background: #cddcf7; color: var(--color-ink); }
@@ -105,8 +141,8 @@ input, textarea, select { caret-color: var(--color-reg); }
 .btn:hover { background: var(--color-sheet-2); border-color: #9aa7b9; }
 .btn:active { transform: scale(.97); }
 .btn:disabled { opacity: .5; cursor: not-allowed; }
-.btn-primary { background: var(--color-reg); border-color: var(--color-reg); color: #fff; }
-.btn-primary:hover { background: var(--color-reg-2); border-color: var(--color-reg-2); }
+.btn-primary { background: linear-gradient(135deg, var(--ws-a, #2f7bff), var(--ws-b, #00c2ff)); border-color: transparent; color: #fff; box-shadow: 0 6px 16px -8px var(--ws-a, #2f7bff); }
+.btn-primary:hover { filter: brightness(1.08) saturate(1.1); }
 .btn-stamp { background: var(--color-stamp); border-color: var(--color-stamp); color: #fff; }
 .btn-stamp:hover { background: #5631a3; }
 .btn-ghost { border-color: transparent; background: transparent; }
@@ -130,7 +166,10 @@ input, textarea, select { caret-color: var(--color-reg); }
 /* a row of figures, ruled off like a schedule rather than boxed */
 .figs { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; padding: 0; }
 .figs > * { background: var(--color-sheet); border: 1px solid var(--color-rule); border-radius: 10px; padding: 14px 16px; box-shadow: 0 1px 2px rgba(15,29,51,.04); position: relative; overflow: hidden; }
-.figs > *::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 3px; background: var(--color-reg); opacity: .85; }
+.figs > *::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 4px; background: linear-gradient(180deg, var(--ws-a, #2f7bff), var(--ws-b, #00c2ff)); }
+.figs > *::after { content: ""; position: absolute; right: -30px; top: -30px; width: 90px; height: 90px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--ws-b, #00c2ff) 18%, transparent), transparent 70%); pointer-events: none; }
+.figs > * { transition: transform .2s ease, box-shadow .2s ease; }
+.figs > *:hover { transform: translateY(-2px); box-shadow: 0 10px 24px -12px color-mix(in srgb, var(--ws-a, #2f7bff) 45%, transparent); }
 
 .label { font-size: 11.5px; color: var(--color-ink-3); font-weight: 500; }
 .sim-tag { display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 600; color: #7a5a12; background: #fff4d6;
@@ -177,3 +216,8 @@ input[type=range] { accent-color: var(--color-saf); }
   .brief-row { break-inside: avoid; }
   .brief { print-color-adjust: exact; -webkit-print-color-adjust: exact; background: #fff !important; }
 }
+
+.feat-card::after { content: ""; position: absolute; inset: auto -40px -40px auto; width: 120px; height: 120px; border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--b) 22%, transparent), transparent 70%); opacity: 0; transition: opacity .25s; pointer-events: none; }
+.feat-card:hover { border-color: color-mix(in srgb, var(--a) 55%, var(--color-rule)); box-shadow: 0 14px 30px -18px var(--a); }
+.feat-card:hover::after { opacity: 1; }
