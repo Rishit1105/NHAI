@@ -146,6 +146,19 @@ def get_review(cid: str = "nh753b"):
             "synthetic": is_synthetic(cid)}
 
 
+@app.get("/api/consistency")
+def get_consistency(cid: str = "nh753b"):
+    """one row per parameter, one column per document, each value with its source; conflicts linked to their observations"""
+    from . import consistency
+    try:
+        r = current_review(cid)
+    except KeyError:
+        raise HTTPException(404, "no DPR for this corridor")
+    m = consistency.build_matrix(r["extracted"])
+    return {**consistency.link_observations(m, r["observations"]), "cid": cid, "synthetic": is_synthetic(cid),
+            "package": r["package"]["name"]}
+
+
 @app.get("/api/dprs")
 def dprs():
     """every corridor's DPR appraisal at a glance"""
