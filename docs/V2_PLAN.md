@@ -17,7 +17,8 @@ Written 10 Dec 2026. Submission closes **14 Dec 2026, 11:00 AM IST**, so this pl
 **Facts that shape the plan**
 
 - 53 rules, 327 backend tests passing, 38 page files, 31 nav items in four groups.
-- The real NH-753B sample is **not on this machine**: `dpr-samples/` is empty and the cached NH-753B review has no extracted values. Real-sample validation (P0 #6) cannot start until the sample is copied into `dpr-samples/extracted/`. Everything else is built and tested on the nine synthetic DPRs and works unchanged on the real one once it is present.
+- The real sample was downloaded from the hackathon's Drive folder on 10 Dec into `dpr-samples/` (git-ignored). First full run: 15 documents, 650 pages, 2,618 checks, 158 findings in 72 s. The run exposed two reader faults, now fixed: a stated range ("80-100 kmph") read as its first number, and road-furniture drawings taken for the GAD volume.
+- Research found that NHAI reportedly already runs an in-house AI reviewer with a schedule analyser. PRAMAAN therefore leads with checks written against NHAI's own contract clauses (Appendix VII checklist, GCC clause 7 penalty bands) and circulars, on top of the matrix.
 - `.gitignore` ignored all of `docs/`. Docs had to be force-added. Fixed: only `submission_private/` and the sample stay ignored.
 - Extractors already hold, for each document, the values a matrix needs, each with its evidence pointer (`ev`). The matrix needs no new extraction, only a new view and one rule family over it.
 
@@ -29,9 +30,11 @@ Ranked by marks per hour. Items lower down are cut first if time runs out.
 |---|---|---|
 | A | Audit, this plan, `.gitignore` fix | Done |
 | C | **Consistency Matrix**: `consistency.py`, `/api/consistency`, `/consistency` page, CON-08 observations, tests | Done |
-| D | Chainage Lanes (extend `ChainageStrip`), observation grouping, evidence gate with 7-dot badge and needs-evidence queue | Next |
+| R | Research (docs/06_Research_NHAI_Needs.md); real sample downloaded and run: 15 documents, 650 pages, 6 matrix conflicts | Done |
+| B | Redesign: new palette, five workspaces, feature launcher replacing the long sidebar | Next |
+| N | From the research: ToR/Appendix VII completeness checklist, penalty-band risk panel, traffic vs lanes, proof-check triage | |
+| D | Chainage Lanes (extend `ChainageStrip`), observation grouping, evidence gate with 7-dot badge and needs-evidence queue | |
 | F | Compliance loop: status, consultant reply, verify and close; reply-sheet xlsx out and in; Kanban board | |
-| B | Five workspaces in the nav, context bar, "Beyond the brief" group; hero strip on new pages only | |
 | H2 | `chapter` in evidence (schema v2), terrain-aware geometry limits | |
 | G | Auto re-check on resubmission, watch folder, automations (5 recipes; a list of recipes, not a node editor, if time is short) | |
 | E | Motion tokens, route transitions, rubber-stamp decision animation, Live Review Theatre on real progress events | |
@@ -42,6 +45,7 @@ Ranked by marks per hour. Items lower down are cut first if time runs out.
 
 - **Commit straight to `main`**, as the owner asked on 8 Dec, not one branch per phase.
 - **No trailers in commit messages.** The owner's instructions and the master prompt both say so.
+- **The owner asked for a new colour scheme and a better way to reach features than scrolling the sidebar** (10 Dec). The theme stays light; the sidebar becomes five workspaces, and a feature launcher (a grid of every feature, searchable, also on ⌘K) replaces the long list.
 - **Nav is regrouped, not rebuilt.** Routes stay as they are so links in the docs and the Judge tour still work. The five workspaces are nav groups; out-of-scope pages move into a collapsed "Beyond the brief" group.
 - **Matrix rows only for parameters a document actually states.** An empty cell means "not stated in this document", shown as a dash, never a guess. A row is a conflict only when two or more documents state the parameter and disagree beyond a stated tolerance.
 - **Counts compare like with like.** Schedule A counts existing structures and Schedule B counts proposed ones. The matrix keeps them in separate rows rather than flag a false conflict.
