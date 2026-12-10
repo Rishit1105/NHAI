@@ -333,3 +333,11 @@ Twin overlays are 92% sheet cards with HUD float shadow. Pavement layers use a s
 - **Don't** put the 3-D twin on a dark hero ground or inside grey admin cards; it sits on paper as a plate.
 - **Don't** use Margin Rose as text or fill.
 - **Don't** add uppercase tracked labels or eyebrows above titles; labels are sentence case in Ink 3.
+
+## v2 palette and navigation (10 Dec 2026)
+
+The owner asked for a new colour scheme and a quicker way to reach features. The theme stays light.
+
+- **Palette: highway signs.** Paper `#f3f5f8`, sheet `#ffffff`, navy ink `#0f1d33`, NH blue `#1554c0` for links, selection and the primary action, km-stone saffron `#f08c00` for anything live, stamp violet `#6a3fc1` for officer decisions only. Severity colours are unchanged in meaning and always come with a glyph and a label. Corners are rounded (6–10 px) and panels carry a soft shadow instead of the old drawing-sheet square edge.
+- **Navigation: six workspaces.** A rail of icons (Inbox, Review, Observations, Rules, Report, Twin, plus Beyond the brief) and a panel listing only the pages of the workspace in use, each with a one-line description, so nothing needs scrolling.
+- **All features (`/features`).** Every page as a card, searchable, and filterable by the five areas of the problem statement. ⌘K still jumps to any page, corridor or finding.
