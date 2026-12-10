@@ -1090,8 +1090,8 @@ def revision_sheet(old: str, new: str):
 def _job_runner(job_id: str, folder: Path | None):
     job = JOBS[job_id]
 
-    def prog(stage, frac, msg):
-        job["events"].append({"t": time.time(), "stage": stage, "frac": round(frac, 3), "msg": msg})
+    def prog(stage, frac, msg, **data):
+        job["events"].append({"t": time.time(), "stage": stage, "frac": round(frac, 3), "msg": msg, **({"data": data} if data else {})})
         job["stage"], job["frac"], job["msg"] = stage, frac, msg
 
     try:
@@ -1121,7 +1121,7 @@ def run_sample(cid: str = "nh753b", _u: dict = Depends(auth.need("officer"))):
         r = current_review(cid)
         folder, name = package_folder(cid), r["package"]["name"]
     jid = uuid.uuid4().hex[:10]
-    JOBS[jid] = {"id": jid, "status": "running", "events": [], "stage": "queued", "frac": 0, "msg": "", "name": name, "cid": cid}
+    JOBS[jid] = {"id": jid, "status": "running", "events": [], "stage": "queued", "frac": 0, "msg": "", "name": name, "cid": cid, "started": time.time()}
     threading.Thread(target=_job_runner, args=(jid, folder), daemon=True).start()
     return {"job": jid, "cid": cid}
 

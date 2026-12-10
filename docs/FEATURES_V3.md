@@ -52,7 +52,7 @@ Written 10 Dec 2026 after the research in `06_Research_NHAI_Needs.md`. Each feat
 | 29 | Highway-sign palette, light theme | Presentation | Everyone | Built |
 | 30 | Straight-line diagram: the corridor as NHAI's classic strip chart, every structure, junction, TCS and finding by chainage | PS iii | Officer, committee | Built |
 | 31 | Alignment profile chart: grades and curves with the code limits shaded | PS ii | Highway expert | Planned |
-| 32 | Live review theatre: pages flow through classify, extract, validate, cross-check, write, driven by real progress events | Presentation | Jury, officer | Planned |
+| 32 | Live review theatre: pages flow through classify, extract, validate, cross-check, write, driven by real progress events | Presentation | Jury, officer | Built |
 | 33 | Evidence split view with zoom-to-box and a side-by-side conflicting page | PS v | Officer | Planned |
 | 34 | Agent trace as a graph | Presentation | Jury | Planned |
 | 35 | Rubber-stamp animation on an officer decision | Presentation | Officer | Planned |

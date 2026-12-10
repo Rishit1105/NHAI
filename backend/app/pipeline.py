@@ -58,6 +58,18 @@ def _content(p: Path) -> dict | None:
         return None
 
 
+def _emitter(progress):
+    """progress callbacks that take keyword data get it; older three-argument ones get only stage, fraction, message"""
+    if progress is None:
+        return lambda *a, **k: None
+    import inspect
+    try:
+        takes = any(p.kind == p.VAR_KEYWORD for p in inspect.signature(progress).parameters.values())
+    except (TypeError, ValueError):
+        takes = False
+    return progress if takes else (lambda stage, frac, msg, **_: progress(stage, frac, msg))
+
+
 def discover(folder: Path) -> list[dict]:
     out = []
     for p in sorted(folder.rglob("*")):
@@ -95,7 +107,10 @@ def run_review(folder: Path | None = None, progress=None, files: list[dict] | No
     t0 = time.time()
     folder = folder or SAMPLES
     files = files or discover(folder)
-    emit = progress or (lambda *a, **k: None)
+    emit = _emitter(progress)
+    for i, f in enumerate(files):
+        emit("classify", (i + 1) / max(1, len(files)), f"{f['file']} → {f.get('role_label') or f['role']}",
+             file=f["file"], role=f["role"], role_label=f.get("role_label"), pages=f.get("pages"), ext=f.get("ext"), by=f.get("classified_by"))
     emit("discover", 1.0, f"{len(files)} documents found")
 
     data: dict = {}
@@ -130,13 +145,17 @@ def run_review(folder: Path | None = None, progress=None, files: list[dict] | No
         timings[f["file"]] = round(time.time() - t1, 2)
         ents = _count_entities(data.get(role))
         inventory.append({**f, "entities": ents, "seconds": timings[f["file"]]})
+        emit("extract", (i + 1) / max(1, len(files)), f"Read {f['file']}", file=f["file"], role=role,
+             entities=sum(ents.values()) if ents else 0, seconds=timings[f["file"]], error=f.get("error"))
     emit("extract", 1.0, "Extraction complete")
 
     data["seismic"] = {"statements": _seismic(files, docs)}
     data["gazetteer"] = build_gazetteer(data.get("schedule_a"), docs)
     emit("validate", 0.0, f"Running {len(RULES)} rule families")
     tracked = coverage.track({k: v for k, v in data.items() if k != "gazetteer"})
-    res = run_rules({**tracked, "gazetteer": data["gazetteer"]}, progress=lambda k, n, r: emit("validate", k / n, f"{r.id} · {r.title}"))
+    res = run_rules({**tracked, "gazetteer": data["gazetteer"]}, progress=lambda k, n, r, st=None: emit(
+        "validate", k / n, f"{r.id} · {r.title}", rule=r.id, title=r.title, area=r.area,
+        checks=(st or {}).get("checks"), passed=(st or {}).get("passed"), found=(st or {}).get("observations")))
     emit("observe", 1.0, f"{len(res['observations'])} observations generated")
     if cid != "nh753b":  # keep ids unique across corridors (officer decisions are stored by id)
         import hashlib
@@ -153,6 +172,26 @@ def run_review(folder: Path | None = None, progress=None, files: list[dict] | No
         o["grounding"] = grounding.ground(o)
         o["severity_why"] = grounding.why(o)
     groups = grounding.group(res["observations"])
+    # the cross-document matrix and the findings, one event each, so the live view can show them as they settle
+    try:
+        from .consistency import build_matrix
+        m = build_matrix(_public(data))
+        conflicts = [r for r in m["rows"] if r.get("status") == "conflict"]
+        for k, r in enumerate(conflicts):
+            emit("crosscheck", (k + 1) / len(conflicts), f"{r['label']} disagrees across documents", param=r["label"],
+                 values=[{"doc": c, "value": cell.get("display"), "odd": c in (r.get("odd") or [])} for c, cell in r["cells"].items()])
+        emit("crosscheck", 1.0, f"{len(m['rows'])} parameters compared, {len(conflicts)} disagree", rows=len(m["rows"]), conflicts=len(conflicts))
+    except Exception:
+        pass
+    sev = {"Critical": 0, "Major": 1, "Minor": 2, "Advisory": 3}
+    obs_sorted = sorted(res["observations"], key=lambda o: sev.get(o["severity"], 9))
+    for k, o in enumerate(obs_sorted):
+        ev = (o.get("evidence") or [{}])[0]
+        emit("observe", (k + 1) / max(1, len(obs_sorted)), o["title"], id=o["id"], severity=o["severity"], rule=o["rule_id"],
+             doc=ev.get("doc_title"), page=ev.get("page"), chapter=ev.get("chapter"), ch=o.get("ch_from"),
+             points=o["grounding"]["score"])
+    emit("write", 1.0, f"{len(res['observations'])} findings fold into {len(groups)} issues", issues=len(groups),
+         ungrounded=sum(1 for o in res["observations"] if not o["grounding"]["complete"]))
     cover = coverage.build(files, data, tracked, res["observations"])
     total_pages = sum(f.get("pages") or 0 for f in files)
     return {

@@ -1,4 +1,4 @@
-import { Workflow, ArrowLeftRight, BadgeCheck, BookOpen, Library, Map, Network, Box, CalendarClock, ClipboardCheck, ChartColumn, Database, SlidersHorizontal, FileCheck2, FileSearch, FileText, FolderOpen, GitCompare, Grid3x3, HardHat, Inbox, LandPlot, LayoutGrid, Leaf, LayoutDashboard, Lightbulb, MessageSquareQuote, PencilRuler, Route, ScrollText, ShieldAlert, Sparkles, Table2, TrendingUp, Users, Zap, type LucideIcon, Repeat, Ruler, ListChecks } from 'lucide-react'
+import { Workflow, ArrowLeftRight, BadgeCheck, BookOpen, Library, Map, Network, Box, CalendarClock, ClipboardCheck, ChartColumn, Database, SlidersHorizontal, FileCheck2, FileSearch, FileText, FolderOpen, GitCompare, Grid3x3, HardHat, Inbox, LandPlot, LayoutGrid, Leaf, LayoutDashboard, Lightbulb, MessageSquareQuote, PencilRuler, Route, ScrollText, ShieldAlert, Sparkles, Table2, TrendingUp, Users, Zap, type LucideIcon, Repeat, Ruler, ListChecks, Clapperboard } from 'lucide-react'
 
 export interface NavItem {
   to: string; label: string; sub: string; icon: LucideIcon; match?: string[]
@@ -23,6 +23,7 @@ export const WORKSPACES: Workspace[] = [
     { to: '/drawings', label: 'Drawings', sub: 'GADs and cross sections against the schedules', icon: PencilRuler, ps: 'i · iii' },
     { to: '/coverage', label: 'Coverage', sub: 'What was read and checked on every page', icon: Grid3x3, ps: 'i · iv' },
     { to: '/ask', label: 'Ask the DPR', sub: 'Questions answered from its pages', icon: MessageSquareQuote, ps: 'i' },
+    { to: '/theatre', label: 'Live review theatre', sub: 'Watch the review happen, rule by rule', icon: Clapperboard, ps: 'v' },
     { to: '/agents', label: 'Agentic review', sub: 'Planner, extractors, checker, critic, writer', icon: Workflow, ps: 'v' },
     { to: '/safety', label: 'Safety audit', sub: 'Where the design could cause crashes', icon: ShieldAlert, ps: 'ii' },
     { to: '/land', label: 'Land', sub: 'How much has to be acquired', icon: LandPlot, ps: 'iv' },

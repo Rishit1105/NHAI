@@ -1145,7 +1145,7 @@ def _run(data: dict, progress, pack: dict) -> dict:
                          "description": r.description, "checks": ctx.checks[r.id], "passed": ctx.passed[r.id],
                          "observations": len(ctx.obs) - n0, "error": err, "enabled": s.get("enabled", True), "severity_set": s.get("severity")})
         if progress:
-            progress(i + 1, len(RULES), r)
+            progress(i + 1, len(RULES), r, per_rule[-1])
     # de-duplicate ids
     seen = {}
     for o in ctx.obs:
