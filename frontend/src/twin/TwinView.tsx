@@ -303,6 +303,11 @@ export function TwinView({ cid, className = '', full = false, part = null, story
   const camDist = part ? Math.min(0.5, Math.max(0.24, (part.to - part.from + 2 * PAD) / 2600)) : 0.62
   const scene = useSceneState(state)
   const [lowQ, setLowQ] = useState(false)
+  // start at device resolution 1 and only raise it when the machine keeps up
+  const [hiQ, setHiQ] = useState(false)
+  // draw nothing while the view is scrolled away or the tab is hidden: the main cause of the app hanging
+  const wrap = useRef<HTMLDivElement>(null)
+  const onScreen = useOnScreen(wrap)
   const surface = useSurface(cl ?? (null as any), scene, m?.structures ?? [])
   const [fly, setFly] = useState(false)
   const [show, setShow] = useState({ pins: !part && !story, crews: true, labels: !story })
@@ -415,7 +420,6 @@ export function TwinView({ cid, className = '', full = false, part = null, story
     }
     return out
   }, [cl, m, show.labels, show.pins, a, b, pins, pinHover, selectedObs, parts, partHover, part, surface, nav, cid, story])
-  const wrap = useRef<HTMLDivElement>(null)
   const [pickedLight, setLight] = useState<Light>('day')
   const light = fixedLight ?? pickedLight
   const L = LIGHT[light]
@@ -439,9 +443,10 @@ export function TwinView({ cid, className = '', full = false, part = null, story
         else setFocus(cid, Math.min(cl.ch1, Math.max(cl.ch0, f + d * sign)))
       }}>
       {ready && (
-        <Canvas frameloop={paused ? 'never' : 'always'} shadows dpr={lowQ ? 1 : [1, 1.25]} camera={{ position: initialCam, fov: 40, near: 1, far: 40000 }} gl={{ antialias: false, preserveDrawingBuffer: true, powerPreference: 'high-performance', toneMappingExposure: 1.0 }}
-          onPointerMissed={() => selectObs(null)} onCreated={s => { (window as any).__three = s }}>
-          <PerformanceMonitor onDecline={() => setLowQ(true)} flipflops={2} />
+        <Canvas frameloop={paused || !onScreen ? 'never' : 'always'} shadows dpr={lowQ ? 0.85 : hiQ ? [1, 1.25] : 1} camera={{ position: initialCam, fov: 40, near: 1, far: 40000 }} gl={{ antialias: false, preserveDrawingBuffer: true, powerPreference: 'high-performance', toneMappingExposure: 1.0 }}
+          onPointerMissed={() => selectObs(null)} onCreated={s => { (window as any).__three = s; s.gl.shadowMap.autoUpdate = false; s.gl.shadowMap.needsUpdate = true }}>
+          <PerformanceMonitor onDecline={() => { setHiQ(false); setLowQ(true) }} onIncline={() => { if (!lowQ) setHiQ(true) }} flipflops={2} />
+          <ShadowTicker every={lowQ ? 30 : 12} />
           <fog attach="fog" args={[haze, rain ? 700 : 1600, rain ? 4200 : 9500]} />
           <color attach="background" args={[haze]} />
           {light !== 'night' && <Sky distance={30000} sunPosition={[sun.x, sun.y, sun.z]} turbidity={rain ? 14 : 4.2} rayleigh={rain ? 1.6 : 0.9} mieCoefficient={0.0035} mieDirectionalG={0.82} />}
@@ -462,7 +467,7 @@ export function TwinView({ cid, className = '', full = false, part = null, story
           </group>
           <Structures cl={cl!} a={a - 300} b={b + 300} structures={m!.structures} state={scene} />
           {ground && <Trees cl={cl!} ground={ground} a={a - 300} b={b + 300} state={scene} />}
-          {ground && <Grass cl={cl!} ground={ground} a={a - 120} b={b + 120} state={scene} max={lowQ ? 15000 : part ? 80000 : 30000} />}
+          {ground && <Grass cl={cl!} ground={ground} a={a - 120} b={b + 120} state={scene} max={lowQ ? 8000 : part ? 40000 : 16000} />}
           <Traffic cl={cl!} a={a - 300} b={b + 300} state={scene} structures={m!.structures} surface={surface} />
           {show.crews && scene && <Crews cl={cl!} crews={scene.crews} a={a - 300} b={b + 300} surface={surface} />}
           {show.crews && scene && <WorkZones cl={cl!} crews={scene.crews} a={a - 300} b={b + 300} surface={surface} />}
@@ -480,7 +485,7 @@ export function TwinView({ cid, className = '', full = false, part = null, story
           {story ? <ShotRig cl={cl!} cam={story.cam} controls={controls} dragging={dragging} top={ch => { const c = cl!.at(ch); return Math.max(c.g, surface.top(ch)) }} /> : <CameraRig focusCh={camCh} fly={fly} onFly={ch => { if (!part) setFocus(cid, ch) }} cl={cl!} controls={controls} dist={camDist} range={part ? [part.from - 60, part.to + 60] : undefined}
             dragging={dragging} onPan={ch => { if (part) setLocalCh(Math.min(b - 40, Math.max(a + 40, ch))); else setFocus(cid, ch) }} />}
           <EffectComposer multisampling={0}>
-            <N8AO aoRadius={5} distanceFalloff={1.2} intensity={lowQ ? 1.6 : 2.4} quality={lowQ ? 'performance' : 'medium'} halfRes color="#1c1a16" />
+            <N8AO aoRadius={5} distanceFalloff={1.2} intensity={lowQ ? 0 : 2.2} quality="performance" halfRes color="#1c1a16" />
             <Bloom luminanceThreshold={1.5} luminanceSmoothing={0.2} intensity={0.7} mipmapBlur />
             <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
             <SMAA />
@@ -632,4 +637,30 @@ function TravelBar({ cl, parts, f, a, b, onTravel }: { cl: Centreline; parts: Pa
       </div>
     </div>
   )
+}
+
+/** Shadows are redrawn every few frames, not every frame: the sun does not move between frames. */
+function ShadowTicker({ every }: { every: number }) {
+  const n = useRef(0)
+  useFrame(({ gl }) => { if (++n.current % every === 0) gl.shadowMap.needsUpdate = true })
+  return null
+}
+
+/** true while the element is at least partly on screen and the tab is visible */
+function useOnScreen(ref: React.RefObject<HTMLElement | null>) {
+  const [vis, setVis] = useState(true)
+  const [inView, setInView] = useState(true)
+  useEffect(() => {
+    const el = ref.current
+    if (!el || typeof IntersectionObserver === 'undefined') return
+    const io = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { threshold: 0.02 })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [ref])
+  useEffect(() => {
+    const h = () => setVis(document.visibilityState !== 'hidden')
+    document.addEventListener('visibilitychange', h)
+    return () => document.removeEventListener('visibilitychange', h)
+  }, [])
+  return vis && inView
 }
