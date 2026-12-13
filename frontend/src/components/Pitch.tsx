@@ -68,9 +68,9 @@ export const CHAPTERS: Chapter[] = [
     ] },
   { id: '05', title: 'Ask the DPR,', em: 'in your language', ps: 'Officer assistance', flow: 'The problem today → Ask with citations → Memo',
     today: [['Finding one value', 'means searching', 'through hundreds of pages'], ['Comments must go out', 'in English and Hindi', ''], ['Cloud AI', 'must not see', 'a confidential DPR']],
-    solved: ['Questions answered from the DPR, with page citations', 'Voice questions in Hindi or English, recognised on this machine', 'A bilingual observation memo, as Word, for the eOffice file'],
+    solved: ['Answers are lines of the DPR itself, shown on their page', 'Voice questions in Hindi or English, recognised on this machine', 'A bilingual observation memo, as Word, for the eOffice file'],
     scenes: [
-      { path: '/ask', sel: ['main h1', 'main'], label: 'Ask the DPR', say: 'Officers can ask the DPR a question in plain words, typed or spoken in Hindi or English. Each answer cites the pages it came from, and the language model runs on this machine.' },
+      { path: '/ask', sel: ['main h1', 'main'], label: 'Ask the DPR', say: 'Officers can ask the DPR a question in plain words, typed or spoken in Hindi or English. Every answer is a line of the DPR itself, shown on its page, so it cannot say anything the DPR does not.' },
       { path: '/observations', sel: ['main header'], label: 'Memo', say: 'Accepted findings become an observation memo in English and Hindi, as a Word file for the eOffice file, ready to send to the consultant.' },
     ] },
   { id: '06', title: 'Resubmission without', em: 'the re-read', ps: 'Workflow · Intake and revisions', flow: 'The problem today → Inbox → Revision compare → Workload',
