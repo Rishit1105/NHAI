@@ -569,8 +569,8 @@ Open work is tracked in [docs/REMAINING.md](docs/REMAINING.md).
 |---|---|
 | Swayam Panchal | [@SDP42](https://github.com/SDP42) |
 | Rishit Lahoti | [@Rishit1105](https://github.com/Rishit1105) |
-| Jeevesh Bodhani | |
-| Shreyas Kale | |
+| Jeevesh Bodhani | [@vizsh](https://github.com/vizsh) |
+| Shreyas Kale | [@shreyascoder2006](https://github.com/shreyascoder2006) |
 
 **Credits and licences**
 
