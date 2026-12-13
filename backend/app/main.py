@@ -169,6 +169,11 @@ def _startup():
     _c.warm()
     db.init()
     auth.init()
+    from . import intake
+    intake.init()
+    intake._runner = _review_folder
+    intake.inbox().mkdir(parents=True, exist_ok=True)
+    intake.watch()
     try:
         _review_cache()
     except Exception as e:  # the sample DPR is not redistributed; the twins, Advisor and Sahayak still run without it
@@ -1289,6 +1294,54 @@ def _job_runner(job_id: str, folder: Path | None):
     except Exception as e:
         job["status"] = "error"
         job["msg"] = f"{type(e).__name__}: {e}"
+
+
+def _review_folder(src: Path, name: str) -> tuple[str, str | None]:
+    """copy a package into PRAMAAN's store and review it now, in this thread, as an upload is; for the inbox watcher"""
+    from . import intake
+    jid = uuid.uuid4().hex[:10]
+    folder = UPLOADS / jid
+    folder.mkdir(parents=True, exist_ok=True)
+    for f in intake._files(src):
+        shutil.copy2(f, folder / f.name)
+    JOBS[jid] = {"id": jid, "status": "running", "events": [], "stage": "queued", "frac": 0, "msg": "", "name": name, "cid": f"up-{jid}", "started": time.time(), "intake": True}
+    _job_runner(jid, folder)
+    return f"up-{jid}", (JOBS[jid]["msg"] if JOBS[jid]["status"] != "done" else None)
+
+
+@app.get("/api/intake")
+def intake_list():
+    from . import intake
+    return {"inbox": str(intake.inbox()), "watching": intake.inbox().is_dir(), "settle_s": intake.SETTLE, "every_s": intake.EVERY, "rows": intake.rows()}
+
+
+@app.post("/api/intake/scan")
+def intake_scan(_u: dict = Depends(auth.need("officer"))):
+    from . import intake
+    return {"taken": intake.scan()}
+
+
+class MetaIn(BaseModel):
+    project: str | None = None
+    office: str | None = None
+    piu: str | None = None
+    consultant: str | None = None
+    contract: str | None = None
+
+
+@app.get("/api/dpr-meta")
+def dpr_meta_all():
+    from . import intake
+    return intake.meta()
+
+
+@app.post("/api/dpr-meta/{cid}")
+def dpr_meta_set(cid: str, body: MetaIn, u: dict = Depends(auth.need("officer"))):
+    from . import intake
+    if not has_dpr(cid):
+        raise HTTPException(404, "no DPR for this corridor")
+    intake.set_meta(cid, body.model_dump(), u.get("name") or "office")
+    return intake.meta().get(cid)
 
 
 @app.post("/api/jobs/run-sample")

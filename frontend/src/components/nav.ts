@@ -1,4 +1,4 @@
-import { Workflow, ArrowLeftRight, BadgeCheck, BookOpen, Library, Map, Network, Box, CalendarClock, ClipboardCheck, ChartColumn, Database, SlidersHorizontal, FileCheck2, FileSearch, FileText, FolderOpen, GitCompare, Grid3x3, HardHat, Inbox, LandPlot, LayoutGrid, Leaf, LayoutDashboard, Lightbulb, MessageSquareQuote, PencilRuler, Route, ScrollText, ShieldAlert, Sparkles, Table2, TrendingUp, Users, Zap, type LucideIcon, Repeat, Ruler, ListChecks, Clapperboard, Trees, MoveHorizontal, Landmark } from 'lucide-react'
+import { FolderInput, Workflow, ArrowLeftRight, BadgeCheck, BookOpen, Library, Map, Network, Box, CalendarClock, ClipboardCheck, ChartColumn, Database, SlidersHorizontal, FileCheck2, FileSearch, FileText, FolderOpen, GitCompare, Grid3x3, HardHat, Inbox, LandPlot, LayoutGrid, Leaf, LayoutDashboard, Lightbulb, MessageSquareQuote, PencilRuler, Route, ScrollText, ShieldAlert, Sparkles, Table2, TrendingUp, Users, Zap, type LucideIcon, Repeat, Ruler, ListChecks, Clapperboard, Trees, MoveHorizontal, Landmark } from 'lucide-react'
 
 export interface NavItem {
   to: string; label: string; sub: string; icon: LucideIcon; match?: string[]
@@ -11,6 +11,7 @@ export interface Workspace { key: string; title: string; sub: string; icon: Luci
 export const WORKSPACES: Workspace[] = [
   { key: 'inbox', title: 'Inbox', sub: 'DPRs in, revisions, deadlines', icon: Inbox, items: [
     { to: '/app', label: 'Overview', sub: 'The DPR at a glance', icon: LayoutDashboard },
+    { to: '/intake', label: 'Intake', sub: 'DPRs arriving in the shared folder', icon: FolderInput },
     { to: '/workload', label: 'Workload', sub: 'Deadlines and who is deciding', icon: CalendarClock },
     { to: '/revisions', label: 'Revisions', sub: 'What the consultant fixed between versions', icon: GitCompare, ps: 'v' },
     { to: '/corridors', label: 'Corridors', sub: 'Every DPR loaded', icon: Route },

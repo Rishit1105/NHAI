@@ -231,6 +231,8 @@ const HI: Record<string, string> = {
   'No circular recorded yet.': 'अभी कोई परिपत्र दर्ज नहीं है।',
   'No clause matches.': 'कोई प्रावधान मेल नहीं खाता।',
   'No finding matches.': 'कोई निष्कर्ष मेल नहीं खाता।',
+  Intake: 'प्राप्ति',
+  'DPRs arriving in the shared folder': 'साझा फ़ोल्डर में आने वाले डीपीआर',
   Tour: 'परिचय', Search: 'खोजें', Day: 'दिन', Corridor: 'कॉरिडोर',
   'Data never leaves this machine': 'डेटा इस मशीन से बाहर नहीं जाता', 'Offline lock is off': 'ऑफ़लाइन लॉक बंद है', 'Public demo · synthetic DPRs only': 'सार्वजनिक डेमो · केवल कृत्रिम डीपीआर',
   'Synthetic DPR.': 'कृत्रिम (सिंथेटिक) डीपीआर।',

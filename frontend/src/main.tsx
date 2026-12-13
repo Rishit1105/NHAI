@@ -10,6 +10,7 @@ const Twins = lazy(() => import('./pages/Twins'))
 const Dashboard = lazy(() => import('./pages/Dashboard'))
 const Features = lazy(() => import('./pages/Features'))
 const DesignLab = lazy(() => import('./pages/DesignLab'))
+const Intake = lazy(() => import('./pages/Intake'))
 const Consistency = lazy(() => import('./pages/Consistency'))
 const Compliance = lazy(() => import('./pages/Compliance'))
 const StraightLine = lazy(() => import('./pages/StraightLine'))
@@ -60,6 +61,7 @@ const router = createBrowserRouter([
     { path: 'twins/:kind', element: S(Twins) },
     { path: 'features', element: S(Features) },
     { path: 'design-lab', element: S(DesignLab) },
+    { path: 'intake', element: S(Intake) },
     { path: 'consistency', element: S(Consistency) },
     { path: 'compliance', element: S(Compliance) },
     { path: 'sld', element: S(StraightLine) },

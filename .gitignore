@@ -4,6 +4,7 @@
 # ---------------------------------------------------------------------------
 dpr-samples/
 backend/data/uploads/
+backend/data/inbox/
 backend/data/cache/
 backend/data/pramaan.db*
 # NH-753B geometry is built from the DPR's own alignment and profile
