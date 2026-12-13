@@ -47,85 +47,95 @@ CSS = r"""
 @font-face{font-family:'JB';src:url('MONO') format('woff2');font-weight:100 800}
 @page{size:A4;margin:22mm 17mm 20mm 17mm}
 *{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-html{font:9.6pt/1.55 'DM Sans',sans-serif;color:#1c1917}
+html{font:12pt/1.42 'Times New Roman',Times,serif;color:#1c1917;text-align:justify;hyphens:auto;-webkit-hyphens:auto}
 body{margin:0}
-p{margin:0 0 7pt}
+p{margin:0 0 6pt}
 a{color:#0b6b3a;text-decoration:none}
 strong{font-weight:650}
-code{font:8.4pt 'JB',monospace;background:#f1efe9;padding:0 3px;border-radius:2px}
-pre{font:7.9pt/1.45 'JB',monospace;background:#1c1917;color:#ece8df;padding:10px 12px;border-radius:3px;white-space:pre-wrap;break-inside:avoid;margin:6pt 0 10pt}
+code{font:9.6pt 'JB',monospace;background:#f1efe9;padding:0 3px;border-radius:2px}
+pre{text-align:left;font:8.4pt/1.45 'JB',monospace;background:#1c1917;color:#ece8df;padding:10px 12px;border-radius:3px;white-space:pre-wrap;break-inside:avoid;margin:6pt 0 10pt}
 pre code{background:none;padding:0;color:inherit}
 h1,h2,h3,h4{font-weight:700;letter-spacing:-.015em;break-after:avoid;color:#1c1917}
-h2{font-size:14pt;margin:16pt 0 6pt;padding-left:9pt;border-left:4px solid #0b6b3a;line-height:1.2}
-h3{font-size:11pt;margin:12pt 0 4pt}
-h4{font-size:9.8pt;margin:9pt 0 3pt;color:#0b6b3a}
-ul,ol{margin:0 0 8pt;padding-left:15pt}
-li{margin:1.5pt 0}
-table{border-collapse:collapse;width:100%;margin:5pt 0 11pt;font-size:8.4pt;line-height:1.4;break-inside:auto}
+h2{font-family:'DM Sans',sans-serif;font-size:13.5pt;margin:12pt 0 5pt;padding-left:9pt;border-left:4px solid #0b6b3a;line-height:1.2}
+h3{font-family:'DM Sans',sans-serif;font-size:11.5pt;margin:9pt 0 3pt}
+h4{font-family:'DM Sans',sans-serif;font-size:10.5pt;margin:7pt 0 2pt;color:#0b6b3a}
+ul,ol{margin:0 0 6pt;padding-left:16pt}
+li{margin:1pt 0}
+table{border-collapse:collapse;width:100%;margin:4pt 0 9pt;font-size:10pt;line-height:1.3;break-inside:auto;text-align:left}
 thead{display:table-header-group}
 tr{break-inside:avoid}
-th{background:#1c1917;color:#f6f4ef;text-align:left;font-weight:600;padding:4.5pt 6pt;vertical-align:bottom}
-td{padding:4pt 6pt;border-bottom:1px solid #e3ded3;vertical-align:top}
+th{font-family:'DM Sans',sans-serif;font-size:8.6pt;background:#1c1917;color:#f6f4ef;text-align:left;font-weight:600;padding:4.5pt 6pt;vertical-align:bottom}
+td{padding:3pt 5pt;border-bottom:1px solid #e3ded3;vertical-align:top}
 tbody tr:nth-child(even) td{background:#faf9f6}
 td:first-child{font-weight:600}
+td{hyphens:auto}
 .plain td:first-child{font-weight:400}
 blockquote{margin:7pt 0 10pt;padding:7pt 11pt;background:#f6f4ef;border-left:3px solid #f2b705;break-inside:avoid}
 blockquote p:last-child{margin:0}
 img{max-width:100%}
-figure{margin:7pt 0 12pt;break-inside:avoid}
+figure{margin:5pt 0 8pt;break-inside:avoid}
 figure img{display:block;width:100%;border:1px solid #d3ccbe}
-figcaption{font-size:8.2pt;color:#57514a;margin-top:4pt}
+/* a lone screenshot floats beside the text, so a page never ends in a gap waiting for it */
+figure.side{float:right;width:54%;margin:2pt 0 6pt 10pt}
+
+.twocol figure.side{float:none;width:auto;margin:5pt 0 8pt}
+figure.side figcaption{font-size:8.6pt;line-height:1.3}
+.opener,.layers,.flow,.stats,.timeline,.twocol{clear:both}
+.twocol figure img{max-height:none;width:100%}
+p,li{orphans:2;widows:2}
+figcaption{font-size:9.5pt;text-align:left;color:#57514a;margin-top:4pt}
 figcaption b{color:#0b6b3a}
 hr{border:0;border-top:1px solid #e3ded3;margin:12pt 0}
 
 /* section opener: asphalt with a lane marking */
-.opener{break-before:page;background:#1c1917;color:#f6f4ef;padding:16pt 18pt 15pt;margin:0 0 14pt;position:relative;border-bottom:4px dashed #f2b705}
+.opener{break-before:auto;break-inside:avoid;break-after:avoid;font-family:'DM Sans',sans-serif;text-align:left;background:#1c1917;color:#f6f4ef;padding:12pt 16pt 11pt;margin:14pt 0 10pt;position:relative;border-bottom:4px dashed #f2b705}
 .opener .k{font:600 8pt 'JB',monospace;letter-spacing:.16em;text-transform:uppercase;color:#f2b705}
-.opener h1{color:#fff;font-size:27pt;line-height:1.02;letter-spacing:-.03em;margin:5pt 0 6pt}
-.opener p{color:#d6d0c6;font-size:10.4pt;line-height:1.45;margin:0;max-width:150mm}
-.first{break-before:auto}
+.opener h1{color:#fff;font-size:23pt;line-height:1.02;letter-spacing:-.03em;margin:5pt 0 6pt}
+.opener p{color:#d6d0c6;font-size:10pt;line-height:1.45;margin:0;max-width:150mm}
+.first{margin-top:0}
+.newpage{break-before:page}
 
 /* figures, tiles, callouts */
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:7pt;margin:8pt 0 12pt;break-inside:avoid}
+.stats{font-family:'DM Sans',sans-serif;text-align:left;display:grid;grid-template-columns:repeat(4,1fr);gap:7pt;margin:8pt 0 12pt;break-inside:avoid}
 .stats.three{grid-template-columns:repeat(3,1fr)}
 .stat{border-left:3px solid #0b6b3a;background:#f6f4ef;padding:7pt 9pt}
 .stat b{display:block;font-size:17pt;line-height:1.05;letter-spacing:-.02em}
 .stat span{display:block;font-size:7.8pt;color:#57514a;margin-top:3pt;line-height:1.35}
 .stat.y{border-left-color:#f2b705}.stat.r{border-left-color:#c0261d}
-.note{background:#f6f4ef;border-left:3px solid #f2b705;padding:7pt 11pt;margin:7pt 0 11pt;break-inside:avoid}
+.note{font-size:11.5pt;background:#f6f4ef;border-left:3px solid #f2b705;padding:7pt 11pt;margin:7pt 0 11pt;break-inside:avoid}
 .limit{background:#fdf1ef;border-left:3px solid #c0261d;padding:7pt 11pt;margin:7pt 0 11pt;break-inside:avoid}
 .good{background:#eef6f0;border-left:3px solid #0b6b3a;padding:7pt 11pt;margin:7pt 0 11pt;break-inside:avoid}
 .note p:last-child,.limit p:last-child,.good p:last-child{margin:0}
-.lead{display:block;font-size:11.2pt;line-height:1.5;color:#2b2622;margin-bottom:10pt}
-.oneline{display:block;font-size:11.5pt;font-weight:650;line-height:1.4;margin:4pt 0 8pt}
+.lead{display:block;font-size:12.5pt;line-height:1.45;color:#2b2622;margin-bottom:10pt}
+.oneline{display:block;font-size:12.5pt;font-weight:650;line-height:1.4;margin:4pt 0 8pt}
 .twocol{display:grid;grid-template-columns:1fr 1fr;gap:10pt;break-inside:avoid}
 .pb{break-before:page}
 
 /* diagrams drawn in HTML */
-.flow{display:flex;align-items:stretch;gap:0;margin:8pt 0 12pt;break-inside:avoid}
+.flow{font-family:'DM Sans',sans-serif;text-align:left;display:flex;align-items:stretch;gap:0;margin:8pt 0 12pt;break-inside:avoid}
 .flow>div{flex:1;background:#f6f4ef;border:1px solid #d3ccbe;padding:6pt 7pt;font-size:7.6pt;line-height:1.35;position:relative}
 .flow>div b{display:block;font-size:8.4pt;margin-bottom:2pt;color:#1c1917}
 .flow>div+div{margin-left:9pt}
 .flow>div+div:before{content:'';position:absolute;left:-9pt;top:50%;border:4.5pt solid transparent;border-left:6pt solid #0b6b3a;transform:translateY(-50%)}
 .flow>div.dark{background:#1c1917;color:#d6d0c6;border-color:#1c1917}.flow>div.dark b{color:#f2b705}
-.layers{margin:8pt 0 12pt;break-inside:avoid;font-size:8pt}
+.layers{font-family:'DM Sans',sans-serif;text-align:left;margin:8pt 0 12pt;font-size:8pt}
 .layer{display:grid;grid-template-columns:28mm 1fr;border:1px solid #d3ccbe;margin-top:-1px}
 .layer>div:first-child{background:#1c1917;color:#f2b705;font:600 7.4pt 'JB',monospace;letter-spacing:.1em;text-transform:uppercase;padding:6pt 7pt}
 .layer>div:last-child{display:flex;flex-wrap:wrap;gap:4pt;padding:5pt 6pt;background:#fbfaf7}
 .chip{background:#fff;border:1px solid #d3ccbe;padding:2.5pt 6pt;border-radius:2pt;font-size:7.8pt}
 .chip.g{border-color:#0b6b3a;color:#0b6b3a;font-weight:600}
-.bar{display:grid;grid-template-columns:46mm 1fr 18mm;gap:6pt;align-items:center;font-size:8pt;margin:3pt 0}
+.bar{font-family:'DM Sans',sans-serif;display:grid;grid-template-columns:46mm 1fr 18mm;gap:6pt;align-items:center;font-size:8pt;margin:3pt 0}
 .bar .t{height:8pt;background:#ece8df;position:relative}.bar .t i{position:absolute;left:0;top:0;bottom:0;background:#0b6b3a}
 .bar .t i.y{background:#f2b705}.bar .t i.r{background:#c0261d}
 .bar .v{font-weight:650;text-align:right}
-.timeline{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin:8pt 0 12pt;break-inside:avoid}
+.timeline{font-family:'DM Sans',sans-serif;text-align:left;display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin:8pt 0 12pt;break-inside:avoid}
 .timeline>div{border-top:4px solid #0b6b3a;padding:6pt 8pt 0 0;font-size:8pt}
 .timeline>div:nth-child(2){border-top-color:#2f8a5a}.timeline>div:nth-child(3){border-top-color:#f2b705}.timeline>div:nth-child(4){border-top-color:#1c1917}
 .timeline b{display:block;font-size:9pt}
 .timeline span{display:block;font:600 7pt 'JB',monospace;letter-spacing:.12em;color:#57514a;text-transform:uppercase;margin-bottom:2pt}
 
 /* contents */
-.toc{margin-top:4pt}
+.toc{margin-top:4pt;font-family:'DM Sans',sans-serif;text-align:left}
 .toc a{display:grid;grid-template-columns:12mm 1fr 12mm;align-items:baseline;padding:6pt 0;border-bottom:1px solid #e3ded3;color:#1c1917}
 .toc .n{font:600 10pt 'JB',monospace;color:#0b6b3a}
 .toc .t b{font-size:11pt;display:block}.toc .t span{font-size:8.2pt;color:#57514a}
@@ -146,7 +156,7 @@ html,body{margin:0;width:210mm;height:297mm;font-family:'DM Sans',sans-serif;ove
 h1{font-size:50pt;line-height:.92;letter-spacing:-.045em;margin:5mm 0 0;font-weight:750}
 h1 span{display:block;color:#f2b705;font-size:27pt;letter-spacing:-.03em;margin-top:2.5mm;font-weight:650}
 .lede{font-size:10.6pt;line-height:1.45;color:#d6d0c6;margin:5mm 0 0;max-width:165mm}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);margin-top:7mm;border-top:1px solid #3a3530}
+.stats{font-family:'DM Sans',sans-serif;text-align:left;display:grid;grid-template-columns:repeat(4,1fr);margin-top:7mm;border-top:1px solid #3a3530}
 .stats div{padding:4mm 4mm 0 0;border-right:1px solid #3a3530;margin-right:4mm}.stats div:last-child{border:0}
 .stats b{display:block;font-size:17pt;letter-spacing:-.02em;color:#fff}.stats div:nth-child(2) b{color:#f2b705}
 .stats span{display:block;font-size:7.6pt;color:#a8a097;line-height:1.35;margin-top:1.5mm}
@@ -184,8 +194,24 @@ def body_html(md: str, toc: dict[str, int] | None) -> tuple[str, list[tuple[str,
     page = re.sub(r'(<(?:div|section)[^>]*class="opener[^"]*"[^>]*data-n="([^"]+)"[^>]*>)', lambda m: m.group(1) + f'<div class="k">Section {m.group(2)}</div>', page)
     rows = "".join(f'<a><span class="n">{n}</span><span class="t"><b>{re.sub("<.*?>", "", t)}</b><span>{html.escape(sub)}</span></span>'
                    f'<span class="p">{(toc or {}).get(n, "")}</span></a>' for n, sub, t in sections)
+    page = re.sub(r'<figure>(\s*<img src="[^"]*/app/)', r'<figure class="side">\1', page)   # in-app screenshots sit beside the text
+    page = re.sub(r"<colgroup>.*?</colgroup>", "", page, flags=re.S)       # let columns size to their content
+    n = iter(range(1, 999))
+    page = re.sub(r"<b>Figure(?: \d+)?</b>", lambda m: f"<b>Figure {next(n)}</b>", page)    # number figures in order
     page = page.replace("<p>[[TOC]]</p>", f'<div class="toc">{rows}</div>')
     return f"<!doctype html><html><head><meta charset=utf-8><style>{fonts(CSS)}</style></head><body>{page}</body></html>", sections
+
+
+def openers(page: pymupdf.Page) -> set[str]:
+    """section numbers whose yellow kicker ("SECTION 07") is on this page; body text that says "Section 7" does not count"""
+    found = set()
+    for b in page.get_text("dict")["blocks"]:
+        for line in b.get("lines", []):
+            t = "".join(sp["text"] for sp in line["spans"] if sp["color"] == 0xF2B705)
+            m = re.match(r"SECTION(\d+)$", re.sub(r"\s", "", t.upper()))
+            if m:
+                found.add(m.group(1))
+    return found
 
 
 def stamp(pdf: pymupdf.Document, kind: str, sections: list[tuple[str, str, str]], first_body: int) -> dict[str, int]:
@@ -194,9 +220,9 @@ def stamp(pdf: pymupdf.Document, kind: str, sections: list[tuple[str, str, str]]
     marks = [(n, re.sub("<.*?>", "", t)) for n, _, t in sections]
     for i in range(first_body, pdf.page_count):
         pg = pdf[i]
-        text = re.sub(r"\s", "", pg.get_text().upper())     # letter-spaced kickers come out with spaces between letters
+        here = openers(pg)
         for n, t in marks:
-            if f"SECTION{n}" in text and n not in starts:
+            if n in here and n not in starts:
                 starts[n] = i + 1
                 cur = f"{n}  {t}"
         w, h = pg.rect.width, pg.rect.height
@@ -218,6 +244,8 @@ def stamp(pdf: pymupdf.Document, kind: str, sections: list[tuple[str, str, str]]
 def build(key: str):
     r = REPORTS[key]
     md = (SRC / r["src"]).read_text("utf-8")
+    for tag, f in (("[[TEAM]]", "team.md"), ("[[RULES]]", "rules_table.md")):   # shared pieces, written once
+        md = md.replace(tag, (SRC / f).read_text("utf-8"))
     with tempfile.TemporaryDirectory() as t:
         tmp = Path(t)
         stats = "".join(f"<div><b>{html.escape(a)}</b><span>{html.escape(b)}</span></div>" for a, b in r["stats"])
@@ -229,9 +257,9 @@ def build(key: str):
         probe = pymupdf.open(tmp / "body.pdf")
         starts = {}
         for i in range(probe.page_count):          # first pass: where each section starts (cover is page 1)
-            tx = re.sub(r"\s", "", probe[i].get_text().upper())
+            here = openers(probe[i])
             for n, _, _ in sections:
-                if f"SECTION{n}" in tx and n not in starts:
+                if n in here and n not in starts:
                     starts[n] = i + 2
         page, _ = body_html(md, starts)            # second pass: the contents page with page numbers
         chrome_pdf(page, tmp / "body.pdf", SRC)
