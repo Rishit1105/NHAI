@@ -111,8 +111,36 @@ export default function Landing() {
 
 /* ------------------------------------------------ hero: the real twin, one shot per screen of scroll */
 
+/** the 3-D hero needs real graphics hardware; software renderers (and save-data) get the plain background */
+function gpuOk(): boolean {
+  const nav = navigator as Navigator & { connection?: { saveData?: boolean }; deviceMemory?: number }
+  if (nav.connection?.saveData || (nav.deviceMemory !== undefined && nav.deviceMemory < 4)) return false
+  try {
+    const gl = document.createElement('canvas').getContext('webgl2') as WebGL2RenderingContext | null
+    if (!gl) return false
+    const ext = gl.getExtension('WEBGL_debug_renderer_info')
+    const name = String(ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER))
+    gl.getExtension('WEBGL_lose_context')?.loseContext()
+    return !/swiftshader|llvmpipe|software|basic render/i.test(name)
+  } catch { return false }
+}
+
+/** mount the 3-D once the page has loaded and gone idle, so the text and buttons are usable first */
+function useLate3d(): boolean | null {
+  const [ok, setOk] = useState<boolean | null>(null)
+  useEffect(() => {
+    let done = false
+    const go = () => { if (!done) { done = true; setOk(gpuOk()) } }
+    const idle = () => ('requestIdleCallback' in window ? window.requestIdleCallback(go, { timeout: 2500 }) : setTimeout(go, 1200))
+    if (document.readyState === 'complete') idle(); else window.addEventListener('load', idle, { once: true })
+    return () => { done = true; window.removeEventListener('load', idle) }
+  }, [])
+  return ok
+}
+
 function Hero({ t, scroller }: { t: T; scroller: React.RefObject<HTMLDivElement | null> }) {
   const still = useReducedMotion()
+  const three = useLate3d()
   const box = useRef<HTMLElement>(null)
   const [i, setI] = useState(0)
   const [out, setOut] = useState(false)
@@ -138,8 +166,9 @@ function Hero({ t, scroller }: { t: T; scroller: React.RefObject<HTMLDivElement 
     <section ref={box} className="relative" style={{ height: `${SHOTS.length * 100}vh` }}>
       <div className="sticky top-0 h-screen overflow-hidden bg-night-2">
         <div className="pointer-events-none absolute inset-0" aria-hidden>
-          <Suspense fallback={null}><TwinView cid={CID} story={story} hero paused={out} light={s.light} /></Suspense>
+          {three && <Suspense fallback={null}><TwinView cid={CID} story={story} hero paused={out} light={s.light} /></Suspense>}
         </div>
+        {three === false && <p className="absolute right-4 top-4 text-[12px] text-[#c9c6bd] sm:right-6">{t('The 3-D road needs a graphics card; open the app for the full view.', '3-D सड़क के लिए ग्राफ़िक्स कार्ड चाहिए; पूरा दृश्य ऐप में देखें।')}</p>}
         <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_top,rgba(20,24,27,.82),rgba(20,24,27,.35)_38%,rgba(20,24,27,.05)_70%)]" />
         <div className="pointer-events-none absolute inset-0 flex flex-col justify-end p-5 pb-16 sm:p-10 sm:pb-16">
           <motion.div key={i} initial={still ? false : { opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }} className="max-w-[760px] text-[#f6f4ef]">
