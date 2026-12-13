@@ -801,6 +801,15 @@ def accuracy_tables():
     return _ACC[key]
 
 
+@app.get("/api/accuracy/ocr")
+def accuracy_ocr():
+    """character and word error rates of the drawing OCR on scanned synthetic sheets, clean and degraded"""
+    from . import ocr_eval
+    cids = [c["id"] for c in list_corridors() if is_synthetic(c["id"]) and "-" not in c["id"]]
+    r = ocr_eval.cached(cids)
+    return {k: v for k, v in r.items() if k != "per_sheet"} | {"per_sheet": [{"cid": x["cid"], **{c: x[c] for c in ("clean", "degraded")}} for x in r.get("per_sheet", [])]}
+
+
 _ACC: dict = {}
 
 

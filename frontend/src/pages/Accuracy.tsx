@@ -91,6 +91,7 @@ export default function Accuracy() {
         <Reading />
         <Tables />
         <Layout />
+        <Ocr />
         <Officers />
       </>}
       {!b && <div className="mt-8"><div className="skeleton h-28 w-72" /><p className="mt-4 text-[14px] text-ink-2">{busy ? 'Planting errors and running the checks. This takes a few seconds.' : 'The test did not run. Try again.'}</p></div>}
@@ -136,6 +137,27 @@ function Tables() {
         <Stat label="PyMuPDF table finder" value={`${b.correct.toLocaleString('en-IN')} / ${b.cells.toLocaleString('en-IN')}`} sub={`${pct(b.accuracy, 1)} · ${b.rows_exact} of ${b.rows} rows exact`} />
       </Figures>
       <p className="mt-3 max-w-[70ch] text-[12.5px] text-ink-3">These tables have no ruling lines and come from PRAMAAN's own generator, which suits PRAMAAN's reader. A learned table model (such as Table Transformer) was not tried: it needs PyTorch and a model download larger than this machine has room for. Ruled or scanned tables from real DPRs need their own hand-checked set.</p>
+    </section>
+  )
+}
+
+interface OcrC { cer: number; wer: number; lines_exact: number; numbers_read: number; chars: number; numbers: number }
+interface OcrR { available: boolean; note: string; engine?: string; sheets?: number; conditions?: { clean: OcrC; degraded: OcrC } }
+
+/** drawing OCR: error rates on scanned sheets, against the text each carried before scanning */
+function Ocr() {
+  const o = useJson<OcrR>('/api/accuracy/ocr').data
+  if (!o) return null
+  const c = o.conditions
+  return (
+    <section className="mt-12 border-t border-rule pt-8">
+      <h2 className="text-[22px] font-semibold tracking-[-0.03em] text-ink">Reading scanned drawings</h2>
+      {!o.available || !c ? <p className="mt-2 text-[14px] text-ink-2">{o.note}</p> : <>
+        <p className="mt-1 max-w-[70ch] text-[14px] leading-relaxed text-ink-2">Each synthetic DPR has one GAD sheet that arrives as a picture. Its text before scanning is compared with what {o.engine} reads back. The degraded copy is tilted 1.5°, coarser (120 dpi) and speckled, closer to a photocopy.</p>
+        <table className="tbl mt-4"><thead><tr><th>Scan</th><th className="r">Character error rate</th><th className="r">Word error rate</th><th className="r">Lines read exactly</th><th className="r">Numbers read</th></tr></thead>
+          <tbody>{(['clean', 'degraded'] as const).map(k => <tr key={k}><td>{k === 'clean' ? 'As generated (200 dpi)' : 'Degraded'}</td><td className="r num">{pct(c[k].cer, 1)}</td><td className="r num">{pct(c[k].wer, 1)}</td><td className="r num">{pct(c[k].lines_exact, 0)}</td><td className="r num">{pct(c[k].numbers_read, 0)} of {c[k].numbers}</td></tr>)}</tbody></table>
+        <p className="mt-3 max-w-[70ch] text-[12.5px] text-ink-3">{o.sheets} sheets, {c.clean.chars.toLocaleString('en-IN')} characters. Lines are paired by best match, since a drawing has no single reading order. {o.note}</p>
+      </>}
     </section>
   )
 }

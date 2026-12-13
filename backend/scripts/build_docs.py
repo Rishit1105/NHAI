@@ -90,6 +90,13 @@ def _more(reviews) -> str:
         out.append(f"**Drawing layout model.** {lay['lines']:,} lines of drawing text labelled as one of nine roles. Corridors held out (3 folds): {lay['accuracy']:.1%} "
                    f"(guessing the commonest label: {lay['baseline_accuracy']:.1%}). A title-block layout it never saw: {u.get('accuracy', 0):.1%}, finding "
                    f"{u.get('title_block_recall', 0):.0%} of title-block text. The first figure mostly shows it learned one generator; the second is the honest one.\n\n")
+    from app import ocr_eval
+    oc = ocr_eval.cached(sorted(c for c in cids if "-" not in c))
+    if oc.get("available"):
+        a, b = oc["conditions"]["clean"], oc["conditions"]["degraded"]
+        out.append(f"**Reading scanned drawings ({oc['engine']}).** {oc['sheets']} scanned GAD sheets, {a['chars']:,} characters, against the text each carried before scanning. "
+                   f"As generated (200 dpi): character error rate {a['cer']:.1%}, word error rate {a['wer']:.1%}, {a['numbers_read']:.0%} of {a['numbers']} numbers read exactly. "
+                   f"Degraded (tilted 1.5°, 120 dpi, speckled): {b['cer']:.1%} and {b['wer']:.1%}, {b['numbers_read']:.0%} of numbers. Lines are paired by best match. Synthetic sheets only.\n\n")
     out.append(f"**Engineering entities.** {e['sentences']} hand-labelled sentences: precision {e['precision']:.0%}, recall {e['recall']:.0%}. The rules were tuned on these sentences, so this is a check, not an independent measure.\n\n")
     out.append(f"**Critic.** Every Critical and Major finding re-read at its cited page region or cell: " + ", ".join(f"{n} {k}" for k, n in sorted(verdicts.items())) + ". "
                "Worked out means the value is computed from the source, not printed in it.\n\n")
