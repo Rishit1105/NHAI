@@ -6,7 +6,7 @@
 
 **AI-assisted appraisal of Detailed Project Reports (DPRs) for National Highways, with a 3-D digital twin of the road each finding affects.**
 
-*Built for NHAI Hackathon 8.0*
+*Built for NHAI Hackathon 8.0 by **Team Outliers**: Swayam Panchal, Rishit Lahoti, Jeevesh Bodhani and Shreyas Kale*
 
 ![Python](https://img.shields.io/badge/Python-3.12-1c1917?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-backend-1c1917?logo=fastapi&logoColor=white)
@@ -44,7 +44,7 @@ PRAMAAN (Hindi for *proof*) reads a complete highway DPR package: reports, sched
 14. [Data, privacy and honesty](#14-data-privacy-and-honesty)
 15. [Limitations](#15-limitations)
 16. [Documents](#16-documents)
-17. [Credits and licences](#17-credits-and-licences)
+17. [Team and credits](#17-team-and-credits)
 
 ---
 
@@ -561,7 +561,18 @@ Open work is tracked in [docs/REMAINING.md](docs/REMAINING.md).
 | [Features](docs/FEATURES.md) | All 96 features with their state |
 | [Air-gapped install](docs/INSTALL_AIRGAPPED.md) · [Power BI](docs/powerbi/README.md) · [Scale test](docs/SCALE_TEST.md) · [Lighthouse](docs/LIGHTHOUSE.md) | Operations guides and measurements |
 
-## 17. Credits and licences
+## 17. Team and credits
+
+**Team Outliers**
+
+| Member | GitHub |
+|---|---|
+| Swayam Panchal | [@SDP42](https://github.com/SDP42) |
+| Rishit Lahoti | [@Rishit1105](https://github.com/Rishit1105) |
+| Jeevesh Bodhani | |
+| Shreyas Kale | |
+
+**Credits and licences**
 
 - **Map data:** © OpenStreetMap contributors (ODbL), routed with OSRM.
 - **Elevation:** AWS Terrain Tiles (Mapzen Terrarium).
@@ -570,4 +581,4 @@ Open work is tracked in [docs/REMAINING.md](docs/REMAINING.md).
 - **Models:** Qwen 2.5 (Apache-2.0), nomic-embed-text, Whisper (MIT), Tesseract (Apache-2.0), all run locally.
 - **Standards referenced:** IRC and MoRTH publications. PRAMAAN cites clauses from its verified register; it does not reproduce the standards.
 
-<p align="center"><sub>PRAMAAN · built for NHAI Hackathon 8.0 · every finding is pending officer review</sub></p>
+<p align="center"><sub>PRAMAAN · made by Team Outliers for NHAI Hackathon 8.0 · every finding is pending officer review</sub></p>

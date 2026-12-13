@@ -104,7 +104,7 @@ export default function Landing() {
             <Link to="/twins" className="flex h-12 items-center rounded-sm border border-ink px-6 text-[15.5px] font-semibold text-ink no-underline hover:bg-sheet">{t('Explore the twins', 'डिजिटल ट्विन देखें')}</Link>
             <Link to="/app" onClick={() => useUi.getState().setTour(0)} className="flex h-12 items-center rounded-sm border border-ink px-6 text-[15.5px] font-semibold text-ink no-underline hover:bg-sheet">{t('Take the tour', 'परिचय देखें')}</Link></div>
         </section>
-        <footer className={`${WRAP} flex flex-wrap justify-between gap-3 border-t border-rule-2 py-6 text-[12.5px] text-ink-3`}><span>PRAMAAN · NHAI Innovation Hackathon 8.0</span><span>Imagery © Esri World Imagery · Elevation: AWS Terrain Tiles · Roads © OpenStreetMap contributors</span></footer>
+        <footer className={`${WRAP} flex flex-wrap justify-between gap-3 border-t border-rule-2 py-6 text-[12.5px] text-ink-3`}><span>PRAMAAN · NHAI Innovation Hackathon 8.0 · Made by Team Outliers: Swayam Panchal, Rishit Lahoti, Jeevesh Bodhani, Shreyas Kale</span><span>Imagery © Esri World Imagery · Elevation: AWS Terrain Tiles · Roads © OpenStreetMap contributors</span></footer>
       </main>
     </div>
   )
