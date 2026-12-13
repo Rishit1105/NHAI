@@ -16,6 +16,7 @@ FILES = {
     "register-xlsx": ("04_Sample_Outputs/observation_register.xlsx", "Observation register, Excel", "Every finding, filterable", 3),
     "register-json": ("04_Sample_Outputs/observation_register.json", "Observation register, JSON", "Every finding, for other systems", 3),
     "demo": ("05_Demo_Script.pdf", "Demo script", "Five minutes, step by step", 2),
+    "adoption": ("07_Adoption_Plan.pdf", "Adoption plan", "How NHAI runs it on its own servers and systems, with measured sizing", 4),
 }
 # (group, requirement, done | partial, what meets it, what is short, page in the app)
 MATRIX = [
@@ -30,7 +31,7 @@ MATRIX = [
     ("Characteristics", "Assists, and is marked for officer review", "done", "Every finding is pending until an officer decides", "", "/observations"),
     ("Pain points", "Review is sample-based", "done", "A map of what was read and checked on every page", "", "/coverage"),
     ("Pain points", "Quality depends on the reviewer", "done", "The same DPR always gives the same findings", "", "/accuracy"),
-    ("Pain points", "Codes keep changing", "partial", "A library of the clauses behind the rules", "Circulars cannot yet be uploaded", "/codes"),
+    ("Pain points", "Codes keep changing", "done", "Versioned clauses behind the rules; a circular can be uploaded and the findings it changes are shown", "", "/codes"),
     ("Pain points", "Quantities and costs are sampled", "done", "Every BOQ line is checked; repeats are found and main quantities worked out again", "", "/review/cost"),
 ]
 DELIVERABLES = [(1, "Concept note"), (2, "Working prototype"), (3, "Sample outputs"), (4, "Technical documentation"), (5, "Source code")]

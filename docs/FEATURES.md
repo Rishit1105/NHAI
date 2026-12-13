@@ -138,3 +138,9 @@ Verified: tested and checked in the app. Done: built and working, with the limit
 | # | Feature | Status | Note |
 |---|---|---|---|
 | 90 | Cross-document consistency matrix | Done | `/consistency`: 19 parameters (extent, design standards, proposed structures, crust, cost) across 8 documents, every value opens its page or cell. Rule CON-08 raises conflicts no other rule checks (design speed so far). Synthetic DPRs only until the real sample is on this machine |
+| 91 | Shared-folder intake | Verified | `/intake`: packages dropped in the inbox (a mountable office share) are reviewed once their files settle; a resubmission is compared with the project's previous one at once. Tested with NH-44 and its revision: 3 fixed, 12 still open, 3 new |
+| 92 | Regional office and PIU | Done | From `project.json` or set in the app; the workload board filters by office |
+| 93 | PostgreSQL export | Verified | `/api/warehouse/postgres.sql`; loads into PostgreSQL 17 and re-loads, same counts as the warehouse |
+| 94 | Backups and restore | Done | Nightly to `PRAMAAN_BACKUP_DIR`, last 14 kept; restore checks SHA-256 and the audit chain and keeps the replaced state |
+| 95 | Monitoring metrics | Done | `/metrics` in Prometheus format, private addresses only |
+| 96 | Adoption plan | Done | `docs/07_Adoption_Plan.md`: fit with NHAI systems, measured sizing, phased rollout with exit checks |
