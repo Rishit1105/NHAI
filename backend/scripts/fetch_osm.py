@@ -81,6 +81,9 @@ def main(cids):
     OUT.mkdir(parents=True, exist_ok=True)
     mode = next((c for c in cids if c in ("--forest", "--wet")), None)
     cids = [c for c in cids if not c.startswith("--")] or sorted(p.stem for p in CORR.glob("*.json"))
+    if "nh753b" in cids:
+        print("nh753b skipped: its alignment comes from the NHAI sample DPR and is never sent to an outside service")
+        cids = [c for c in cids if c != "nh753b"]
     q, suffix = {"--forest": (query_forest, "_forest"), "--wet": (query_wet, "_wet")}.get(mode, (query, ""))
     for cid in cids:
         r = None
