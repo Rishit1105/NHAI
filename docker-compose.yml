@@ -9,7 +9,10 @@
 #   docker compose exec ollama ollama pull qwen2.5:7b   once, to download the model (Apache-2.0)
 services:
   backend:
-    build: { context: ., dockerfile: backend/Dockerfile }
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      args: { WITH_OCR: "${PRAMAAN_OCR:-1}" }     # Tesseract for scanned sheets; PRAMAAN_OCR=0 to build without it
     environment:
       PRAMAAN_OFFLINE: "${PRAMAAN_OFFLINE:-1}"
       OLLAMA_URL: http://127.0.0.1:11434
