@@ -47,7 +47,7 @@ export default function Warehouse() {
 
   return (
     <div className="mx-auto max-w-[1280px] px-6 pb-24 pt-6">
-      <PageHeader actions={<a href="/api/warehouse/powerbi.zip" download className="btn no-underline" onClick={() => toast('Preparing the Power BI files: one CSV per table, a Power Query script and a README', { tone: 'info' })}><Download size={14} />Power BI</a>} title={<>Ask every review at once: <span className="num">{findings}</span> findings across <span className="num">{dprs}</span> DPRs</>}>
+      <PageHeader actions={<><a href="/api/warehouse/postgres.sql" download className="btn no-underline" title="One SQL script for PostgreSQL: load it with psql -f, again each night to keep a copy current"><Download size={14} />PostgreSQL</a><a href="/api/warehouse/powerbi.zip" download className="btn no-underline" onClick={() => toast('Preparing the Power BI files: one CSV per table, a Power Query script and a README', { tone: 'info' })}><Download size={14} />Power BI</a></>} title={<>Ask every review at once: <span className="num">{findings}</span> findings across <span className="num">{dprs}</span> DPRs</>}>
         A read-only SQL warehouse, rebuilt whenever a review or an officer decision changes. Pick a saved question or write your own SELECT.
       </PageHeader>
       <div className="grid gap-10 lg:grid-cols-[280px_1fr]">

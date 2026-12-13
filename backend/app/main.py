@@ -809,6 +809,14 @@ def warehouse_dashboard():
     return warehouse.dashboard()
 
 
+@app.get("/api/warehouse/postgres.sql")
+def warehouse_postgres():
+    """the warehouse as a PostgreSQL script, for NIC's database servers and the PMIS"""
+    warehouse.ensure()
+    return Response(warehouse.postgres_sql(), media_type="application/sql; charset=utf-8",
+                    headers={"Content-Disposition": 'attachment; filename="pramaan_warehouse.sql"'})
+
+
 @app.get("/api/warehouse/powerbi.zip")
 def warehouse_powerbi():
     warehouse.ensure()
