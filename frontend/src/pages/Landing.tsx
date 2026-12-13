@@ -2,7 +2,8 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useUi } from '@/lib/ui'
 import { motion, useReducedMotion } from 'motion/react'
-import { ArrowRight, Languages, Presentation } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, FileText, Languages, PlayCircle, Presentation } from 'lucide-react'
+import { DRIVE, MEDIA } from '@/lib/links'
 import { usePitch } from '@/components/Pitch'
 import { api, pageUrl, setDprCid, type DprRow, type Observation, type Overlay, type ReviewData, type StoryCam } from '@/lib/api'
 import { useStore } from '@/lib/store'
@@ -103,6 +104,22 @@ export default function Landing() {
           <div className="flex flex-wrap gap-3"><Link to="/review" className="flex h-12 items-center gap-2.5 rounded-sm bg-saf px-6 text-[15.5px] font-semibold text-night no-underline hover:bg-saf-2">{t('Review a DPR', 'डीपीआर की समीक्षा करें')} <ArrowRight size={17} /></Link>
             <Link to="/twins" className="flex h-12 items-center rounded-sm border border-ink px-6 text-[15.5px] font-semibold text-ink no-underline hover:bg-sheet">{t('Explore the twins', 'डिजिटल ट्विन देखें')}</Link>
             <Link to="/app" onClick={() => useUi.getState().setTour(0)} className="flex h-12 items-center rounded-sm border border-ink px-6 text-[15.5px] font-semibold text-ink no-underline hover:bg-sheet">{t('Take the tour', 'परिचय देखें')}</Link></div>
+        </section>
+        <section className={`${WRAP} border-t border-rule-2 py-16 sm:py-20`}>
+          <motion.h2 {...rise} className={H2}>{t('Read the reports. Watch it work.', 'रिपोर्ट पढ़ें। काम करते देखें।')}</motion.h2>
+          <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {MEDIA.map(m => (
+              <div key={m.key} className="flex flex-col gap-3 rounded-sm border border-rule-2 bg-sheet p-5">
+                <div className="flex items-center gap-2 text-[16px] font-semibold text-ink">{m.kind === 'video' ? <PlayCircle size={18} className="text-reg" /> : <FileText size={18} className="text-reg" />}{t(m.title, m.hi)}</div>
+                <p className="m-0 flex-1 text-[13.5px] leading-relaxed text-ink-3">{m.about}</p>
+                <div className="flex flex-wrap gap-2">
+                  <a href={m.href} target="_blank" rel="noreferrer" className="flex h-9 items-center gap-1.5 rounded-sm bg-ink px-3.5 text-[13.5px] font-semibold text-paper no-underline hover:bg-ink-2">{m.kind === 'video' ? t('Watch on Drive', 'ड्राइव पर देखें') : t('Open on Drive', 'ड्राइव पर खोलें')}<ArrowUpRight size={14} /></a>
+                  {'pdf' in m && <a href={m.pdf} target="_blank" rel="noreferrer" className="flex h-9 items-center rounded-sm border border-ink px-3.5 text-[13.5px] font-semibold text-ink no-underline hover:bg-sheet-2">PDF</a>}
+                </div>
+              </div>
+            ))}
+          </div>
+          <a href={DRIVE} target="_blank" rel="noreferrer" className="mt-5 inline-flex items-center gap-1.5 text-[14px] font-semibold text-reg">{t('All files on Google Drive', 'सभी फ़ाइलें गूगल ड्राइव पर')}<ArrowUpRight size={14} /></a>
         </section>
         <footer className={`${WRAP} flex flex-wrap justify-between gap-3 border-t border-rule-2 py-6 text-[12.5px] text-ink-3`}><span>PRAMAAN · NHAI Innovation Hackathon 8.0 · Made by Team Outliers: Swayam Panchal, Rishit Lahoti, Jeevesh Bodhani, Shreyas Kale</span><span>Imagery © Esri World Imagery · Elevation: AWS Terrain Tiles · Roads © OpenStreetMap contributors</span></footer>
       </main>

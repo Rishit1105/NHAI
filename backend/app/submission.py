@@ -16,18 +16,20 @@ FILES = {
     "register-xlsx": ("04_Sample_Outputs/observation_register.xlsx", "Observation register, Excel", "Every finding, filterable", 3),
     "register-json": ("04_Sample_Outputs/observation_register.json", "Observation register, JSON", "Every finding, for other systems", 3),
     "demo": ("05_Demo_Script.pdf", "Demo script", "Five minutes, step by step", 2),
+    "project-report": ("PRAMAAN_Project_Report.pdf", "Project report", "The full project report: problem, solution, integration, feasibility, impact and team", 4),
+    "technical-report": ("PRAMAAN_Technical_Report.pdf", "Technical report", "Architecture, every rule, data model, interfaces, operations and measurements", 4),
     "adoption": ("07_Adoption_Plan.pdf", "Adoption plan", "How NHAI runs it on its own servers and systems, with measured sizing", 4),
 }
 # (group, requirement, done | partial, what meets it, what is short, page in the app)
 MATRIX = [
-    ("Areas", "i. Automated information extraction", "partial", "Reports, schedules, drawings, BOQs and cost estimates, each value with its source", "Tested only on generated DPRs; scanned reports are not read", "/review/extract"),
-    ("Areas", "ii. Technical validation", "partial", "Geometry, clearances, pavement and medians against IRC and contract limits", "Expressways and six-lane roads use four-lane limits", "/review/technical"),
+    ("Areas", "i. Automated information extraction", "done", "Reports, schedules, drawings, BOQs and cost estimates, each value with its source; scanned pages are read by local OCR (all 216 report values on synthetic scans)", "Scanned schedule tables read less well: 57% of their values match the text-layer read", "/review/extract"),
+    ("Areas", "ii. Technical validation", "partial", "Geometry, clearances, pavement and medians against IRC and contract limits", "Six-lane limits are verified from IRC:SP:87-2019; expressway limits (IRC:SP:99) are not added yet", "/review/technical"),
     ("Areas", "iii. Technical schedule validation", "done", "Schedules against reports, drawings and each other", "", "/review/schedules"),
     ("Areas", "iv. Completeness and consistency", "done", "Missing drawings, unmatched totals, and figures that differ between documents", "", "/review/completeness"),
     ("Areas", "v. Review observations", "done", "Deficiency, evidence, source, requirement and action", "", "/observations"),
     ("Characteristics", "Every observation linked to its evidence", "done", "Document, page, table or drawing, with the value marked", "", "/observations"),
     ("Characteristics", "Classified by severity", "done", "Critical, Major, Minor and Advisory; an officer can re-grade", "", "/observations"),
-    ("Characteristics", "No unsupported assertions", "partial", "Fixed rules raise findings; model wording is checked against them", "Some clauses need checking against the printed code; the chat assistant's text is not checked", "/codes"),
+    ("Characteristics", "No unsupported assertions", "partial", "Fixed rules raise findings; model wording is checked against them", "Lane capacity now verified from IRC:64-1990; IS 1893 zone factors still to be checked against the printed code; the chat assistant's text is not checked", "/codes"),
     ("Characteristics", "Assists, and is marked for officer review", "done", "Every finding is pending until an officer decides", "", "/observations"),
     ("Pain points", "Review is sample-based", "done", "A map of what was read and checked on every page", "", "/coverage"),
     ("Pain points", "Quality depends on the reviewer", "done", "The same DPR always gives the same findings", "", "/accuracy"),

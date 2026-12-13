@@ -927,17 +927,15 @@ def r_traffic_lanes(ctx, r):
     per_side = round((w / 2 - 2.0) / 3.5)
     lanes = max(2, 2 * per_side)
     cap = CODES["SP84-DSV"]["values"]
-    have = cap.get(str(lanes))
-    if not have:
-        return
+    have = cap.get(str(lanes))      # IRC:64-1990 gives no design service volume above four lanes
     pcu = lc["pcu"]
     evs = [_ev(lc["ev"], "Design-year traffic", pcu), _ev(b["paved_width_open"]["ev"], "Paved width", w)]
-    if not check(ctx, r, pcu <= have):
+    if have and not check(ctx, r, pcu <= have):
         need = next((int(k) for k, v in sorted(cap.items(), key=lambda kv: int(kv[0])) if v >= pcu), None)
         emit(ctx, r, "Major", f"{pcu:,.0f} PCU/day exceeds the {lanes}-lane capacity of {have:,} PCU/day",
              f"The DPR's lane table gives {pcu:,.0f} PCU/day in the design year. Schedule B's paved width of {w:g} m builds "
              f"{lanes} lanes, whose design service volume in plain terrain is {have:,} PCU/day."
-             + (f" {need} lanes would carry it." if need else ""),
+             + (f" {need} lanes would carry it." if need else " It needs more than four lanes; IRC:64-1990 gives no design service volume for six or more, so the lane count needs its own capacity study."),
              evs, extracted=pcu, expected=f"≤ {have:,}", action="Justify the lane configuration for the design-year traffic, or widen.",
              confidence=0.8)
     lower = cap.get(str(lanes - 2))

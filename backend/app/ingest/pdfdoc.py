@@ -30,6 +30,7 @@ class PdfDoc:
     tokens: list[Token] = field(default_factory=list)
     page_text: list[str] = field(default_factory=list)
     sha1: str = ""
+    ocr_pages: list[int] = field(default_factory=list)   # 1-based pages read by local OCR (no text layer)
 
     # ---- stream helpers -------------------------------------------------
     def texts(self) -> list[str]:
@@ -85,6 +86,57 @@ def _running_lines(doc) -> set[tuple[int, str]]:
 
 
 @lru_cache(maxsize=32)
+def _ocr_ok() -> bool:
+    from ..drawings import ocr
+    return ocr.available()
+
+
+def _ocr(page) -> list[tuple[str, tuple]]:
+    """OCR lines of a scanned page, in reading order.
+
+    Report pages are read as whole lines (Tesseract --psm 6), then a line is split only where the gap between two words is
+    wide, so a table row becomes one piece per cell, as a text layer gives it. Drawings use their own reader (drawings/ocr.py)."""
+    import csv
+    import io
+    import subprocess
+    dpi = 300
+    pix = page.get_pixmap(dpi=dpi, colorspace="gray")
+    try:
+        r = subprocess.run(["tesseract", "stdin", "stdout", "--psm", "6", "--dpi", str(dpi), "tsv"], input=pix.tobytes("png"),
+                           capture_output=True, timeout=180)
+    except Exception:
+        return []
+    if r.returncode:
+        return []
+    k = 72 / dpi
+    rows: dict = {}
+    for w in csv.DictReader(io.StringIO(r.stdout.decode("utf-8", "replace")), delimiter="\t", quoting=csv.QUOTE_NONE):
+        t = (w.get("text") or "").strip()
+        if not t or float(w["conf"]) < 10:
+            continue
+        x, y, ww, hh = (int(w[c]) * k for c in ("left", "top", "width", "height"))
+        rows.setdefault((int(w["block_num"]), int(w["par_num"]), int(w["line_num"])), []).append((t, x, y, x + ww, y + hh))
+    out = []
+    for ws in rows.values():
+        ws.sort(key=lambda w: w[1])
+        height = sorted(w[4] - w[2] for w in ws)[len(ws) // 2] or 8
+        seg = [ws[0]]
+        for w in ws[1:]:
+            if w[1] - seg[-1][3] > 1.6 * height:          # a wide gap: the next cell of a table
+                out.append(seg)
+                seg = []
+            seg.append(w)
+        out.append(seg)
+    pieces = []
+    for seg in out:
+        text = _clean(" ".join(w[0] for w in seg))
+        if text:
+            box = tuple(round(v, 1) for v in (min(w[1] for w in seg), min(w[2] for w in seg), max(w[3] for w in seg), max(w[4] for w in seg)))
+            pieces.append((text, box))
+    pieces.sort(key=lambda p: (round(p[1][1] / 4), p[1][0]))
+    return pieces
+
+
 def load_pdf(path: str, role: str, title: str | None = None) -> PdfDoc:
     p = Path(path)
     with open(p, "rb") as f:
@@ -96,7 +148,18 @@ def load_pdf(path: str, role: str, title: str | None = None) -> PdfDoc:
     k = 0
     running = _running_lines(doc)
     for pno, page in enumerate(doc, start=1):
-        out.page_text.append(page.get_text())
+        text = page.get_text()
+        if len(text.strip()) < 20 and page.get_images() and _ocr_ok():
+            # a scanned page: read it on this machine with Tesseract; each line keeps its box on the page
+            lines = _ocr(page)
+            if lines:
+                out.ocr_pages.append(pno)
+                out.page_text.append("\n".join(t for t, _ in lines))
+                for t, box in lines:
+                    out.tokens.append(Token(t, pno, box, k))
+                    k += 1
+                continue
+        out.page_text.append(text)
         d = page.get_text("dict")
         for block in d.get("blocks", []):
             for line in block.get("lines", []):
@@ -109,5 +172,5 @@ def load_pdf(path: str, role: str, title: str | None = None) -> PdfDoc:
                 k += 1
     doc.close()
     if not out.tokens:
-        raise ValueError("no text layer: scanned pages are not read yet")
+        raise ValueError("no text could be read: no text layer, and local OCR (Tesseract) found none")
     return out

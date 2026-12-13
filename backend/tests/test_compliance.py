@@ -65,7 +65,9 @@ def test_traffic_lanes_rule():
         return ctx.obs
     assert run(30000, 2 * (2 * 3.5 + 1.5 + 0.5)) == []          # 4 lanes, within 40,000
     over = run(52000, 2 * (2 * 3.5 + 1.5 + 0.5))
-    assert len(over) == 1 and over[0]["severity"] == "Major" and "6 lanes" in over[0]["observation"]
+    assert len(over) == 1 and over[0]["severity"] == "Major" and "more than four lanes" in over[0]["observation"]
+    assert run(15000, 2 * (1 * 3.5 + 1.5 + 0.5)) == []           # 2 lanes with paved shoulders, within 17,250 (IRC:64 Cl. 10.3)
+    assert len(run(19000, 2 * (1 * 3.5 + 1.5 + 0.5))) == 1
     few = run(6000, 2 * (3 * 3.5 + 1.5 + 0.5))                 # 6 lanes for traffic 4 would carry
     assert len(few) == 1 and few[0]["severity"] == "Advisory"
 
