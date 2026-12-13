@@ -16,9 +16,13 @@ services:
     environment:
       PRAMAAN_OFFLINE: "${PRAMAAN_OFFLINE:-1}"
       OLLAMA_URL: http://127.0.0.1:11434
+      PRAMAAN_INBOX: /inbox                     # DPR packages dropped here are reviewed on arrival
+      PRAMAAN_BACKUP_DIR: /backups              # nightly backup at 02:00, last 14 kept
     volumes:
       - ./backend/data:/app/backend/data
       - ./dpr-samples:/app/dpr-samples:ro
+      - "${PRAMAAN_INBOX_HOST:-./backend/data/inbox}:/inbox"      # point at the office share, e.g. a mounted SMB folder
+      - "${PRAMAAN_BACKUP_HOST:-./backups}:/backups"
     restart: unless-stopped
 
   web:

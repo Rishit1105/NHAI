@@ -174,6 +174,8 @@ def _startup():
     intake._runner = _review_folder
     intake.inbox().mkdir(parents=True, exist_ok=True)
     intake.watch()
+    from . import ops
+    ops.nightly()
     try:
         _review_cache()
     except Exception as e:  # the sample DPR is not redistributed; the twins, Advisor and Sahayak still run without it
@@ -208,6 +210,29 @@ def find_obs(obs_id: str) -> str:
 @app.get("/api/health")
 def health():
     return {"ok": True, "rules": len(RULES), "corridors": len(list_corridors())}
+
+
+@app.get("/metrics", include_in_schema=False)
+def metrics():
+    """for the office's monitoring (Prometheus format): jobs, decisions, intake, audit chain, backups, disk"""
+    from . import intake, ops
+    return Response(ops.metrics(JOBS, db.get_reviews(), intake.rows(), len(RULES)), media_type="text/plain; version=0.0.4")
+
+
+@app.get("/api/admin/backup")
+def backup_info(_u: dict = Depends(auth.need("admin"))):
+    from . import ops
+    d = ops.backup_dir()
+    return {"dir": str(d) if d else None, "keep": ops.KEEP, "last": ops.last_backup(), "hour": int(os.environ.get("PRAMAAN_BACKUP_HOUR", "2"))}
+
+
+@app.post("/api/admin/backup")
+def backup_now(_u: dict = Depends(auth.need("admin"))):
+    from . import ops
+    d = ops.backup_dir()
+    if not d:
+        raise HTTPException(400, "set PRAMAAN_BACKUP_DIR to a disk or share the office controls")
+    return ops.backup(d)
 
 
 @app.get("/api/review")

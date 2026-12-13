@@ -40,3 +40,4 @@ backend/data/rulepacks/
 backend/data/osm/
 backend/data/models/
 backend/data/circulars/
+backups/
