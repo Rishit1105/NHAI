@@ -10,8 +10,8 @@ import { SEV_HEX } from '@/components/Severity'
 import { useJson } from '@/twins/shared'
 import { toast } from '@/components/Toasts'
 
-interface Row { cid: string; name: string; synthetic: boolean; findings: number; decided: number; pending: Partial<Record<Severity, number>>; received: number; due: number; days_left: number; state: 'overdue' | 'soon' | 'on track' | 'done'; last_action: number | null; officers: string[]; per_day: number; per_day_needed: number | null }
-interface Board { dprs: Row[]; officers: { officer: string; decisions: number; week: number; by: Record<string, number>; last: number }[]; sla_days: number; soon_days: number; totals: { dprs: number; findings: number; pending: number; overdue: number; soon: number; critical_open: number } }
+interface Row { cid: string; name: string; synthetic: boolean; findings: number; decided: number; pending: Partial<Record<Severity, number>>; received: number; due: number; days_left: number; state: 'overdue' | 'soon' | 'on track' | 'done'; last_action: number | null; officers: string[]; per_day: number; per_day_needed: number | null; office: string | null; piu: string | null }
+interface Board { dprs: Row[]; offices: { office: string; dprs: number; pending: number; critical_open: number; overdue: number }[]; officers: { officer: string; decisions: number; week: number; by: Record<string, number>; last: number }[]; sla_days: number; soon_days: number; totals: { dprs: number; findings: number; pending: number; overdue: number; soon: number; critical_open: number } }
 interface Chain { ok: boolean; rows: number; head: string | null; broken: { id: number; ts: number; why: string } | null; sealed: { ts: number; rows: number } | null }
 const SEVS: Severity[] = ['Critical', 'Major', 'Minor', 'Advisory']
 const STATE: Record<Row['state'], { label: string; cls: string }> = {
@@ -27,6 +27,8 @@ export default function Workload() {
   const [days, setDays] = useState<number | null>(null)
   const nav = useNavigate()
   const setCorridor = useStore(s => s.setCorridor)
+  const openUpload = useStore(s => s.openUpload)
+  const [office, setOffice] = useState('')
   if (q.error) return <Offline what="The workload board" />
   const b = q.data
   if (!b) return <div className="skeleton m-6 h-[70vh]" />
@@ -44,10 +46,17 @@ export default function Workload() {
         {t.critical_open > 0 && <>{t.critical_open} Critical findings are still open. </>}Each DPR has {b.sla_days} days from when it was first opened here.
       </PageHeader>
 
+      {b.offices.length > 1 && <div className="mb-4 flex flex-wrap items-center gap-2 text-[13px]">
+        <span className="font-medium text-ink">Regional office</span>
+        <button className={`btn btn-sm ${office === '' ? 'btn-primary' : ''}`} onClick={() => setOffice('')}>All</button>
+        {b.offices.map(o => <button key={o.office} className={`btn btn-sm ${office === o.office ? 'btn-primary' : ''}`} onClick={() => setOffice(o.office)}
+          title={`${o.pending} findings waiting, ${o.critical_open} Critical, ${o.overdue} DPR(s) overdue`}>{o.office} <span className="num opacity-70">{o.dprs}</span>{o.overdue > 0 && <span className="num text-crit">· {o.overdue} late</span>}</button>)}
+      </div>}
       <div className="overflow-x-auto"><table className="tbl min-w-[860px]">
         <thead><tr><th>DPR</th><th><T>Decided</T></th><th><T>Waiting</T></th><th><T>Received</T></th><th><T>Due</T></th><th className="r">Pace needed</th></tr></thead>
-        <tbody>{b.dprs.map(r => <tr key={r.cid} className="cursor-pointer" onClick={() => { setCorridor(r.cid); nav('/observations') }}>
+        <tbody>{b.dprs.filter(r => !office || (r.office ?? 'Not assigned') === office).map(r => <tr key={r.cid} className="cursor-pointer" onClick={() => { if (r.cid.startsWith('up-')) openUpload(r.cid); else setCorridor(r.cid); nav('/observations') }}>
           <td><span className="font-semibold text-ink">{r.name}</span>{r.synthetic && <span className="ml-2 text-[11px] text-ink-3">synthetic</span>}
+            {(r.office || r.piu) && <div className="text-[11.5px] text-ink-2">{[r.office, r.piu].filter(Boolean).join(' · ')}</div>}
             <div className="text-[11.5px] text-ink-3">{r.last_action ? `Last decision ${ago(r.last_action)}${r.officers.length ? ` by ${r.officers.join(', ')}` : ''}` : 'Not started'}</div></td>
           <td className="w-[170px]"><div className="flex items-center gap-2"><span className="h-2 flex-1 bg-rule"><span className="block h-full bg-ok" style={{ width: `${(r.decided / Math.max(1, r.findings)) * 100}%` }} /></span><span className="num text-[12.5px] text-ink-2">{r.decided}/{r.findings}</span></div></td>
           <td><span className="flex gap-2">{SEVS.map(s => (r.pending[s] ?? 0) > 0 && <span key={s} title={s} className="num flex items-center gap-1 text-[12.5px] text-ink"><span className="h-2.5 w-2.5" style={{ background: SEV_HEX[s] }} />{r.pending[s]}</span>)}</span></td>

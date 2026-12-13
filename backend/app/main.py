@@ -853,14 +853,31 @@ def warehouse_query(body: SqlIn):
 
 
 def _reviewed() -> list[dict]:
+    """every DPR with a review: the corridors, and packages that arrived through the inbox, with their office and PIU"""
+    from . import intake
+    meta = intake.meta()
     out = []
     for c in list_corridors():
         try:
             r = _review_cache(c["id"])
         except Exception:
             continue
-        out.append({"cid": c["id"], "name": c.get("ref") or c["id"], "synthetic": is_synthetic(c["id"]), "observations": r["observations"]})
+        out.append({"cid": c["id"], "name": c.get("ref") or c["id"], "synthetic": is_synthetic(c["id"]), "observations": r["observations"], **_office(meta.get(c["id"]))})
+    for row in intake.rows():
+        if row["status"] != "reviewed" or not row["cid"]:
+            continue
+        try:
+            r = _review_cache(row["cid"])
+        except Exception:
+            continue
+        m = meta.get(row["cid"]) or {}
+        out.append({"cid": row["cid"], "name": f"{m.get('project') or row['project']} · {row['submission']}", "synthetic": "synthetic" in (m.get("project") or row["project"]).lower(),
+                    "observations": r["observations"], **_office(m)})
     return out
+
+
+def _office(m: dict | None) -> dict:
+    return {"office": (m or {}).get("office"), "piu": (m or {}).get("piu")}
 
 
 @app.get("/api/workload")
