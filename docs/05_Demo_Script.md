@@ -4,62 +4,68 @@ Five minutes, on NH-16 (Chennai–Tada). Say early on that this DPR was generate
 
 ## Before you start
 
-- [ ] Start the backend and the frontend, and open `http://localhost:5173`.
-- [ ] Choose **NH-16** in the corridor list, top right.
+- [ ] Start PRAMAAN (`docker compose up`, or the backend and frontend commands in the README) and open the app. Allow a minute for the first start.
+- [ ] Open `/app` and choose **NH-16** in the corridor list, top right.
 - [ ] Open a finding, click **Memo text**, then **Write with local model** once, so the model is warm.
 - [ ] Set every NH-16 finding you will use back to *Awaiting test-check* with **Reopen**.
-- [ ] Use a window at least 1280 pixels wide.
+- [ ] Use a window at least 1280 pixels wide. The rail on the left has six workspaces: Inbox, Review, Observations, Rules, Report, Twin.
 
 ## The demo
 
-### 0:00 · The problem (30 s) · *Overview*
+### 0:00 · The problem (30 s) · *Landing page, then Inbox → Overview*
+
+Scroll the landing page through its first two shots, then click **Open the appraisal**.
 
 > "A DPR has thousands of pages. No officer can read them all, so review is by sample, and errors surface during construction. PRAMAAN reads every page, and proves everything it says."
 
-### 0:30 · Every page accounted for (45 s) · *More → Coverage*
+### 0:30 · Watch it read (30 s) · *Review → Live review theatre*
+
+Start the run (signed in as an officer). Rules light up as they run; the real run time is shown at the end.
+
+> "Fifty-five rules, every page. This is a replay at a speed you can follow: the real review took seconds."
+
+### 1:00 · Every page accounted for (30 s) · *Review → Coverage*
 
 Click a coloured tile. The page opens with each line marked.
 
-> "This is not a claim of full coverage. It is the record. Each tile is a page: what was read, what was checked, and what no rule covers yet."
+> "This is not a claim of full coverage. It is the record: what was read, what was checked, and what no rule covers yet."
 
-### 1:15 · A drawing that contradicts the schedule (75 s) · *Observations*
+### 1:30 · A drawing that contradicts the schedule (60 s) · *Observations → Observation register*
 
-Search for **VUP at 8+870** and open *Spans of the VUP at 8+870 differ*.
+Search for **VUP at 8+870** and open *Spans of the VUP at 8+870 differ: drawing and Schedule B*. Switch between the two evidence tabs. Then open **Review → Structure cards** and pick the VUP at 8+870.
 
-> "The drawing shows one 18-metre span. Schedule B lists 20 metres. One is in a drawing set, the other in a contract schedule. Here is each, highlighted."
+> "The drawing and the contract schedule disagree, and here is each, highlighted. The structure card puts one structure side by side across every document that mentions it."
 
-Switch between the two evidence tabs. Point to the severity, requirement and action.
-
-### 2:30 · AI that cannot make things up (45 s) · *Memo text*
+### 2:30 · AI that cannot make things up (40 s) · *Memo text*
 
 > "Rules found this error, not a language model. The model only words it, on this laptop. Every figure is checked against the finding. If one is wrong, the draft is thrown away."
 
 Click **Accept**. The stamp lands.
 
-> "The officer decides. PRAMAAN never approves anything."
+> "The officer decides. PRAMAAN never approves anything. Accepted findings go into a bilingual memo, as a Word file for the eFile."
 
-### 3:15 · Money (45 s) · *DPR review → Cost*
+### 3:10 · Money (40 s) · *Review → DPR review → Cost*
 
 Show the ledger and the red rows.
 
-> "This item's amount is not quantity times rate. This one is billed twice in different words. This kerb quantity is 30 per cent short of what the design needs."
+> "This bill does not add up to its total. This drainage item is billed twice in different words."
 
-### 4:00 · See it on the road (30 s) · *Observations*
+### 3:50 · See it on the road (40 s) · *Observations, then Inbox → Overview*
 
-Search for **Radius 380 m**, open it and click **Play on twin**.
+Search for **Radius 380 m**, open it and click **Play on twin**. On the Overview twin, turn on **Code checks**.
 
-> "A committee member can see the problem and the fix on the road itself."
+> "The same checks the rules make, drawn where they apply: curve radii, gradients, sight over crests, underpass clearances."
 
-### 4:30 · Proof and limits (30 s) · *More → Accuracy*
+### 4:30 · Proof and limits (30 s) · *Report → Accuracy*
 
-> "We planted errors and counted what was caught: <!--n:recall-->93.1%<!--/n-->. We are open about the limits: these DPRs are our own, so the next step is NHAI's. It runs on one laptop, and the DPR never leaves it."
+> "We planted errors and counted what was caught: <!--n:recall-->93.1%<!--/n-->. Scanned drawings, tables and the layout model are measured here too, with their limits. These DPRs are our own, so the next step is NHAI's. It runs on one machine, and the DPR never leaves it."
 
 ## Points for each criterion
 
 | Criterion | Marks | Say |
 |---|--:|---|
-| Innovation | 30 | Rules find, AI only words, and a checker guards it. Drawings are read as data. Findings play on a 3D twin. |
-| Feasibility | 30 | It works today on an 8 GB laptop, with free software, offline from any AI service. |
+| Innovation | 30 | Rules find, AI only words, and a checker guards it. Drawings are read as data. Findings and code checks play on a 3D twin. |
+| Feasibility | 30 | It works today on an 8 GB laptop, with free software, offline from any AI service. One `docker compose up`; files for PMIS, eOffice, Gati Shakti and Power BI. |
 | Scalability and sustainability | 20 | Seconds per hundred pages, no per-page cost, and a new rule is a short tested function. |
 | Presentation and documentation | 20 | Every document is on the Submission page, and its figures are generated by the code. |
 
@@ -73,7 +79,7 @@ Search for **Radius 380 m**, open it and click **Play on twin**.
 
 **What if it is wrong?** Every finding shows its evidence, so it takes seconds to reject. Rejections are logged and lower the precision shown on the Accuracy page.
 
-**How do you add a new circular?** Today a developer edits the clause library. Letting officers do it by uploading the circular is planned.
+**How do you add a new circular?** An admin records it under **Rules → Rule packs**, with its PDF. PRAMAAN lists the codes and clauses its text names, the admin links the rule pack that puts it into effect, and the app shows how many findings change in each DPR. A new clause is added in **Rules → Code library**, only with its wording and where it was verified.
 
 ## If something fails
 

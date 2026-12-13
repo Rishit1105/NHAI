@@ -2,7 +2,7 @@
 
 The work still open on PRAMAAN, kept in one place so it can be picked up later. Update this file in the same commit as the work: move an item to **Done** with its commit, or delete it.
 
-Last updated: 10 Dec 2026, after commit `54a1547`. Hackathon deadline: **14 Dec 2026, 11:00 AM IST**.
+Last updated: 13 Dec 2026. Hackathon deadline: **14 Dec 2026, 11:00 AM IST**.
 
 ## 1. Next, in this order
 
@@ -12,7 +12,28 @@ Last updated: 10 Dec 2026, after commit `54a1547`. Hackathon deadline: **14 Dec 
 | 2 | Check two values against their sources | The lane capacities (18,000 / 40,000 / 60,000 / 80,000 PCU/day) and the 40 m span rule for independent proof-checking. The 40 m rule comes from a news report, not the circular. Both are labelled in the app as not yet verified. | `backend/app/rules/codes.py` (`SP84-DSV`), `backend/app/proofcheck.py` (`SOURCE`) |
 | 3 | Accuracy on the real sample | `03_Accuracy_Assessment.md` has no hand-labelled gold set for NH-753B yet. Label a sample of its 158 findings as right or wrong, and report precision honestly. | `docs/03_Accuracy_Assessment.md` |
 | 4 | Private submission pack | Not built yet. Keep it out of git. | `submission_private/` |
-| 5 | Demo script and video | Bring `05_Demo_Script.md` up to date with the theatre, the structure cards and the 3-D code checks. | `docs/05_Demo_Script.md` |
+| 5 | Demo video | The script is up to date (13 Dec): theatre, structure cards and 3-D code checks are in it. The video is not recorded. | `docs/05_Demo_Script.md` |
+
+## 1b. Done on 13 Dec 2026, from the master plan
+
+- Drawing OCR measured: character error rate 0.4% on clean scans, 27.9% on degraded copies (Accuracy page, `ocr_eval.py`).
+- Landing page Lighthouse measured and the 3-D hero deferred: desktop 79 / 100 / 100 / 100 ([LIGHTHOUSE.md](LIGHTHOUSE.md)).
+- `docker compose up` verified on Colima: health, privacy badge and reviews work. Without Tesseract a scanned sheet is unread (DRG-03 says so); compose now builds with OCR.
+- Read-only OData feed for Power BI; [Power BI guide](powerbi/README.md); [air-gapped install](INSTALL_AIRGAPPED.md).
+- Webhooks for completed reviews and OIDC single sign-on, both off by default and named on the privacy badge.
+- OpenAPI export (`docs/openapi.json`) and a typed TypeScript client (`frontend/src/lib/client.ts`).
+- Design record: [directions](design/DIRECTIONS.md), [v1 system](design/DESIGN_v1.md), [principles](design/RESEARCH.md), and `/design-lab`.
+- `fetch_public_data.py`, which never sends the sample DPR's alignment out.
+- CON-06 uses the chainage equation.
+
+## 1c. Master-plan items left out on purpose
+
+- **Worker and database containers.** Reviews run in threads inside the backend and data sits in SQLite; the scale test (docs/SCALE_TEST.md) shows this is enough. Add Postgres and a job queue when several officers share one server.
+- **Search reranker.** Ask the DPR already finds every answer at rank 1 on the evaluation set (MRR 1.000), so a reranker has nothing to improve there. Revisit with paraphrased questions.
+- **Isolation Forest for rates.** Rates are compared across DPRs with a median-based robust z-score (`peers.py`), the other method the plan names.
+- **DocLayout-YOLO and Table Transformer.** Both need PyTorch, too large for the build machine; the layout model and table reader are measured instead.
+- **Rendered mock per design direction, before/after screenshots and a `.pbit` template.** See the design and Power BI documents for why.
+- **Drainage adequacy from catchments, and soil.** Flood screening only; soil was declined by the owner.
 
 ## 2. Limits of what is built
 
