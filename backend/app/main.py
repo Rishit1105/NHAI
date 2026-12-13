@@ -740,6 +740,33 @@ def warehouse_powerbi():
                     headers={"Content-Disposition": f"attachment; filename=PRAMAAN_warehouse_{time.strftime('%Y%m%d')}.zip"})
 
 
+@app.get("/odata/")
+@app.get("/odata")
+def odata_service(request: Request):
+    from . import odata
+    return JSONResponse(odata.service(str(request.base_url) + "odata/"), headers={"OData-Version": "4.0"})
+
+
+@app.get("/odata/$metadata")
+def odata_metadata():
+    from . import odata
+    return Response(odata.metadata(), media_type="application/xml", headers={"OData-Version": "4.0"})
+
+
+@app.get("/odata/{table}")
+def odata_rows(table: str, request: Request):
+    from . import odata
+    q = request.query_params
+    try:
+        top = int(q["$top"]) if "$top" in q else None
+        out = odata.rows(table, str(request.base_url) + "odata/", top, int(q.get("$skip", 0)), q.get("$select"))
+    except KeyError:
+        raise HTTPException(404, "no such table")
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    return JSONResponse(out, headers={"OData-Version": "4.0"})
+
+
 @app.post("/api/warehouse/query")
 def warehouse_query(body: SqlIn):
     warehouse.ensure()
