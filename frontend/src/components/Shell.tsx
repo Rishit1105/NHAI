@@ -6,7 +6,7 @@ import { useStore, usePortfolioPoll } from '@/lib/store'
 import { EvidenceDrawer } from './Common'
 import { PrivacyBadge } from './Privacy'
 import { Tour } from './Tour'
-import { Pitch, usePitch } from './Pitch'
+import { usePitch } from './Pitch'
 import { useLang, useT } from '@/lib/i18n'
 import { Palette } from './Palette'
 import { LAUNCHER, WORKSPACES, isOn, pageOf, workspaceOf } from './nav'
@@ -158,7 +158,6 @@ function Frame() {
       <Sahayak />
       <Palette />
       <Tour />
-      <Pitch />
     </div>
   )
 }

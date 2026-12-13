@@ -1,5 +1,6 @@
 import { StrictMode, lazy, Suspense } from 'react'
 import { createRoot } from 'react-dom/client'
+import { PitchRoot } from './components/Pitch'
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom'
 import './index.css'
 import { PageSkeleton } from './components/Skeleton'
@@ -53,7 +54,7 @@ import { RouteError } from './components/RouteError'
 
 const S = (C: React.ComponentType) => <Suspense fallback={<PageSkeleton />}><C /></Suspense>
 
-const router = createBrowserRouter([
+const router = createBrowserRouter([{ element: <PitchRoot />, children: [
   { path: '/', element: <Suspense fallback={<div className="h-full bg-night" />}><Landing /></Suspense>, errorElement: <RouteError /> },
   { element: <Shell />, errorElement: <RouteError />, children: [
     { path: 'app', element: S(Dashboard) },
@@ -109,6 +110,6 @@ const router = createBrowserRouter([
     { path: 'story/:obs', element: S(Story) },
     { path: '*', element: <RouteError notFound /> },
   ] },
-])
+]}])
 
 createRoot(document.getElementById('root')!).render(<StrictMode><RouterProvider router={router} /></StrictMode>)

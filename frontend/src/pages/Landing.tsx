@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { useUi } from '@/lib/ui'
 import { motion, useReducedMotion } from 'motion/react'
 import { ArrowRight, Languages, Presentation } from 'lucide-react'
-import { Pitch, usePitch } from '@/components/Pitch'
+import { usePitch } from '@/components/Pitch'
 import { api, pageUrl, setDprCid, type DprRow, type Observation, type Overlay, type ReviewData, type StoryCam } from '@/lib/api'
 import { useStore } from '@/lib/store'
 import { int } from '@/lib/fmt'
@@ -52,7 +52,6 @@ export default function Landing() {
 
   return (
     <div ref={scroller} lang={hi ? 'hi' : 'en'} className="relative h-full overflow-y-auto overflow-x-hidden bg-paper text-ink">
-      <Pitch />
       <header className="pointer-events-none sticky top-0 z-40 h-0">
         <div className="flex items-start justify-between gap-3 p-3 sm:p-4">
           <div className="plate pointer-events-auto flex h-10 items-center gap-2.5 px-3"><Mark size={22} /><span className="text-[15px] font-bold tracking-[0.01em]">PRAMAAN</span><span className="hidden text-[13px] text-ink-3 sm:inline">{t('DPR appraisal', 'डीपीआर मूल्यांकन')}</span></div>
