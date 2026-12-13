@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { Plus } from 'lucide-react'
 import { can, useAuth } from './Auth'
 import { toast } from './Toasts'
+import { post } from '@/lib/client'
 
 interface Reg { code: string; title: string; group: string; clauses: number; note: string }
 
@@ -17,11 +18,11 @@ export function CodeRegister({ onAdded }: { onAdded: () => void }) {
   const admin = can(me?.user, 'admin') || me?.enabled === false
   const add = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    const body = Object.fromEntries(new FormData(e.currentTarget))
-    const r = await fetch('/api/codes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
-    const x = await r.json().catch(() => ({}))
-    if (!r.ok) { toast(typeof x.detail === 'string' ? x.detail : 'The clause was not added.', { tone: 'bad' }); return }
-    toast(`Added ${x.code} ${x.clause}.`); setForm(false); load(); onAdded()
+    const f = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>
+    try {   // the body is checked against the API's NewClause model
+      await post('/api/codes', { code: f.code, clause: f.clause, title: f.title, text: f.text, verified_from: f.verified_from, effective_from: f.effective_from || null })
+    } catch (err) { toast(err instanceof Error ? err.message : 'The clause was not added.', { tone: 'bad' }); return }
+    toast(`Added ${f.code} ${f.clause}.`); setForm(false); load(); onAdded()
   }
   if (!reg) return null
   const empty = reg.filter(r => !r.clauses).length

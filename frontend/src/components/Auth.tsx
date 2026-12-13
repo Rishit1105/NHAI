@@ -32,6 +32,8 @@ export function SignIn() {
   const [pw, setPw] = useState('')
   const [err, setErr] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [sso, setSso] = useState<{ enabled: boolean; issuer: string | null } | null>(null)
+  useEffect(() => { fetch('/api/auth/oidc').then(r => r.json()).then(setSso).catch(() => {}) }, [])
   const go = async (e: React.FormEvent) => {
     e.preventDefault(); setBusy(true); setErr(null)
     const r = await fetch('/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, password: pw }) })
@@ -48,6 +50,8 @@ export function SignIn() {
         <label className="mt-3 block text-[13px] font-medium text-ink">Password<input className="field mt-1 w-full" type="password" autoComplete="current-password" value={pw} onChange={e => setPw(e.target.value)} required /></label>
         {err && <p role="alert" className="mt-3 border-l-2 border-crit pl-3 text-[13px] text-crit">{err}</p>}
         <button className="btn btn-primary mt-5 w-full justify-center" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
+        {sso?.enabled && <a href="/api/auth/oidc/login" className="btn mt-3 w-full justify-center no-underline">Sign in with your office account</a>}
+        {sso?.enabled && <p className="mt-2 text-[12px] text-ink-3">Signs you in through {sso.issuer}. Only your name and role come back to PRAMAAN.</p>}
       </form>
     </main>
   )

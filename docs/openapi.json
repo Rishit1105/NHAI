@@ -1,0 +1,5457 @@
+{
+ "components": {
+  "schemas": {
+   "AdvisorIn": {
+    "properties": {
+     "age": {
+      "default": 4,
+      "title": "Age",
+      "type": "number"
+     },
+     "aggregates_scarce": {
+      "default": false,
+      "title": "Aggregates Scarce",
+      "type": "boolean"
+     },
+     "cbr": {
+      "default": 8,
+      "title": "Cbr",
+      "type": "number"
+     },
+     "cracking": {
+      "default": 2,
+      "title": "Cracking",
+      "type": "number"
+     },
+     "cvpd": {
+      "default": 4500,
+      "title": "Cvpd",
+      "type": "number"
+     },
+     "deflection": {
+      "default": 0.42,
+      "title": "Deflection",
+      "type": "number"
+     },
+     "design_life": {
+      "default": 20,
+      "title": "Design Life",
+      "type": "integer"
+     },
+     "emb_height": {
+      "default": 2.0,
+      "title": "Emb Height",
+      "type": "number"
+     },
+     "flood_prone": {
+      "default": false,
+      "title": "Flood Prone",
+      "type": "boolean"
+     },
+     "flyash_km": {
+      "default": 500,
+      "title": "Flyash Km",
+      "type": "number"
+     },
+     "growth": {
+      "default": 0.05,
+      "title": "Growth",
+      "type": "number"
+     },
+     "iri": {
+      "default": 2.2,
+      "title": "Iri",
+      "type": "number"
+     },
+     "lanes": {
+      "default": 4,
+      "title": "Lanes",
+      "type": "integer"
+     },
+     "max_temp": {
+      "default": 40,
+      "title": "Max Temp",
+      "type": "number"
+     },
+     "msa": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "design traffic, million standard axles; computed from cvpd if empty",
+      "title": "Msa"
+     },
+     "potholes": {
+      "default": 0,
+      "title": "Potholes",
+      "type": "number"
+     },
+     "purpose": {
+      "default": "new",
+      "enum": [
+       "new",
+       "rehab",
+       "repair"
+      ],
+      "title": "Purpose",
+      "type": "string"
+     },
+     "rainfall": {
+      "default": 1100,
+      "title": "Rainfall",
+      "type": "number"
+     },
+     "rap_available": {
+      "default": false,
+      "title": "Rap Available",
+      "type": "boolean"
+     },
+     "ravelling": {
+      "default": 1,
+      "title": "Ravelling",
+      "type": "number"
+     },
+     "rutting": {
+      "default": 4,
+      "title": "Rutting",
+      "type": "number"
+     },
+     "terrain": {
+      "default": "plain",
+      "enum": [
+       "plain",
+       "rolling",
+       "hilly"
+      ],
+      "title": "Terrain",
+      "type": "string"
+     },
+     "water_table": {
+      "default": 3.0,
+      "title": "Water Table",
+      "type": "number"
+     }
+    },
+    "title": "AdvisorIn",
+    "type": "object"
+   },
+   "BatchIn": {
+    "properties": {
+     "workers": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Workers"
+     }
+    },
+    "title": "BatchIn",
+    "type": "object"
+   },
+   "Body_add_circular_api_circulars_post": {
+    "properties": {
+     "date": {
+      "title": "Date",
+      "type": "string"
+     },
+     "file": {
+      "anyOf": [
+       {
+        "contentMediaType": "application/octet-stream",
+        "format": "binary",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "File"
+     },
+     "issued_by": {
+      "default": "",
+      "title": "Issued By",
+      "type": "string"
+     },
+     "number": {
+      "title": "Number",
+      "type": "string"
+     },
+     "pack": {
+      "default": "",
+      "title": "Pack",
+      "type": "string"
+     },
+     "subject": {
+      "title": "Subject",
+      "type": "string"
+     }
+    },
+    "required": [
+     "number",
+     "date",
+     "subject"
+    ],
+    "title": "Body_add_circular_api_circulars_post",
+    "type": "object"
+   },
+   "Body_compliance_import_api_compliance_sheet_post": {
+    "properties": {
+     "cid": {
+      "default": "nh753b",
+      "title": "Cid",
+      "type": "string"
+     },
+     "file": {
+      "contentMediaType": "application/octet-stream",
+      "format": "binary",
+      "title": "File",
+      "type": "string"
+     }
+    },
+    "required": [
+     "file"
+    ],
+    "title": "Body_compliance_import_api_compliance_sheet_post",
+    "type": "object"
+   },
+   "Body_upload_api_jobs_upload_post": {
+    "properties": {
+     "files": {
+      "items": {
+       "contentMediaType": "application/octet-stream",
+       "format": "binary",
+       "type": "string"
+      },
+      "title": "Files",
+      "type": "array"
+     }
+    },
+    "required": [
+     "files"
+    ],
+    "title": "Body_upload_api_jobs_upload_post",
+    "type": "object"
+   },
+   "Body_voice_to_text_api_voice_post": {
+    "properties": {
+     "file": {
+      "contentMediaType": "application/octet-stream",
+      "format": "binary",
+      "title": "File",
+      "type": "string"
+     },
+     "lang": {
+      "default": "",
+      "title": "Lang",
+      "type": "string"
+     }
+    },
+    "required": [
+     "file"
+    ],
+    "title": "Body_voice_to_text_api_voice_post",
+    "type": "object"
+   },
+   "ChatIn": {
+    "properties": {
+     "context": {
+      "additionalProperties": true,
+      "default": {},
+      "title": "Context",
+      "type": "object"
+     },
+     "messages": {
+      "items": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "title": "Messages",
+      "type": "array"
+     }
+    },
+    "required": [
+     "messages"
+    ],
+    "title": "ChatIn",
+    "type": "object"
+   },
+   "ClauseIn": {
+    "properties": {
+     "note": {
+      "title": "Note",
+      "type": "string"
+     },
+     "record": {
+      "additionalProperties": true,
+      "title": "Record",
+      "type": "object"
+     }
+    },
+    "required": [
+     "record",
+     "note"
+    ],
+    "title": "ClauseIn",
+    "type": "object"
+   },
+   "GroupIn": {
+    "properties": {
+     "comment": {
+      "default": "",
+      "title": "Comment",
+      "type": "string"
+     },
+     "obs_ids": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Obs Ids",
+      "type": "array"
+     },
+     "officer": {
+      "default": "Reviewing Officer",
+      "title": "Officer",
+      "type": "string"
+     },
+     "status": {
+      "title": "Status",
+      "type": "string"
+     }
+    },
+    "required": [
+     "obs_ids",
+     "status"
+    ],
+    "title": "GroupIn",
+    "type": "object"
+   },
+   "HTTPValidationError": {
+    "properties": {
+     "detail": {
+      "items": {
+       "$ref": "#/components/schemas/ValidationError"
+      },
+      "title": "Detail",
+      "type": "array"
+     }
+    },
+    "title": "HTTPValidationError",
+    "type": "object"
+   },
+   "HookIn": {
+    "properties": {
+     "url": {
+      "title": "Url",
+      "type": "string"
+     }
+    },
+    "required": [
+     "url"
+    ],
+    "title": "HookIn",
+    "type": "object"
+   },
+   "LoginIn": {
+    "properties": {
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "password": {
+      "title": "Password",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name",
+     "password"
+    ],
+    "title": "LoginIn",
+    "type": "object"
+   },
+   "MoveIn": {
+    "properties": {
+     "by": {
+      "default": "Reviewing Officer",
+      "title": "By",
+      "type": "string"
+     },
+     "note": {
+      "default": "",
+      "title": "Note",
+      "type": "string"
+     },
+     "reply": {
+      "default": "",
+      "title": "Reply",
+      "type": "string"
+     },
+     "stage": {
+      "title": "Stage",
+      "type": "string"
+     }
+    },
+    "required": [
+     "stage"
+    ],
+    "title": "MoveIn",
+    "type": "object"
+   },
+   "NewClause": {
+    "properties": {
+     "clause": {
+      "title": "Clause",
+      "type": "string"
+     },
+     "code": {
+      "title": "Code",
+      "type": "string"
+     },
+     "effective_from": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Effective From"
+     },
+     "text": {
+      "title": "Text",
+      "type": "string"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     },
+     "verified_from": {
+      "title": "Verified From",
+      "type": "string"
+     }
+    },
+    "required": [
+     "code",
+     "clause",
+     "title",
+     "text",
+     "verified_from"
+    ],
+    "title": "NewClause",
+    "type": "object"
+   },
+   "OverrunIn": {
+    "properties": {
+     "agency": {
+      "default": "NHAI",
+      "title": "Agency",
+      "type": "string"
+     },
+     "balance_work": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Balance Work"
+     },
+     "bharatmala": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Bharatmala"
+     },
+     "bridge": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Bridge"
+     },
+     "bypass": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Bypass"
+     },
+     "connectivity": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Connectivity"
+     },
+     "cost_cr": {
+      "title": "Cost Cr",
+      "type": "number"
+     },
+     "duration_months": {
+      "title": "Duration Months",
+      "type": "number"
+     },
+     "elevated": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Elevated"
+     },
+     "greenfield": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Greenfield"
+     },
+     "hill_road": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Hill Road"
+     },
+     "lanes": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lanes"
+     },
+     "length_km": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Length Km"
+     },
+     "name": {
+      "default": "",
+      "title": "Name",
+      "type": "string"
+     },
+     "package": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Package"
+     },
+     "paved_shoulder": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Paved Shoulder"
+     },
+     "rehab": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Rehab"
+     },
+     "state": {
+      "title": "State",
+      "type": "string"
+     },
+     "tunnel": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Tunnel"
+     }
+    },
+    "required": [
+     "state",
+     "cost_cr",
+     "duration_months"
+    ],
+    "title": "OverrunIn",
+    "type": "object"
+   },
+   "PackIn": {
+    "properties": {
+     "cid": {
+      "default": "nh275",
+      "title": "Cid",
+      "type": "string"
+     },
+     "name": {
+      "default": "",
+      "title": "Name",
+      "type": "string"
+     },
+     "text": {
+      "default": "",
+      "title": "Text",
+      "type": "string"
+     }
+    },
+    "title": "PackIn",
+    "type": "object"
+   },
+   "ReviewIn": {
+    "properties": {
+     "comment": {
+      "default": "",
+      "title": "Comment",
+      "type": "string"
+     },
+     "officer": {
+      "default": "Reviewing Officer",
+      "title": "Officer",
+      "type": "string"
+     },
+     "severity": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Severity"
+     },
+     "status": {
+      "title": "Status",
+      "type": "string"
+     }
+    },
+    "required": [
+     "status"
+    ],
+    "title": "ReviewIn",
+    "type": "object"
+   },
+   "SlaIn": {
+    "properties": {
+     "days": {
+      "title": "Days",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "days"
+    ],
+    "title": "SlaIn",
+    "type": "object"
+   },
+   "SorIn": {
+    "properties": {
+     "csv": {
+      "title": "Csv",
+      "type": "string"
+     },
+     "source": {
+      "title": "Source",
+      "type": "string"
+     },
+     "tolerance": {
+      "default": 0.15,
+      "title": "Tolerance",
+      "type": "number"
+     }
+    },
+    "required": [
+     "csv",
+     "source"
+    ],
+    "title": "SorIn",
+    "type": "object"
+   },
+   "SqlIn": {
+    "properties": {
+     "params": {
+      "additionalProperties": true,
+      "default": {},
+      "title": "Params",
+      "type": "object"
+     },
+     "sql": {
+      "title": "Sql",
+      "type": "string"
+     }
+    },
+    "required": [
+     "sql"
+    ],
+    "title": "SqlIn",
+    "type": "object"
+   },
+   "ValidationError": {
+    "properties": {
+     "ctx": {
+      "title": "Context",
+      "type": "object"
+     },
+     "input": {
+      "title": "Input"
+     },
+     "loc": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "title": "Location",
+      "type": "array"
+     },
+     "msg": {
+      "title": "Message",
+      "type": "string"
+     },
+     "type": {
+      "title": "Error Type",
+      "type": "string"
+     }
+    },
+    "required": [
+     "loc",
+     "msg",
+     "type"
+    ],
+    "title": "ValidationError",
+    "type": "object"
+   }
+  }
+ },
+ "info": {
+  "description": "DPR appraisal and corridor digital twins. Every route runs on this machine.",
+  "title": "PRAMAAN API",
+  "version": "1.0"
+ },
+ "openapi": "3.1.0",
+ "paths": {
+  "/api/accuracy/extraction": {
+   "get": {
+    "description": "fields read from each synthetic DPR against what the generator wrote",
+    "operationId": "accuracy_extraction_api_accuracy_extraction_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Accuracy Extraction"
+   }
+  },
+  "/api/accuracy/layout": {
+   "get": {
+    "description": "the drawing layout model's measured scores",
+    "operationId": "accuracy_layout_api_accuracy_layout_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Accuracy Layout"
+   }
+  },
+  "/api/accuracy/ocr": {
+   "get": {
+    "description": "character and word error rates of the drawing OCR on scanned synthetic sheets, clean and degraded",
+    "operationId": "accuracy_ocr_api_accuracy_ocr_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Accuracy Ocr"
+   }
+  },
+  "/api/accuracy/precision": {
+   "get": {
+    "description": "how many decided findings officers accepted, with a 90 % interval",
+    "operationId": "accuracy_precision_api_accuracy_precision_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Accuracy Precision"
+   }
+  },
+  "/api/accuracy/tables": {
+   "get": {
+    "description": "cell accuracy of two table readers against tables the synthetic generator printed",
+    "operationId": "accuracy_tables_api_accuracy_tables_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Accuracy Tables"
+   }
+  },
+  "/api/advisor": {
+   "post": {
+    "operationId": "advisor_ep_api_advisor_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AdvisorIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Advisor Ep"
+   }
+  },
+  "/api/advisor/defaults": {
+   "get": {
+    "operationId": "advisor_defaults_ep_api_advisor_defaults_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "cid",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Cid"
+      }
+     },
+     {
+      "in": "query",
+      "name": "part",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Part"
+      }
+     },
+     {
+      "in": "query",
+      "name": "emb_height",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Emb Height"
+      }
+     },
+     {
+      "in": "query",
+      "name": "kind",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Kind"
+      }
+     },
+     {
+      "in": "query",
+      "name": "progress",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Progress"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Advisor Defaults Ep"
+   }
+  },
+  "/api/agents/run": {
+   "post": {
+    "description": "start an agentic review of one DPR; poll /api/agents/run/{id} for its trace",
+    "operationId": "agents_run_api_agents_run_post",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "cid",
+      "required": false,
+      "schema": {
+       "default": "nh753b",
+       "title": "Cid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Agents Run"
+   }
+  },
+  "/api/agents/run/{rid}": {
+   "get": {
+    "operationId": "agents_trace_api_agents_run__rid__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "rid",
+      "required": true,
+      "schema": {
+       "title": "Rid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Agents Trace"
+   }
+  },
+  "/api/ask": {
+   "get": {
+    "description": "lines of the DPR that answer a question; nothing leaves this machine and no model writes the reply",
+    "operationId": "get_ask_api_ask_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "q",
+      "required": false,
+      "schema": {
+       "default": "",
+       "maxLength": 300,
+       "title": "Q",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "cid",
+      "required": false,
+      "schema": {
+       "default": "nh753b",
+       "title": "Cid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Ask"
+   }
+  },
+  "/api/audit": {
+   "get": {
+    "operationId": "get_audit_api_audit_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "obs_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Obs Id"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 200,
+       "title": "Limit",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Audit"
+   }
+  },
+  "/api/audit/verify": {
+   "get": {
+    "operationId": "audit_verify_api_audit_verify_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Audit Verify"
+   }
+  },
+  "/api/auth/login": {
+   "post": {
+    "operationId": "auth_login_api_auth_login_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/LoginIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Auth Login"
+   }
+  },
+  "/api/auth/logout": {
+   "post": {
+    "operationId": "auth_logout_api_auth_logout_post",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Auth Logout"
+   }
+  },
+  "/api/auth/me": {
+   "get": {
+    "operationId": "auth_me_api_auth_me_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Auth Me"
+   }
+  },
+  "/api/auth/oidc": {
+   "get": {
+    "operationId": "auth_oidc_info_api_auth_oidc_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Auth Oidc Info"
+   }
+  },
+  "/api/auth/oidc/callback": {
+   "get": {
+    "operationId": "auth_oidc_callback_api_auth_oidc_callback_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "code",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Code",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "state",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "State",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "error",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Error",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Auth Oidc Callback"
+   }
+  },
+  "/api/auth/oidc/login": {
+   "get": {
+    "operationId": "auth_oidc_login_api_auth_oidc_login_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Auth Oidc Login"
+   }
+  },
+  "/api/benchmark": {
+   "get": {
+    "operationId": "benchmark_api_benchmark_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "refresh",
+      "required": false,
+      "schema": {
+       "default": false,
+       "title": "Refresh",
+       "type": "boolean"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Benchmark"
+   }
+  },
+  "/api/calibration": {
+   "get": {
+    "description": "what officers' decisions say about each rule's severity",
+    "operationId": "severity_calibration_api_calibration_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Severity Calibration"
+   }
+  },
+  "/api/carbon": {
+   "get": {
+    "operationId": "get_carbon_api_carbon_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "cid",
+      "required": false,
+      "schema": {
+       "default": "nh753b",
+       "title": "Cid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Carbon"
+   }
+  },
+  "/api/chainage-equation": {
+   "get": {
+    "description": "existing km to design chainage from the DPR's own anchor points, and Schedule A's structures found again in Schedule B",
+    "operationId": "get_chainage_equation_api_chainage_equation_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "cid",
+      "required": false,
+      "schema": {
+       "default": "nh753b",
+       "title": "Cid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Chainage Equation"
+   }
+  },
+  "/api/chat": {
+   "post": {
+    "operationId": "chat_ep_api_chat_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ChatIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Chat Ep"
+   }
+  },
+  "/api/chat/health": {
+   "get": {
+    "operationId": "chat_health_api_chat_health_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Chat Health"
+   }
+  },
+  "/api/circulars": {
+   "get": {
+    "operationId": "list_circulars_api_circulars_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "List Circulars"
+   },
+   "post": {
+    "operationId": "add_circular_api_circulars_post",
+    "requestBody": {
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_add_circular_api_circulars_post"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Add Circular"
+   }
+  },
+  "/api/circulars/{cid}.pdf": {
+   "get": {
+    "operationId": "circular_pdf_api_circulars__cid__pdf_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "cid",
+      "required": true,
+      "schema": {
+       "title": "Cid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Circular Pdf"
+   }
+  },
+  "/api/circulars/{cid}/apply": {
+   "post": {
+    "operationId": "apply_circular_api_circulars__cid__apply_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "cid",
+      "required": true,
+      "schema": {
+       "title": "Cid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Apply Circular"
+   }
+  },
+  "/api/circulars/{cid}/mentions": {
+   "get": {
+    "operationId": "circular_mentions_api_circulars__cid__mentions_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "cid",
+      "required": true,
+      "schema": {
+       "title": "Cid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Circular Mentions"
+   }
+  },
+  "/api/clearances": {
+   "get": {
+    "description": "stretches and crossings that need another authority's consent, and what the DPR does about each",
+    "operationId": "get_clearances_api_clearances_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "cid",
+      "required": false,
+      "schema": {
+       "default": "nh753b",
+       "title": "Cid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Clearances"
+   }
+  },
+  "/api/codes": {
+   "get": {
+    "operationId": "get_codes_api_codes_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Get Codes"
+   },
+   "post": {
+    "operationId": "clause_add_api_codes_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/NewClause"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Clause Add"
+   }
+  },
+  "/api/codes/register": {
+   "get": {
+    "operationId": "codes_register_api_codes_register_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Codes Register"
+   }
+  },
+  "/api/codes/{cid}/history": {
+   "get": {
+    "operationId": "clause_history_api_codes__cid__history_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "cid",
+      "required": true,
+      "schema": {
+       "title": "Cid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Clause History"
+   }
+  },
+  "/api/codes/{cid}/revert/{to}": {
+   "post": {
+    "operationId": "clause_revert_api_codes__cid__revert__to__post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "cid",
+      "required": true,
+      "schema": {
+       "title": "Cid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "to",
+      "required": true,
+      "schema": {
+       "title": "To",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Clause Revert"
+   }
+  },
+  "/api/codes/{cid}/versions": {
+   "post": {
+    "operationId": "clause_save_api_codes__cid__versions_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "cid",
+      "required": true,
+      "schema": {
+       "title": "Cid",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ClauseIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Clause Save"
+   }
+  },
+  "/api/compliance": {
+   "get": {
+    "operationId": "get_compliance_api_compliance_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "cid",
+      "required": false,
+      "schema": {
+       "default": "nh753b",
+       "title": "Cid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Compliance"
+   }
+  },
+  "/api/compliance/sheet": {
+   "post": {
+    "description": "a filled reply sheet: every row with a reply moves its point to 'Consultant replied'",
+    "operationId": "compliance_import_api_compliance_sheet_post",
+    "requestBody": {
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_compliance_import_api_compliance_sheet_post"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Compliance Import"
+   }
+  },
+  "/api/compliance/sheet.xlsx": {
+   "get": {
+    "operationId": "compliance_sheet_api_compliance_sheet_xlsx_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "cid",
+      "required": false,
+      "schema": {
+       "default": "nh753b",
+       "title": "Cid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Compliance Sheet"
+   }
+  },
+  "/api/compliance/{obs_id}": {
+   "post": {
+    "operationId": "post_compliance_api_compliance__obs_id__post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "obs_id",
+      "required": true,
+      "schema": {
+       "title": "Obs Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MoveIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Post Compliance"
+   }
+  },
+  "/api/consistency": {
+   "get": {
+    "description": "one row per parameter, one column per document, each value with its source; conflicts linked to their observations",
+    "operationId": "get_consistency_api_consistency_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "cid",
+      "required": false,
+      "schema": {
+       "default": "nh753b",
+       "title": "Cid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Consistency"
+   }
+  },
+  "/api/consultants": {
+   "get": {
+    "operationId": "get_consultants_api_consultants_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Get Consultants"
+   }
+  },
+  "/api/cost/peers": {
+   "get": {
+    "description": "this DPR's cost and rates against every other DPR read here",
+    "operationId": "cost_peers_api_cost_peers_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "cid",
+      "required": false,
+      "schema": {
+       "default": "nh753b",
+       "title": "Cid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Cost Peers"
+   }
+  },
+  "/api/coverage": {
+   "get": {
+    "operationId": "get_coverage_api_coverage_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "cid",
+      "required": false,
+      "schema": {
+       "default": "nh753b",
+       "title": "Cid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Coverage"
+   }
+  },
+  "/api/coverage/page": {
+   "get": {
+    "operationId": "get_coverage_page_api_coverage_page_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "file",
+      "required": true,
+      "schema": {
+       "title": "File",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "page",
+      "required": true,
+      "schema": {
+       "title": "Page",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "cid",
+      "required": false,
+      "schema": {
+       "default": "nh753b",
+       "title": "Cid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Coverage Page"
+   }
+  },
+  "/api/documents": {
+   "get": {
+    "operationId": "documents_api_documents_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "cid",
+      "required": false,
+      "schema": {
+       "default": "nh753b",
+       "title": "Cid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Documents"
+   }
+  },
+  "/api/dprs": {
+   "get": {
+    "description": "every corridor's DPR appraisal at a glance",
+    "operationId": "dprs_api_dprs_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Dprs"
+   }
+  },
+  "/api/draft/{obs_id}": {
+   "get": {
+    "operationId": "get_draft_api_draft__obs_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "obs_id",
+      "required": true,
+      "schema": {
+       "title": "Obs Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Draft"
+   },
+   "post": {
+    "operationId": "write_draft_api_draft__obs_id__post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "obs_id",
+      "required": true,
+      "schema": {
+       "title": "Obs Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Write Draft"
+   }
+  },
+  "/api/drawings/layout": {
+   "get": {
+    "description": "each line of text on a drawing sheet labelled by the layout model",
+    "operationId": "drawing_layout_api_drawings_layout_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "file",
+      "required": true,
+      "schema": {
+       "title": "File",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "page",
+      "required": true,
+      "schema": {
+       "title": "Page",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "cid",
+      "required": false,
+      "schema": {
+       "default": "nh753b",
+       "title": "Cid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Drawing Layout"
+   }
+  },
+  "/api/entities": {
+   "get": {
+    "description": "chainages, codes, clauses, quantities, layers, structures and lane counts named in the DPR, read on this machine",
+    "operationId": "dpr_entities_api_entities_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "cid",
+      "required": false,
+      "schema": {
+       "default": "nh753b",
+       "title": "Cid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 30,
+       "maximum": 200,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Dpr Entities"
+   }
+  },
+  "/api/evidence/page": {
+   "get": {
+    "operationId": "evidence_page_api_evidence_page_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "file",
+      "required": true,
+      "schema": {
+       "title": "File",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "page",
+      "required": true,
+      "schema": {
+       "title": "Page",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "boxes",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Boxes",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "search",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Search",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "crop",
+      "required": false,
+      "schema": {
+       "default": false,
+       "title": "Crop",
+       "type": "boolean"
+      }
+     },
+     {
+      "in": "query",
+      "name": "zoom",
+      "required": false,
+      "schema": {
+       "default": 1.7,
+       "title": "Zoom",
+       "type": "number"
+      }
+     },
+     {
+      "in": "query",
+      "name": "plain",
+      "required": false,
+      "schema": {
+       "default": false,
+       "title": "Plain",
+       "type": "boolean"
+      }
+     },
+     {
+      "in": "query",
+      "name": "cid",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Cid"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Evidence Page"
+   }
+  },
+  "/api/evidence/sheet": {
+   "get": {
+    "operationId": "evidence_sheet_api_evidence_sheet_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "file",
+      "required": true,
+      "schema": {
+       "title": "File",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "sheet",
+      "required": true,
+      "schema": {
+       "title": "Sheet",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "cell",
+      "required": false,
+      "schema": {
+       "default": "A1",
+       "title": "Cell",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "full",
+      "required": false,
+      "schema": {
+       "default": false,
+       "title": "Full",
+       "type": "boolean"
+      }
+     },
+     {
+      "in": "query",
+      "name": "cid",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Cid"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Evidence Sheet"
+   }
+  },
+  "/api/exchange": {
+   "get": {
+    "operationId": "exchange_systems_api_exchange_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "cid",
+      "required": false,
+      "schema": {
+       "default": "nh753b",
+       "title": "Cid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Exchange Systems"
+   }
+  },
+  "/api/exchange/{system}": {
+   "get": {
+    "description": "a file for one of NHAI's systems; no live connection",
+    "operationId": "exchange_export_api_exchange__system__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "system",
+      "required": true,
+      "schema": {
+       "title": "System",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "cid",
+      "required": false,
+      "schema": {
+       "default": "nh753b",
+       "title": "Cid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "slope",
+      "required": false,
+      "schema": {
+       "default": 2.0,
+       "maximum": 4,
+       "minimum": 1,
+       "title": "Slope",
+       "type": "number"
+      }
+     },
+     {
+      "in": "query",
+      "name": "margin",
+      "required": false,
+      "schema": {
+       "default": 3.0,
+       "maximum": 15,
+       "minimum": 0,
+       "title": "Margin",
+       "type": "number"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Exchange Export"
+   }
+  },
+  "/api/export/observations.json": {
+   "get": {
+    "description": "every finding of one DPR in the pramaan.observation.v1 shape",
+    "operationId": "export_observations_api_export_observations_json_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "cid",
+      "required": false,
+      "schema": {
+       "default": "nh753b",
+       "title": "Cid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Export Observations"
+   }
+  },
+  "/api/extracted": {
+   "get": {
+    "operationId": "get_extracted_api_extracted_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "role",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Role"
+      }
+     },
+     {
+      "in": "query",
+      "name": "cid",
+      "required": false,
+      "schema": {
+       "default": "nh753b",
+       "title": "Cid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Extracted"
+   }
+  },
+  "/api/fix": {
+   "get": {
+    "operationId": "fix_coverage_api_fix_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "cid",
+      "required": false,
+      "schema": {
+       "default": "nh753b",
+       "title": "Cid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Fix Coverage"
+   }
+  },
+  "/api/fix/{obs_id}": {
+   "get": {
+    "operationId": "fix_one_api_fix__obs_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "obs_id",
+      "required": true,
+      "schema": {
+       "title": "Obs Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Fix One"
+   }
+  },
+  "/api/graph": {
+   "get": {
+    "description": "codes, clauses, rules, documents and DPRs, and how they connect",
+    "operationId": "knowledge_graph_api_graph_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Knowledge Graph"
+   }
+  },
+  "/api/health": {
+   "get": {
+    "operationId": "health_api_health_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Health"
+   }
+  },
+  "/api/jobs/run-sample": {
+   "post": {
+    "description": "re-run the review of a package PRAMAAN already holds",
+    "operationId": "run_sample_api_jobs_run_sample_post",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "cid",
+      "required": false,
+      "schema": {
+       "default": "nh753b",
+       "title": "Cid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Run Sample"
+   }
+  },
+  "/api/jobs/upload": {
+   "post": {
+    "operationId": "upload_api_jobs_upload_post",
+    "requestBody": {
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_upload_api_jobs_upload_post"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Upload"
+   }
+  },
+  "/api/jobs/{jid}": {
+   "get": {
+    "operationId": "job_api_jobs__jid__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "jid",
+      "required": true,
+      "schema": {
+       "title": "Jid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Job"
+   }
+  },
+  "/api/jobs/{jid}/review": {
+   "get": {
+    "operationId": "job_review_api_jobs__jid__review_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "jid",
+      "required": true,
+      "schema": {
+       "title": "Jid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Job Review"
+   }
+  },
+  "/api/land": {
+   "get": {
+    "operationId": "get_land_api_land_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "cid",
+      "required": false,
+      "schema": {
+       "default": "nh753b",
+       "title": "Cid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "slope",
+      "required": false,
+      "schema": {
+       "default": 2.0,
+       "maximum": 4,
+       "minimum": 1,
+       "title": "Slope",
+       "type": "number"
+      }
+     },
+     {
+      "in": "query",
+      "name": "margin",
+      "required": false,
+      "schema": {
+       "default": 3.0,
+       "maximum": 15,
+       "minimum": 0,
+       "title": "Margin",
+       "type": "number"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Land"
+   }
+  },
+  "/api/land/sheet.csv": {
+   "get": {
+    "operationId": "get_land_sheet_api_land_sheet_csv_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "cid",
+      "required": false,
+      "schema": {
+       "default": "nh753b",
+       "title": "Cid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "slope",
+      "required": false,
+      "schema": {
+       "default": 2.0,
+       "maximum": 4,
+       "minimum": 1,
+       "title": "Slope",
+       "type": "number"
+      }
+     },
+     {
+      "in": "query",
+      "name": "margin",
+      "required": false,
+      "schema": {
+       "default": 3.0,
+       "maximum": 15,
+       "minimum": 0,
+       "title": "Margin",
+       "type": "number"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Land Sheet"
+   }
+  },
+  "/api/memo.docx": {
+   "get": {
+    "description": "the memo as a Word file for an eOffice eFile",
+    "operationId": "observation_memo_docx_api_memo_docx_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "cid",
+      "required": false,
+      "schema": {
+       "default": "nh753b",
+       "title": "Cid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "lang",
+      "required": false,
+      "schema": {
+       "default": "bi",
+       "title": "Lang",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Observation Memo Docx"
+   }
+  },
+  "/api/memo.html": {
+   "get": {
+    "description": "the memo to the consultant: accepted observations, or every pending one while none is decided",
+    "operationId": "observation_memo_api_memo_html_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "cid",
+      "required": false,
+      "schema": {
+       "default": "nh753b",
+       "title": "Cid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "lang",
+      "required": false,
+      "schema": {
+       "default": "bi",
+       "title": "Lang",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "text/html": {
+        "schema": {
+         "type": "string"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Observation Memo"
+   }
+  },
+  "/api/overrun/calibration": {
+   "get": {
+    "operationId": "overrun_calibration_api_overrun_calibration_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Overrun Calibration"
+   }
+  },
+  "/api/overrun/explain": {
+   "post": {
+    "operationId": "overrun_explain_api_overrun_explain_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/OverrunIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Overrun Explain"
+   }
+  },
+  "/api/overrun/info": {
+   "get": {
+    "operationId": "overrun_info_api_overrun_info_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Overrun Info"
+   }
+  },
+  "/api/overrun/predict": {
+   "post": {
+    "operationId": "overrun_predict_api_overrun_predict_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/OverrunIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Overrun Predict"
+   }
+  },
+  "/api/overrun/prefill": {
+   "get": {
+    "description": "the predictor's inputs as this corridor's DPR states them, each with where it came from",
+    "operationId": "overrun_prefill_api_overrun_prefill_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "cid",
+      "required": false,
+      "schema": {
+       "default": "nh753b",
+       "title": "Cid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Overrun Prefill"
+   }
+  },
+  "/api/penalty": {
+   "get": {
+    "description": "key DPR quantities between two versions, against the consultant contract's tolerance bands",
+    "operationId": "get_penalty_api_penalty_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "cid",
+      "required": false,
+      "schema": {
+       "default": "nh753b",
+       "title": "Cid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "new",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "New"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Penalty"
+   }
+  },
+  "/api/privacy": {
+   "get": {
+    "operationId": "privacy_status_api_privacy_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Privacy Status"
+   }
+  },
+  "/api/proofcheck": {
+   "get": {
+    "description": "structures in scope for independent design verification, from the DPR's own structure lists",
+    "operationId": "get_proofcheck_api_proofcheck_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "cid",
+      "required": false,
+      "schema": {
+       "default": "nh753b",
+       "title": "Cid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Proofcheck"
+   }
+  },
+  "/api/report/html": {
+   "get": {
+    "operationId": "report_page_api_report_html_get",
+    "responses": {
+     "200": {
+      "content": {
+       "text/html": {
+        "schema": {
+         "type": "string"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Report Page"
+   }
+  },
+  "/api/report/summary": {
+   "get": {
+    "operationId": "report_summary_api_report_summary_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Report Summary"
+   }
+  },
+  "/api/report/xlsx": {
+   "get": {
+    "operationId": "report_xlsx_api_report_xlsx_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Report Xlsx"
+   }
+  },
+  "/api/review": {
+   "get": {
+    "operationId": "get_review_api_review_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "cid",
+      "required": false,
+      "schema": {
+       "default": "nh753b",
+       "title": "Cid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Review"
+   }
+  },
+  "/api/review/group": {
+   "post": {
+    "description": "one decision for every instance of a grouped issue; each is still recorded on its own",
+    "operationId": "post_review_group_api_review_group_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/GroupIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Post Review Group"
+   }
+  },
+  "/api/review/{obs_id}": {
+   "post": {
+    "operationId": "post_review_api_review__obs_id__post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "obs_id",
+      "required": true,
+      "schema": {
+       "title": "Obs Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ReviewIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Post Review"
+   }
+  },
+  "/api/reviews/refresh": {
+   "get": {
+    "operationId": "reviews_refresh_state_api_reviews_refresh_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Reviews Refresh State"
+   },
+   "post": {
+    "description": "review every corridor's DPR again from its files, in parallel",
+    "operationId": "reviews_refresh_api_reviews_refresh_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BatchIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Reviews Refresh"
+   }
+  },
+  "/api/revisions": {
+   "get": {
+    "operationId": "revision_list_api_revisions_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "cid",
+      "required": false,
+      "schema": {
+       "default": "nh753b",
+       "title": "Cid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Revision List"
+   }
+  },
+  "/api/revisions/compare": {
+   "get": {
+    "operationId": "revision_compare_api_revisions_compare_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "old",
+      "required": true,
+      "schema": {
+       "title": "Old",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "new",
+      "required": true,
+      "schema": {
+       "title": "New",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Revision Compare"
+   }
+  },
+  "/api/revisions/sheet.csv": {
+   "get": {
+    "operationId": "revision_sheet_api_revisions_sheet_csv_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "old",
+      "required": true,
+      "schema": {
+       "title": "Old",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "new",
+      "required": true,
+      "schema": {
+       "title": "New",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Revision Sheet"
+   }
+  },
+  "/api/risk/{obs_id}": {
+   "get": {
+    "operationId": "risk_one_api_risk__obs_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "obs_id",
+      "required": true,
+      "schema": {
+       "title": "Obs Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Risk One"
+   }
+  },
+  "/api/rulepacks": {
+   "get": {
+    "operationId": "rulepacks_list_api_rulepacks_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Rulepacks List"
+   },
+   "post": {
+    "operationId": "rulepack_save_api_rulepacks_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PackIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Rulepack Save"
+   }
+  },
+  "/api/rulepacks/activate": {
+   "post": {
+    "operationId": "rulepack_activate_api_rulepacks_activate_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PackIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Rulepack Activate"
+   }
+  },
+  "/api/rulepacks/check": {
+   "post": {
+    "description": "validate a pack and show what it would change on one DPR, without saving anything",
+    "operationId": "rulepack_check_api_rulepacks_check_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PackIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Rulepack Check"
+   }
+  },
+  "/api/rulepacks/sor": {
+   "post": {
+    "description": "a schedule-of-rates CSV as the sor: section of a rule pack, for the editor; nothing is saved",
+    "operationId": "rulepack_sor_api_rulepacks_sor_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SorIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Rulepack Sor"
+   }
+  },
+  "/api/rulepacks/{name}": {
+   "get": {
+    "operationId": "rulepack_text_api_rulepacks__name__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "name",
+      "required": true,
+      "schema": {
+       "title": "Name",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Rulepack Text"
+   }
+  },
+  "/api/rules": {
+   "get": {
+    "operationId": "get_rules_api_rules_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "cid",
+      "required": false,
+      "schema": {
+       "default": "nh753b",
+       "title": "Cid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Rules"
+   }
+  },
+  "/api/safety": {
+   "get": {
+    "operationId": "get_safety_api_safety_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "cid",
+      "required": false,
+      "schema": {
+       "default": "nh753b",
+       "title": "Cid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Safety"
+   }
+  },
+  "/api/safety/sheet.csv": {
+   "get": {
+    "operationId": "get_safety_sheet_api_safety_sheet_csv_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "cid",
+      "required": false,
+      "schema": {
+       "default": "nh753b",
+       "title": "Cid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Safety Sheet"
+   }
+  },
+  "/api/schema/observation.v1.json": {
+   "get": {
+    "operationId": "observation_schema_api_schema_observation_v1_json_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Observation Schema"
+   }
+  },
+  "/api/screens": {
+   "get": {
+    "description": "waterway and railway crossings and heritage near the alignment, from OSM, against Schedule B's structures",
+    "operationId": "site_screens_api_screens_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "cid",
+      "required": false,
+      "schema": {
+       "default": "nh753b",
+       "title": "Cid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Site Screens"
+   }
+  },
+  "/api/sources": {
+   "get": {
+    "description": "every outside dataset, its terms, and whether it is on this machine",
+    "operationId": "data_sources_api_sources_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Data Sources"
+   }
+  },
+  "/api/structures": {
+   "get": {
+    "description": "every structure with the documents that describe it",
+    "operationId": "get_structures_api_structures_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "cid",
+      "required": false,
+      "schema": {
+       "default": "nh753b",
+       "title": "Cid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Structures"
+   }
+  },
+  "/api/structures/{sid}": {
+   "get": {
+    "description": "one structure as every document describes it",
+    "operationId": "get_structure_api_structures__sid__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "sid",
+      "required": true,
+      "schema": {
+       "title": "Sid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "cid",
+      "required": false,
+      "schema": {
+       "default": "nh753b",
+       "title": "Cid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Structure"
+   }
+  },
+  "/api/submission": {
+   "get": {
+    "operationId": "get_submission_api_submission_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Get Submission"
+   }
+  },
+  "/api/submission/{key}": {
+   "get": {
+    "operationId": "submission_file_api_submission__key__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "key",
+      "required": true,
+      "schema": {
+       "title": "Key",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Submission File"
+   }
+  },
+  "/api/tiles/{layer}/{z}/{x}/{y}": {
+   "get": {
+    "operationId": "tiles_api_tiles__layer___z___x___y__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "layer",
+      "required": true,
+      "schema": {
+       "title": "Layer",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "z",
+      "required": true,
+      "schema": {
+       "title": "Z",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "path",
+      "name": "x",
+      "required": true,
+      "schema": {
+       "title": "X",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "path",
+      "name": "y",
+      "required": true,
+      "schema": {
+       "title": "Y",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Tiles"
+   }
+  },
+  "/api/tor": {
+   "get": {
+    "description": "the package against the deliverables of a DPR consultant's terms of reference",
+    "operationId": "get_tor_api_tor_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "cid",
+      "required": false,
+      "schema": {
+       "default": "nh753b",
+       "title": "Cid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Tor"
+   }
+  },
+  "/api/twin/corridors": {
+   "get": {
+    "operationId": "corridors_api_twin_corridors_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Corridors"
+   }
+  },
+  "/api/twin/reset": {
+   "post": {
+    "description": "rewind every corridor's simulated feed to its live-construction window",
+    "operationId": "twin_reset_api_twin_reset_post",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Twin Reset"
+   }
+  },
+  "/api/twin/speed": {
+   "post": {
+    "operationId": "twin_speed_api_twin_speed_post",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "days_per_sec",
+      "required": false,
+      "schema": {
+       "default": 0.08,
+       "maximum": 5,
+       "minimum": 0,
+       "title": "Days Per Sec",
+       "type": "number"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Twin Speed"
+   }
+  },
+  "/api/twin/{cid}/codecheck": {
+   "get": {
+    "description": "curve radii, grades, crest sight lines and underpass envelopes, placed on the road for the 3-D overlay",
+    "operationId": "twin_codecheck_api_twin__cid__codecheck_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "cid",
+      "required": true,
+      "schema": {
+       "title": "Cid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Twin Codecheck"
+   }
+  },
+  "/api/twin/{cid}/geometry": {
+   "get": {
+    "operationId": "twin_geometry_api_twin__cid__geometry_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "cid",
+      "required": true,
+      "schema": {
+       "title": "Cid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "step",
+      "required": false,
+      "schema": {
+       "default": 20.0,
+       "title": "Step",
+       "type": "number"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Twin Geometry"
+   }
+  },
+  "/api/twin/{cid}/model": {
+   "get": {
+    "operationId": "twin_model_api_twin__cid__model_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "cid",
+      "required": true,
+      "schema": {
+       "title": "Cid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Twin Model"
+   }
+  },
+  "/api/twin/{cid}/pavement": {
+   "get": {
+    "operationId": "twin_pavement_api_twin__cid__pavement_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "cid",
+      "required": true,
+      "schema": {
+       "title": "Cid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Twin Pavement"
+   }
+  },
+  "/api/twin/{cid}/scurve": {
+   "get": {
+    "operationId": "twin_scurve_api_twin__cid__scurve_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "cid",
+      "required": true,
+      "schema": {
+       "title": "Cid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Twin Scurve"
+   }
+  },
+  "/api/twin/{cid}/state": {
+   "get": {
+    "operationId": "twin_state_api_twin__cid__state_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "cid",
+      "required": true,
+      "schema": {
+       "title": "Cid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "near",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Near"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Twin State"
+   }
+  },
+  "/api/twin/{cid}/timeline": {
+   "get": {
+    "operationId": "twin_timeline_api_twin__cid__timeline_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "cid",
+      "required": true,
+      "schema": {
+       "title": "Cid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Twin Timeline"
+   }
+  },
+  "/api/voice": {
+   "get": {
+    "operationId": "voice_status_api_voice_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Voice Status"
+   },
+   "post": {
+    "description": "a spoken question to text, on this machine",
+    "operationId": "voice_to_text_api_voice_post",
+    "requestBody": {
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_voice_to_text_api_voice_post"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Voice To Text"
+   }
+  },
+  "/api/warehouse": {
+   "get": {
+    "operationId": "warehouse_info_api_warehouse_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Warehouse Info"
+   }
+  },
+  "/api/warehouse/dashboard": {
+   "get": {
+    "operationId": "warehouse_dashboard_api_warehouse_dashboard_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Warehouse Dashboard"
+   }
+  },
+  "/api/warehouse/powerbi.zip": {
+   "get": {
+    "operationId": "warehouse_powerbi_api_warehouse_powerbi_zip_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Warehouse Powerbi"
+   }
+  },
+  "/api/warehouse/query": {
+   "post": {
+    "operationId": "warehouse_query_api_warehouse_query_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SqlIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Warehouse Query"
+   }
+  },
+  "/api/webhooks": {
+   "get": {
+    "operationId": "webhooks_list_api_webhooks_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Webhooks List"
+   },
+   "post": {
+    "operationId": "webhooks_add_api_webhooks_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/HookIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Webhooks Add"
+   }
+  },
+  "/api/webhooks/{wid}": {
+   "delete": {
+    "operationId": "webhooks_remove_api_webhooks__wid__delete",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "wid",
+      "required": true,
+      "schema": {
+       "title": "Wid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Webhooks Remove"
+   }
+  },
+  "/api/webhooks/{wid}/test": {
+   "post": {
+    "operationId": "webhooks_test_api_webhooks__wid__test_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "wid",
+      "required": true,
+      "schema": {
+       "title": "Wid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "cid",
+      "required": false,
+      "schema": {
+       "default": "nh275",
+       "title": "Cid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Webhooks Test"
+   }
+  },
+  "/api/workload": {
+   "get": {
+    "operationId": "get_workload_api_workload_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Get Workload"
+   }
+  },
+  "/api/workload/sla": {
+   "post": {
+    "operationId": "set_sla_api_workload_sla_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SlaIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Set Sla"
+   }
+  },
+  "/odata": {
+   "get": {
+    "operationId": "odata_service_odata_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Odata Service"
+   }
+  },
+  "/odata/": {
+   "get": {
+    "operationId": "odata_service_odata__get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Odata Service"
+   }
+  },
+  "/odata/$metadata": {
+   "get": {
+    "operationId": "odata_metadata_odata__metadata_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Odata Metadata"
+   }
+  },
+  "/odata/{table}": {
+   "get": {
+    "operationId": "odata_rows_odata__table__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "table",
+      "required": true,
+      "schema": {
+       "title": "Table",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Odata Rows"
+   }
+  }
+ }
+}
