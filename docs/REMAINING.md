@@ -8,7 +8,7 @@ Last updated: 10 Dec 2026, after commit `54a1547`. Hackathon deadline: **14 Dec 
 
 | # | Item | Why it matters | Where |
 |---|---|---|---|
-| 1 | Use the chainage equation in the Schedule A vs Schedule B structure rules | Those rules compare raw chainage numbers, about 2 km apart on NH-753B, and may raise false alarms. Report how many findings change. | `backend/app/chaineq.py`, `backend/app/rules/engine.py` (SCH-, CON- structure rules) |
+| 1 | ~~Use the chainage equation in the Schedule A vs Schedule B structure rules~~ Done: CON-06 matches through the equation and compares spans only; finding counts unchanged on all 10 DPRs | Those rules compare raw chainage numbers, about 2 km apart on NH-753B, and may raise false alarms. Report how many findings change. | `backend/app/chaineq.py`, `backend/app/rules/engine.py` (SCH-, CON- structure rules) |
 | 2 | Check two values against their sources | The lane capacities (18,000 / 40,000 / 60,000 / 80,000 PCU/day) and the 40 m span rule for independent proof-checking. The 40 m rule comes from a news report, not the circular. Both are labelled in the app as not yet verified. | `backend/app/rules/codes.py` (`SP84-DSV`), `backend/app/proofcheck.py` (`SOURCE`) |
 | 3 | Accuracy on the real sample | `03_Accuracy_Assessment.md` has no hand-labelled gold set for NH-753B yet. Label a sample of its 158 findings as right or wrong, and report precision honestly. | `docs/03_Accuracy_Assessment.md` |
 | 4 | Private submission pack | Not built yet. Keep it out of git. | `submission_private/` |

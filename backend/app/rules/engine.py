@@ -540,19 +540,29 @@ def r_junctions(ctx, r):
 @rule("CON-06", "Existing structure particulars: Schedule A vs Schedule B", "completeness", "SCH-CONSIST",
       "Existing bridges referenced in Schedule B must match the Schedule A inventory (chainage & span).")
 def r_existing(ctx, r):
+    from .. import chaineq
     a_mb = ctx.get("schedule_a", "minor_bridges", default=[])
+    pts = chaineq.anchors(ctx.d)["anchors"]
+    # Schedule A gives existing chainage, Schedule B design chainage: compare them through the DPR's own chainage equation
+    conv = lambda y: (chaineq.to_design(y["ch"], pts) if len(pts) >= 2 else None)  # noqa: E731
     for x in ctx.get("schedule_b", "recon_bridges", default=[]):
         if "Existing" not in x["ev"]["row_text"]:
             continue
-        near = min(a_mb, key=lambda y: abs(y["ch"] - x["ch"]), default=None)
-        if not near or abs(near["ch"] - x["ch"]) > 100:
+        at = {id(y): (conv(y) if conv(y) is not None else y["ch"]) for y in a_mb}
+        near = min(a_mb, key=lambda y: min(abs(at[id(y)] - x["ch"]), abs(y["ch"] - x["ch"])), default=None)
+        if not near:
             continue
-        same = abs(near["ch"] - x["ch"]) < 1 and (near["total_span"] or 0) == (x["total_length"] or 0)
+        gap = min(abs(at[id(near)] - x["ch"]), abs(near["ch"] - x["ch"]))
+        if gap > chaineq.NEAR:
+            continue
+        same = (near["total_span"] or 0) == (x["total_length"] or 0)
         if not check(ctx, r, same):
             emit(ctx, r, "Major", f"Existing bridge near {fmt_ch(x['ch'])}: particulars differ between Schedules A and B",
-                 f"Schedule B lists an existing bridge at existing Ch. {fmt_ch(x['ch'])} with span arrangement "
+                 f"Schedule B lists an existing bridge at Ch. {fmt_ch(x['ch'])} with span arrangement "
                  f"{' + '.join(f'{n}×{s:g}' for n, s in x['spans'])} m ({x['total_length']:g} m), whereas Schedule A records the existing "
-                 f"minor bridge at {fmt_ch(near['ch'])} as {' + '.join(f'{n}×{s:g}' for n, s in near['spans'])} m ({near['total_span']:g} m).",
+                 f"minor bridge at existing Ch. {fmt_ch(near['ch'])}"
+                 + (f" (Ch. {fmt_ch(round(at[id(near)]))} by the DPR's chainage equation)" if abs(at[id(near)] - near["ch"]) >= 1 else "")
+                 + f" as {' + '.join(f'{n}×{s:g}' for n, s in near['spans'])} m ({near['total_span']:g} m).",
                  [_ev(x["ev"], "Schedule B"), _ev(near["ev"], "Schedule A")], extracted=x["total_length"], expected=near["total_span"],
                  action="Verify the existing structure in the inventory/condition survey and correct the schedule in error.",
                  ch_from=x["ch"])
