@@ -28,7 +28,7 @@ Measured on one Apple M-series laptop (8 cores, 8 GB), one process reviewing one
 | DPR | Pages | Time | Peak memory |
 |---|---:|---:|---:|
 | Synthetic NH-275 | 95 | 10.7 s | 309 MB |
-| Real NH-753B sample | 650 | 71.9 s | 747 MB |
+| A real DPR package (confidential, not named) | 650 | 71.9 s | 747 MB |
 
 Scale test (`docs/SCALE_TEST.md`): 18 DPRs at once on 7 worker processes ran **3.58× faster** than one process.
 
@@ -81,7 +81,7 @@ Nothing changes the officer's authority. Every finding stays "pending officer re
 
 ## 6. Honest limits
 
-- All accuracy figures except the NH-753B run come from DPRs PRAMAAN generated. Phase 1 exists to measure precision on NHAI's real DPRs.
+- All accuracy figures except the mutation test on the real sample come from DPRs PRAMAAN generated. Phase 1 exists to measure precision on NHAI's real DPRs.
 - The throughput figures for larger servers are estimates from one machine. The scale-test script (`backend/scripts/scale_test.py`) should be run on the chosen server.
 - Single sign-on was tested against a mock OpenID Connect server, not NIC's.
 - The database is SQLite in one container. It is enough for one office's volume and is backed up nightly; a shared PostgreSQL database for many offices writing at once is future work. The warehouse already exports to PostgreSQL.

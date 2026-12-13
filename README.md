@@ -2,523 +2,572 @@
 
 # PRAMAAN
 
-**AI-assisted DPR appraisal and a live 3-D digital twin for Indian national highways**
+### Every page read. Every finding proven.
+
+**AI-assisted appraisal of Detailed Project Reports (DPRs) for National Highways, with a 3-D digital twin of the road each finding affects.**
 
 *Built for NHAI Hackathon 8.0*
 
-![Python](https://img.shields.io/badge/Python-3.11%2B-2c5c9a?logo=python&logoColor=white)
-![FastAPI](https://img.shields.io/badge/FastAPI-backend-2c5c9a?logo=fastapi&logoColor=white)
-![React](https://img.shields.io/badge/React-19-2c5c9a?logo=react&logoColor=white)
-![three.js](https://img.shields.io/badge/three.js-R3F-2c5c9a?logo=threedotjs&logoColor=white)
-![Ollama](https://img.shields.io/badge/LLM-local%20via%20Ollama-2c5c9a)
-![Privacy](https://img.shields.io/badge/data-never%20leaves%20the%20machine-2e7d32)
+![Python](https://img.shields.io/badge/Python-3.12-1c1917?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-backend-1c1917?logo=fastapi&logoColor=white)
+![React](https://img.shields.io/badge/React-19-1c1917?logo=react&logoColor=white)
+![three.js](https://img.shields.io/badge/three.js-R3F-1c1917?logo=threedotjs&logoColor=white)
+![Tests](https://img.shields.io/badge/backend%20tests-375%20passing-0b6b3a)
+![Offline](https://img.shields.io/badge/DPR%20data-never%20leaves%20the%20machine-0b6b3a)
+![LLM](https://img.shields.io/badge/LLM-local%20only%20(Ollama)-f2b705)
 
 </div>
 
 <p align="center">
-  <img src=".github/readme/live.jpg" alt="Live site view: the 3-D digital twin of the NE-4 Delhi–Mumbai Expressway, with a stopped construction package flagged and the list of parts with issues on the right" width="100%">
+  <img src="docs/img/readme/landing.jpg" alt="PRAMAAN landing page: the 3-D twin of the corridor over satellite imagery, with the headline 'Every page read. Every finding proven.'" width="100%">
 </p>
 
-PRAMAAN (Hindi for *proof*) helps NHAI engineers with two jobs that are slow and error-prone today:
-
-1. **Appraising a Detailed Project Report (DPR).** PRAMAAN reads the whole DPR package (PDF reports, Excel schedules, KMZ alignments) and pulls out every design value along with where it came from: page and bounding box, or sheet and cell. It then checks those values against IRC codes, MoRTH specifications and the concession schedules. Every finding it raises is cited, graded by severity and linked to its evidence, ready for the reviewing officer to accept or reject.
-2. **Following construction once work begins.** A 3-D digital twin of each corridor shows every 500 m package being built layer by layer, and every structure climbing through its stages. Stoppages, quality failures and delays are flagged where they happen. Each part has its own twin page with a status update and the time left to complete it.
-
-Between the two sits a **fix advisor**: for each finding it compares the ways to resolve it, then plays a **story on the twin**. The story flies to the place on the highway and shows the DPR's design next to the suggested change, with what each would gain or cost. Around these sit a **material and repair Advisor**, an engineering decision model that cites IRC clauses, and **Sahayak**, a multilingual assistant (English, हिन्दी, Hinglish) that runs entirely on the local machine.
+PRAMAAN (Hindi for *proof*) reads a complete highway DPR package: reports, schedules, drawings, BOQs and cost estimates. It extracts every design value together with the page, cell or drawing region it came from, and checks those values against IRC codes, MoRTH specifications and the contract schedules. Each problem it finds is graded and written up as a review observation with its evidence, and placed on a 3-D model of the road. The officer decides every finding: PRAMAAN assists and never approves. Everything runs on one machine, offline, with free and open-source parts.
 
 ---
 
 ## Contents
 
-- [Features](#features)
-- [Screenshots](#screenshots)
-- [Architecture](#architecture)
-- [Getting started](#getting-started)
-- [Using PRAMAAN](#using-pramaan)
-- [How it works](#how-it-works)
-- [API reference](#api-reference)
-- [Project structure](#project-structure)
-- [Data, privacy and honesty](#data-privacy-and-honesty)
-- [Limitations](#limitations)
-- [Credits](#credits)
+1. [The problem](#1-the-problem)
+2. [Our solution](#2-our-solution)
+3. [How it meets the problem statement](#3-how-it-meets-the-problem-statement)
+4. [A tour of the prototype](#4-a-tour-of-the-prototype)
+5. [Features](#5-features)
+6. [How it works](#6-how-it-works)
+7. [Architecture and technology](#7-architecture-and-technology)
+8. [Integration with NHAI's systems](#8-integration-with-nhais-systems)
+9. [Accuracy: what was measured](#9-accuracy-what-was-measured)
+10. [Scale and server sizing](#10-scale-and-server-sizing)
+11. [Getting started](#11-getting-started)
+12. [Configuration](#12-configuration)
+13. [Project structure](#13-project-structure)
+14. [Data, privacy and honesty](#14-data-privacy-and-honesty)
+15. [Limitations](#15-limitations)
+16. [Documents](#16-documents)
+17. [Credits and licences](#17-credits-and-licences)
 
 ---
 
-## Features
+## 1. The problem
 
-### 1 · DPR appraisal
-| | |
+A Detailed Project Report decides how a national highway will be built and what it will cost. A DPR package runs to hundreds or thousands of pages across a dozen or more files: the main report, design chapters, Schedules A to D, the TCS schedule, General Arrangement Drawings (GADs), plan-and-profile sheets, the BOQ and the cost estimate. Today an NHAI officer appraises it by hand, against a long and changing body of IRC codes, MoRTH specifications and circulars.
+
+| Pain point | What happens today | What it costs |
+|---|---|---|
+| **Review is sample-based** | No officer can read every page and add every BOQ line again, so they check a sample | Errors in the pages nobody opened go through into the contract |
+| **Documents disagree** | A clearance in Schedule B, the same structure's GAD and the design report are compared by eye, if at all | A structure is built to the wrong dimension, or redesigned during construction |
+| **Costs are sampled** | Bill totals, abstracts and the report's cost are carried by hand | Arithmetic slips, repeated items and wrong units inflate the estimate |
+| **Codes keep changing** | New IRC editions and MoRTH circulars change limits; past DPRs are not re-checked | Designs follow superseded clauses |
+| **Quality depends on the reviewer** | Two officers find different things in the same DPR | Inconsistent comments, more rounds of resubmission |
+| **Resubmissions are re-read** | Which comments the consultant fixed is checked by hand | Weeks lost on every revision cycle |
+| **Comments are hard to trace** | Observations cite a clause from memory and a page loosely | Disputes with consultants; slow compliance |
+
+## 2. Our solution
+
+PRAMAAN turns the DPR into data, checks all of it, and gives the officer findings they can verify in one click.
+
+```
+ DPR package  ──►  Read every page  ──►  Extract every value  ──►  Check every rule  ──►  Findings with evidence  ──►  Officer decides
+ PDF · XLSX · KMZ   text, tables,         with page + bbox or       55 rules against        deficiency · value found ·   accept · reject ·
+                    drawings, scans       sheet + cell              IRC · MoRTH · schedules required · clause · action    re-grade · audit log
+```
+
+**Five principles shape it:**
+
+1. **Rules find the errors; the AI only helps read and write.** Findings come from deterministic rules, so the same DPR always gives the same findings. A local language model may word an observation; a checker rejects any draft whose figures differ from the rule's.
+2. **Every finding carries its proof.** It names the document and page, or sheet and cell, or drawing region, with the value marked.
+3. **The officer decides.** Every finding is "pending officer review" until an officer accepts, rejects or re-grades it. Each decision goes into a hash-chained audit log.
+4. **Nothing invented.** No clause number or clause text is made up. Each clause in the register records where and when it was verified. Anything simulated, synthetic or estimated is labelled where it appears.
+5. **Confidential by design.** DPR content never leaves the machine. AI runs locally through Ollama. `PRAMAAN_OFFLINE=1` blocks every outbound connection, and the "Data never leaves this machine" badge reads the real configuration.
+
+## 3. How it meets the problem statement
+
+| Problem-statement area | What PRAMAAN does | Where in the app |
+|---|---|---|
+| **(i) Automated information extraction** | Reads reports, schedules, tables, drawings, GADs, BOQs and cost estimates; every value keeps its source (page and bounding box, or sheet and cell). Scanned drawing sheets are read by local OCR; a layout model labels drawing text. | `/review/extract`, `/coverage`, `/drawings` |
+| **(ii) Technical validation** | Curve radii, gradients, sight distance, vertical clearances, carriageway and median widths, pavement layers, structure classification, seismic zone, against IRC and MoRTH limits | `/review/technical`, `/codes` |
+| **(iii) Technical schedule validation** | Schedule A against Schedule B through the DPR's own chainage equation, the TCS schedule against drawings, a structure card per structure, a straight-line diagram | `/review/schedules`, `/structures`, `/sld` |
+| **(iv) Completeness and consistency** | Package against the terms of reference; drawing list; a drawing for every structure; 19 parameters compared across every document; cost ledger from BOQ to abstract to report | `/review/completeness`, `/consistency`, `/tor`, `/cost` |
+| **(v) Structured review observations** | Deficiency, evidence, page or cell, value found against value required, clause, suggested action, severity (Critical, Major, Minor, Advisory) | `/observations` |
+| Evidence-backed | One click from a finding to the highlighted page, cell or drawing region | `/observations` |
+| No unsupported claims | Rules, not models, raise findings; clause register with verification records; figure checker on generated text | `/codes` |
+| Assists, never decides | Pending until an officer decides; hash-chained audit | `/observations`, `/audit` |
+| Sample-based review | A map of every page and what was read and checked on it | `/coverage` |
+| Evolving codes | Versioned clauses; upload a circular and see which findings change | `/codes` |
+| Quantities and costs | Every BOQ line added again at every level; duplicates; units; rates against the schedule of rates; main quantities worked out again | `/cost` |
+
+## 4. A tour of the prototype
+
+The screenshots below show the synthetic NH-16 Chennai–Tada and NH-44 Panipat–Karnal DPRs. PRAMAAN generated both from real alignments, with planted defects, to demonstrate the appraisal; they are not NHAI documents.
+
+### Watch the review run
+The live review theatre reads the package, extracts values and runs each family of checks while you watch.
+
+<img src="docs/img/readme/theatre.jpg" alt="Live review theatre: the six stages of a review, the package, the rules and the findings as they appear" width="100%">
+
+### The corridor at a glance
+Every finding at its real chainage, with severity counts and the package's state.
+
+<img src="docs/img/readme/overview.jpg" alt="Overview of NH-16: findings along the corridor on a 3-D view, with counts by severity" width="100%">
+
+### Findings with their proof
+Each observation states the deficiency, the value found, the value required and the clause, with a suggested action. The evidence opens on the source page with the value marked. The officer accepts, rejects or re-grades it (keys A, R, U).
+
+<img src="docs/img/readme/observations.jpg" alt="Observation register: a Critical finding with the DPR page beside it, the value marked, and accept or reject controls" width="100%">
+
+### Proof that every page was read
+The coverage map shows every page and sheet, and what was read and checked on it. Gaps are shown, not hidden.
+
+<img src="docs/img/readme/coverage.jpg" alt="Coverage map: one square per page, coloured by whether a value was read and checked" width="100%">
+
+### Drawings read as data
+Title blocks, spans and clearances are read from the drawings, scanned sheets included, and compared with Schedule B.
+
+<img src="docs/img/readme/drawings.jpg" alt="Drawings page: a GAD sheet with the values read from it and the comparison with Schedule B" width="100%">
+
+### One card per structure
+Schedule, drawing and report side by side for every bridge, flyover and underpass.
+
+<img src="docs/img/readme/structures.jpg" alt="Structure cards: a vehicular underpass with its drawing and the values from each document" width="100%">
+
+### Costs added again
+Every BOQ line is checked at every level: item, bill, abstract and report.
+
+<img src="docs/img/readme/cost.jpg" alt="Cost ledger: bills with the report, abstract and summed totals, and the findings on each" width="100%">
+
+### Documents that disagree
+Nineteen parameters compared across eight documents; each value opens its own page or cell.
+
+<img src="docs/img/readme/consistency.jpg" alt="Consistency matrix: parameters by document, with conflicts marked" width="100%">
+
+### A clause register that keeps up
+Every rule points at a versioned clause, with where and when it was verified. Circulars can be uploaded.
+
+<img src="docs/img/readme/codes.jpg" alt="Code library: clauses with their code, edition and verification record" width="100%">
+
+### Digital twins of the design
+
+| Bridge twin: the drawing against the schedule | Safety twin: curves too fast for their radius |
 |---|---|
-| **Ingestion with provenance** | Classifies each document in a DPR package and reads PDFs (PyMuPDF), workbooks (openpyxl) and KMZ alignments. Every extracted value keeps a pointer back to its source: page and bounding box, or sheet and cell. |
-| **32 deterministic rule families** | Technical (12), schedule (10), completeness (7) and cost (3) checks: geometry against IRC:73 / IRC:SP:84, pavement against IRC:37, structures, right of way, cost build-up and more. A library of clause records backs every rule. |
-| **Graded, cited observations** | Each finding is Critical, Major, Minor or Advisory. It carries the clause it breaks, the value found against the value required, and a link that opens the evidence on the source page or cell. |
-| **Risk explained on the page** | Opening a finding's evidence dims the DPR page around the value and draws it in the severity colour, with a note pinned beside it: what the DPR says, what is required, the gap, the clause, why it is a high (or significant, moderate, low) risk in plain words, and the suggested change with its effects. Tabs mark which evidence is the DPR value and which is the requirement. |
-| **Officer workflow** | Accept, reject or re-grade each finding with a remark. Every decision goes into an audit log. |
-| **Conclusive report** | One report for all ten highways and the DPR: an executive summary with a red / amber / green verdict per corridor, a portfolio dashboard, the DPR appraisal with its severity matrix and the findings to fix first, a profile of each corridor and the observation register. It has SVG charts throughout and prints to PDF. An 8-sheet Excel workbook carries the same data as filterable tables with native charts. |
-| **Accuracy harness** | A mutation-testing benchmark seeds known defects into the extracted data and measures how many the rules catch, with a null control to show how many they flag falsely. |
-| **Upload your own package** | Upload a DPR package as a background job and follow its progress over a WebSocket. |
+| <img src="docs/img/readme/twin-bridge.jpg" alt="Bridge twin: a flyover modelled from its GAD, with the drawing and schedule values"> | <img src="docs/img/readme/twin-safety.jpg" alt="Safety twin: the alignment with curves coloured by required friction"> |
+| **Flood twin: low points with no culvert** | **Design on satellite imagery: crossings and screens** |
+| <img src="docs/img/readme/twin-flood.jpg" alt="Flood twin: water raised over real terrain with the road's low points listed"> | <img src="docs/img/readme/overlay.jpg" alt="Design overlay on satellite imagery, with waterway crossings that have no structure"> |
 
-### 2 · Corridor digital twin
-| | |
+### Resubmissions, compared automatically
+
+| Shared-folder intake | Revision compare |
 |---|---|
-| **Ten corridors** | NH-753B is generated from the DPR's own alignment, vertical profile and structure lists. Nine operational expressways and national highways (NE-1, NE-2, NE-3, NE-4, NH-16, NH-44, NH-48, NH-66, NH-275) use real OpenStreetMap geometry with a parametric layout. |
-| **Real terrain and imagery** | AWS Terrain Tiles for elevation and Esri World Imagery for ground texture, fetched through a caching backend proxy that sends only tile coordinates. |
-| **Layer-by-layer construction** | Clearing, embankment, subgrade, GSB, WMM, DBM and BC advance package by package. Bridges, VUPs and culverts climb through foundation, substructure, superstructure and finishing. |
-| **Live issues** | Stoppages (land, utilities, approvals, mining bans, monsoon and cold weather, material supply) actually halt progress until they clear. Quality NCRs and held structures are flagged in red. |
-| **A twin for every part** | Each part opens its own close-up twin showing what is being built now, a status update, time to complete with a finish date, days behind plan, a layer-by-layer bar chart and open issues. |
-| **Realistic, varied traffic** | Hatchbacks, sedans, SUVs, trucks and buses. Vehicles follow each other with a car-following model, overtake slower ones and come back as different vehicles, with random spacing. Traffic only runs on finished road. |
-| **Smooth on ordinary laptops** | The scene redraws only when something visible changes, and quality adapts to the frame rate. It runs at about 40 fps on integrated graphics. |
+| <img src="docs/img/readme/intake.jpg" alt="Intake: two NH-44 submissions taken from the inbox folder, the second compared with the first"> | <img src="docs/img/readme/revisions.jpg" alt="DPR revisions: findings fixed, still open and new between two versions"> |
 
-### 3 · From finding to fix, on the twin
-| | |
-|---|---|
-| **One flow** | Observation → *Compare options* in the Advisor → *Play the story on the twin* → record the fix on the finding. Each step is one click from the last. |
-| **Options side by side** | For each finding, a comparison matrix sets the DPR as drawn against two or three ways to resolve it. It shows each option's effects (safe speed, crash factor, land, fatigue life, cost) coloured good or bad, plus its gains and drawbacks. The suggested option is highlighted with the reason. |
-| **Engineering behind each fix** | Curves are re-fitted through the same intersection point, with safe speed from √(127R(e+f)) and a relative curve crash factor. Gradients use a truck crawl-speed balance. Pavements are re-checked against IRC:37 fatigue life. Service roads, medians and bridge approaches are sized and costed from indicative rates. Land is measured from the plan area. Civil cost per km comes from the DPR itself. |
-| **Story mode** | The twin flies to the chainage and explains the change in four to six captioned shots: overview, close-up, top-down, side, driver's eye. The DPR design is draped on the road in red, the suggested change in green and land at stake in amber. Pavement build-ups rise as layered columns, and walls, bands and grade lines appear where they apply. It autoplays, or you can step through with ← → and the space bar. |
-| **Honest scope** | Findings about documents rather than a place on the road get a fix and options but no story. All figures are labelled as screening estimates. |
-
-### 4 · Material and repair Advisor
-| | |
-|---|---|
-| **Build new, strengthen or repair** | Prefilled from the corridor's climate and traffic and the part's embankment height and condition. Every input can be changed, and the answer updates as you type. |
-| **Mechanistic pavement design** | IRC:37-2018 fatigue and rutting checks: an Odemark equivalent thickness with Boussinesq strains. A rigid alternative follows IRC:58. |
-| **Materials with reasons** | Binder grade (VG-30/40, PMB, CRMB), base type (WMM, cement-treated base, crack-relief layer), GSB grading and fill. Each comes with the reason and the clause. |
-| **Life-cycle cost** | Flexible against rigid over 30 years, as present value at 8 %. |
-| **Maintenance decisions** | An IRC:81 / IRC:82 / IRC:115 decision tree: routine, preventive, overlay or reconstruction, sized from deflection and roughness. |
-| **Roughness forecast** | HDM-4-style IRI growth with and without the recommended work, plotted with a trigger line and the renewal points. |
-
-### 5 · Sahayak, the multilingual assistant
-| | |
-|---|---|
-| **Three languages** | English, Hindi in Devanagari and Hinglish (Hindi typed in Roman letters), detected automatically or chosen by hand. |
-| **Knows where you are** | It reads the part or corridor on screen, so "is part ka kaam kab tak poora hoga?" just works. |
-| **Answers any question** | Greetings, arithmetic, general engineering and general knowledge, drafting a note or an email: Sahayak answers these as a normal assistant. Project facts still come only from the live data, so it never makes up a figure about a highway. |
-| **Exact answers from live data** | Status, finish dates, stoppages, delays, portfolio-wide questions, DPR review findings and Advisor recommendations are composed straight from the data, never generated. Part codes link to their twins. |
-| **Grounded explanations** | Questions about codes, materials and practice go to a local LLM (Qwen 2.5 7B through Ollama). When they apply, it is grounded in a curated knowledge base of 74 NHAI / IRC / MoRTH entries plus the clause library, retrieved with hybrid keyword and embedding search. |
-| **Fully offline** | Nothing is sent to any external service. |
-
-### 6 · Overrun forecast (machine learning)
-| | |
-|---|---|
-| **The problem it answers** | Audits trace a large share of highway time and cost overruns to the DPR, yet nothing at appraisal tells the officer how likely a project is to slip. The forecast does, before sanction, from the figures the DPR states. |
-| **Trained on real outcomes** | Five MoSPI IPMD Flash Reports (June 2024 to July 2026) are read into a month-by-month panel of every NHAI, MoRTH, NHIDCL and BRO project of ₹150 Cr and above. A project that leaves the ongoing list between two reports is a completion; one still listed is censored. |
-| **A survival model, not a guess** | A gradient-boosted discrete-time hazard model (XGBoost) learns the monthly chance of completion from the project and how far it is into its planned period. Projects still running count for the months they survived, and projects first seen mid-way enter only from then. Multiplying the monthly survival gives the whole finish-time curve: median delay, an 80 % band, the chance of finishing on time and of slipping 12+ months. A second model gives the chance of a cost revision above 5 %. |
-| **Explained** | Each input is swapped for a typical project's value to show how many months it adds or saves, and how many points of cost risk. |
-| **Honest about skill** | Cross-validated by project, with a clock-only baseline beside every score, a calibration chart and the limits written on the page. |
-| **Prefilled from the DPR** | Cost, length, lanes, structures and bypasses come from the selected corridor's DPR, each with its source; any value can be changed for a what-if. |
-
-### 7 · Every corridor has a DPR
-NH-753B is appraised from the real sample package. For the other nine corridors PRAMAAN generates a labelled synthetic DPR package from the corridor's real OpenStreetMap alignment (Schedules A, B and D, the TCS schedule, the main report, pavement and traffic reports, the cost workbook, the curve report and a KMZ), with defects seeded at a rate set by a per-corridor quality score. Each page is stamped *Synthetic DPR – generated by PRAMAAN, not an NHAI document*. The same pipeline appraises all ten; the corridor picker switches every DPR page, and the report compares them.
+### The pitch, told on the live prototype
+Press **Pitch** (top bar) or **Watch the pitch** (landing page). Pick one chapter, several, or the whole story. Each chapter opens on the problem as it is today, then drives the real app: it opens the page, frames the part that answers the problem and captions why it matters. Narration uses only voices installed on the machine.
 
 ---
 
-## Screenshots
+## 5. Features
 
-<table>
-<tr>
-<td width="60%"><img src=".github/readme/part.jpg" alt="A part's own digital twin with status update, time to complete and layer progress"></td>
-<td width="40%"><img src=".github/readme/sahayak.jpg" alt="Sahayak answering a Hinglish question about where work has stopped"></td>
-</tr>
-<tr>
-<td><b>Part twin.</b> What is being built, the status update, time to complete and days behind plan, with progress layer by layer.</td>
-<td><b>Sahayak.</b> A Hinglish question answered exactly from the live feed, with links to each stopped part.</td>
-</tr>
-</table>
+<details open>
+<summary><b>Reading the DPR</b></summary>
 
-<p align="center">
-  <img src=".github/readme/advisor.jpg" alt="Material and repair advisor recommending a flexible pavement with reasons, layer diagram and materials" width="100%">
-  <br><b>Advisor.</b> A recommendation with numbered reasons, design margins, the section to scale, and each material with its clause.
-</p>
+| Feature | Detail |
+|---|---|
+| Package intake | Drag-and-drop upload with live progress, or a watched inbox folder (an office share) |
+| Document classifier | Each file and page typed: report, schedule, BOQ, drawing, alignment |
+| Text and tables | PyMuPDF text with positions; a table reader that handles tables without ruling lines |
+| Workbooks | Every BOQ and estimate cell read with its sheet and address |
+| Drawings | Title block, dimensions, spans, clearances and levels from GAD and plan sheets |
+| Scanned sheets | Tesseract OCR on this machine, with measured error rates |
+| Layout model | Labels drawing text (title, heading, dimension, level, label, note) |
+| Engineering NER | Chainages, structure types, units, quantities |
+| Alignment | KMZ and KML read; chainage equation found and used |
+| Ask the DPR | Questions answered with page citations, by typing or by voice (Hindi or English, on-device Whisper) |
 
-> Screenshots show public OpenStreetMap corridors. Construction progress in them is simulated.
+</details>
+
+<details open>
+<summary><b>Checking it</b></summary>
+
+| Feature | Detail |
+|---|---|
+| 55 rules | Technical (TEC), drawings (DRG-01 to 09), cost (CST), consistency (CON), schedules and completeness |
+| Clause register | Versioned clauses with verification records; nothing invented |
+| Circular upload | Shows which findings a new circular changes, across every DPR held |
+| YAML rule packs | Office-specific checks written without programming |
+| Cost ledger | Arithmetic at every level, duplicates, units, rates, cost per km |
+| Quantities worked out again | Pavement layers, subgrade, kerb, culverts, underpasses, bridges, flyovers, earthwork |
+| Consistency matrix | 19 parameters across 8 documents |
+| Site screens | Forest and sanctuaries, wetlands, waterway and railway crossings, heritage, flood, from open data |
+| Road safety audit | Sight distance, curve friction, junction spacing |
+| Land acquisition and carbon | Land estimate from the alignment; embodied carbon of the crust |
+| Severity calibration | Officers' decisions tune severity grading |
+
+</details>
+
+<details open>
+<summary><b>Deciding and following up</b></summary>
+
+| Feature | Detail |
+|---|---|
+| Observation register | Accept, reject, re-grade, with keyboard shortcuts; filters by severity and area |
+| Bilingual memo | Observation memo in English and Hindi, as Word, for the eOffice file |
+| Compliance loop | Memo, consultant's reply sheet, verification, closure |
+| Revision tracker | Fixed, still open, changed, new, between any two versions; compliance sheet as CSV |
+| Workload board | Deadlines, pace and pending findings per DPR, filtered by regional office and PIU |
+| Consultant scorecard | Quality index per consultant across DPRs |
+| Executive one-pager | One printable page for the person who signs |
+| Hash-chained audit | Every decision, upload, intake, backup and restore; shows the first changed row |
+
+</details>
+
+<details open>
+<summary><b>The 3-D twin</b></summary>
+
+| Feature | Detail |
+|---|---|
+| Corridor twin | Real terrain and satellite imagery; findings at their chainage |
+| Bridge, pavement, flood, safety twins | Each answers one engineering question about the design |
+| Code checks in 3-D | Limits drawn where they apply on the road |
+| Construction and live site | Time-machine slider; construction feed (simulated and labelled) |
+| Twin to drawing | Click a structure to open its drawing |
+
+</details>
+
+<details open>
+<summary><b>Running it in an office</b></summary>
+
+| Feature | Detail |
+|---|---|
+| Offline mode | `PRAMAAN_OFFLINE=1` blocks outbound connections except map tiles |
+| Roles and sign-in | Viewer, officer, admin; optional single sign-on (OpenID Connect) |
+| Warehouse | Star schema of every review; SQL page; in-app dashboard |
+| PostgreSQL export | One script that loads, and re-loads each night, into PostgreSQL |
+| Power BI | Live OData feed, and a CSV plus Power Query package |
+| System exports | Files for Datalake/PMIS, eOffice, PM Gati Shakti and Bhoomi Rashi; `pramaan.observation.v1` JSON schema |
+| Webhooks | Signed notifications to office-network addresses only (off by default) |
+| Backups | Nightly, last 14 kept; restore checks every hash and the audit chain |
+| Monitoring | `/metrics` in Prometheus format |
+| Docker | One `docker compose up`; air-gapped install guide |
+
+</details>
+
+The full list of 96 features, each marked Done or Verified with notes, is in [docs/FEATURES.md](docs/FEATURES.md).
 
 ---
 
-## Architecture
+## 6. How it works
+
+### The review pipeline
 
 ```mermaid
 flowchart LR
-    subgraph Browser["Browser · React 19 + Vite"]
-        UI["Pages: Overview · DPR review · Observations<br/>Live site · Part twin · Advisor · Corridors · Reports"]
-        TW["Digital twin<br/>React Three Fiber · three.js"]
-        SH["Sahayak chat<br/>streaming NDJSON"]
-    end
+    A["DPR package<br/>PDF · XLSX · KMZ"] --> B["Classify<br/>documents and pages"]
+    B --> C["Extract<br/>text · tables · drawings · OCR · cells"]
+    C --> D["Evidence graph<br/>every value + its source"]
+    D --> E["Rule engine<br/>55 rules · clause register"]
+    E --> F["Critic<br/>re-checks each finding at its source"]
+    F --> G["Writer<br/>local LLM wording + figure checker"]
+    G --> H["Observation register<br/>pending officer review"]
+    H --> I["Officer decision<br/>hash-chained audit"]
+    I --> J["Warehouse · memo · exports · twin"]
+```
 
-    subgraph API["FastAPI backend (:8000)"]
-        PIPE["Ingest → extract → rule engine<br/>(32 rule families, clause library)"]
-        SIM["Construction simulator<br/>AI-MC style feed, holds, NCRs, ETA"]
-        ADV["Advisor<br/>IRC:37/58/81/82/115 · LCC · HDM-4 IRI"]
-        CHAT["Sahayak<br/>intent routing · composers · RAG"]
-        TILE["Tile proxy + cache"]
-        DB[("SQLite<br/>officer decisions · audit")]
-    end
+1. **Classify.** Every file and page is typed (report, schedule, BOQ, drawing, alignment) by a small local classifier.
+2. **Extract.** Text with coordinates, tables (including those without ruling lines), workbook cells, drawing title blocks and dimensions, and OCR for scanned sheets. Each value becomes an *entity* with its source: document, page and bounding box, or sheet and cell.
+3. **Check.** The rule engine runs 55 deterministic rules. Each rule reads entities, compares them with a limit from the clause register or with another document, and raises a finding with the evidence of every value it used.
+4. **Criticise.** A critic step goes back to the source of each Critical and Major finding and confirms the value is really there.
+5. **Write.** A local language model (optional) may phrase the observation. A figure checker compares every number in the text with the rule's numbers and throws away any draft that differs.
+6. **Decide.** The officer accepts, rejects or re-grades. Decisions are kept, audited, and used to measure precision and calibrate severity.
 
-    DPR[("DPR package<br/>PDF · XLSX · KMZ")] --> PIPE
-    PIPE --> DB
-    UI <-->|REST| PIPE
-    UI <-->|REST| ADV
-    TW <-->|WebSocket /ws/twin| SIM
-    SH <-->|POST /api/chat| CHAT
-    CHAT --> SIM
-    CHAT --> PIPE
-    CHAT --> ADV
-    CHAT <-->|localhost:11434| OLL["Ollama<br/>qwen2.5:7b · nomic-embed-text"]
-    TW --> TILE
-    TILE -->|tile coordinates only| EXT["AWS Terrain Tiles<br/>Esri World Imagery"]
+### A finding, end to end
+
+> **Major · DRG-01 · Spans of the VUP at 8+870 differ: drawing and Schedule B**
+> *Deficiency:* Drawing NH16/GAD/VUP-02 shows 1 × 18 m (total 18 m) for the vehicular underpass at 8+870. Schedule B lists 1 × 20 m (total 20 m), a difference of 2 m in total span.
+> *Evidence:* GAD Drawings, page 6 (the value "1 x 18 m" marked on the sheet); Schedule B, page 2.
+> *Requirement:* Model Concession / EPC Agreement, Schedules A–D: quantities, chainages and structure particulars must agree across schedules, drawings and the DPR.
+> *Action:* Confirm the arrangement from the hydraulic and structural design, then revise the drawing or Schedule B so both agree before bidding.
+> *Status:* Pending officer review.
+
+*Finding OBS-5A23B8C3, exactly as PRAMAAN raises it on the synthetic NH-16 DPR.*
+
+### The agents
+
+The review can also run as named agents: planner, extractors, checker, critic and writer. Each one's steps and decisions are shown on `/agents`. The agents run the same deterministic rules, so the findings are identical; the orchestration only makes the work visible.
+
+---
+
+## 7. Architecture and technology
+
+```mermaid
+flowchart TB
+    subgraph Client["Browser · React 19 + Vite + Tailwind 4"]
+        P["38 pages: review · observations · coverage · drawings · cost · codes · twins · workload · warehouse"]
+        T["3-D twin · three.js + React Three Fiber"]
+        PI["Pitch · tour · command palette"]
+    end
+    subgraph Server["FastAPI · Python 3.12 (one container)"]
+        IN["Intake: upload · inbox watcher"]
+        PL["Pipeline: classify · extract · OCR · rules · critic · writer"]
+        DB[("SQLite: decisions · audit · users · intake")]
+        WH[("Warehouse: star schema")]
+        EX["Exports: OData · PostgreSQL · PMIS · eOffice · Gati Shakti · Bhoomi Rashi"]
+        OPS["Ops: backups · metrics · webhooks · SSO"]
+    end
+    OL["Ollama on localhost<br/>qwen2.5 · nomic-embed-text"]
+    TILES["Map tiles<br/>coordinates only"]
+    Client <-->|REST · WebSocket| Server
+    PL <-->|localhost only| OL
+    T --> TILES
 ```
 
 | Layer | Technology |
 |---|---|
-| Backend | Python 3.11+, FastAPI, Uvicorn, PyMuPDF, openpyxl, SQLite |
+| Backend | Python 3.12, FastAPI, Uvicorn, PyMuPDF, openpyxl, scikit-learn 1.9.1, XGBoost + SHAP, rapidfuzz, SciPy, SQLite |
+| OCR and speech | Tesseract 5 (local), Whisper base (local) |
+| Language model | Ollama on localhost: `qwen2.5:7b` (or `1.5b`), `nomic-embed-text` for retrieval |
 | Frontend | React 19, TypeScript, Vite, Tailwind CSS 4, Zustand, Motion, React Router 7 |
-| 3-D | three.js, React Three Fiber, drei, CC0 PBR textures from Poly Haven |
-| LLM | Ollama with `qwen2.5:7b` (falls back to `qwen2.5:1.5b`) and `nomic-embed-text` embeddings |
+| 3-D | three.js, React Three Fiber, drei; terrain from AWS Terrain Tiles; imagery from Esri World Imagery |
+| Data out | OData v4, PostgreSQL script, CSV + Power Query, JSON schema, Word (docx), OpenAPI (typed TypeScript client) |
+| Deploy | Docker Compose (backend, nginx, optional Ollama); air-gapped install |
 
 ---
 
-## Getting started
+## 8. Integration with NHAI's systems
+
+PRAMAAN fits the systems NHAI already runs. It needs no new cloud account, licence or vendor. Each integration below is built and tested; the full plan, with server sizing and a phased rollout, is in [docs/07_Adoption_Plan.md](docs/07_Adoption_Plan.md).
+
+| NHAI today | How PRAMAAN connects | Effort to switch on |
+|---|---|---|
+| DPRs arrive on a share, by eOffice or e-mail | **Watched inbox folder.** Mount the share at `PRAMAAN_INBOX`. One folder per project, one sub-folder per submission. Each package is reviewed on arrival and compared with the previous one. | Mount a folder |
+| eOffice file | **Bilingual observation memo as Word**, and an eOffice-shaped export | None: a button |
+| NHAI Datalake / PMIS | **PostgreSQL script** of the warehouse (`/api/warehouse/postgres.sql`), re-loadable nightly; JSON exports in the `pramaan.observation.v1` schema | One `psql -f` in a nightly job |
+| Power BI | **Live OData feed** at `/odata/`, or a CSV and Power Query package | Paste the feed URL into Power BI |
+| PM Gati Shakti, Bhoomi Rashi | File exports of the alignment, structures and land estimate | None: a download |
+| Office sign-in | **OpenID Connect single sign-on** (any OIDC server the office runs), or local users with roles | Five environment variables |
+| Other systems that want to know when a review ends | **Signed webhooks** to office-network addresses only; IDs and counts, never DPR text | Add a URL on the admin page |
+| NIC monitoring | **`/metrics`** in Prometheus format: jobs, decisions, intake, audit chain, backup age, free disk | Point the scraper at it |
+| Backups | **Nightly backup** to `PRAMAAN_BACKUP_DIR`, with SHA-256 manifest; restore keeps the state it replaces | Set one variable |
+| Servers without internet | `PRAMAAN_OFFLINE=1`; images carried in on a disk ([guide](docs/INSTALL_AIRGAPPED.md)) | Default in Docker |
+
+**Example: put a share in front of PRAMAAN**
+
+```bash
+# on the server: the office share where consultants' DPRs are dropped
+PRAMAAN_INBOX_HOST=/mnt/nhai-dpr-inbox  PRAMAAN_BACKUP_HOST=/mnt/nhai-backup/pramaan  docker compose up -d
+```
+
+```
+/mnt/nhai-dpr-inbox/
+  NH-16 Chennai-Tada/
+    project.json                 {"name": "...", "office": "RO Chennai", "piu": "PIU Chennai", "consultant": "..."}
+    2026-11-02 First submission/ *.pdf  *.xlsx  *.kmz
+    2026-12-01 Revision 1/       compared with the first submission on arrival
+```
+
+**Example: load the warehouse into PostgreSQL each night**
+
+```bash
+curl -s http://pramaan.local/api/warehouse/postgres.sql | psql -d pmis -v ON_ERROR_STOP=1
+```
+
+---
+
+## 9. Accuracy: what was measured
+
+A real DPR has no answer key, so accuracy is measured on synthetic DPRs whose errors are known, and by planting errors in values read from a DPR. Precision on real DPRs comes from officers' own accept and reject decisions, which the app tracks per rule. Every figure below is reproducible from the Accuracy page or the scripts in `backend/scripts/`.
+
+| What | Result | Test set |
+|---|---|---|
+| Planted errors caught (mutation test) | **93.1%** of 306, **91.8%** found at the right place | Synthetic DPRs |
+| Field extraction | **243 / 243** fields correct | 9 synthetic DPRs: Schedule B, main report, cost workbook |
+| Table reading | **8,216 / 8,216** cells (PyMuPDF's own reader: 64.9%) | Synthetic tables without ruling lines |
+| Drawing defects | **24 / 24** planted defects found, 0 false alarms | 403 synthetic sheets |
+| BOQ defects | **736 / 736** planted defects found, 0 false alarms | 180 synthetic BOQs |
+| Drawing layout model | 100% on 13,310 lines of seen layouts; **67%** on a title-block layout it never saw | Synthetic sheets |
+| OCR, clean scans | **0.36%** character error, 1.97% word error, 100% of numbers read | 9 sheets, 4,999 characters |
+| OCR, degraded scans | 27.85% character error, 83.5% of numbers read | Same sheets, rotated, 120 dpi, noise, JPEG |
+| Ask the DPR retrieval | hit@1 **1.000**, MRR 1.000 | 72 questions |
+| Consistency | Same DPR, same findings on every re-run | Re-run test |
+| Accessibility | Lighthouse accessibility **100**, best practices 100, SEO 100 | Landing page |
+
+**What these figures do not show:** how PRAMAAN does on real DPRs from other consultants, with layouts it has not seen. Phase 1 of the adoption plan exists to measure exactly that, from officers' decisions.
+
+---
+
+## 10. Scale and server sizing
+
+| Measurement | Result |
+|---|---|
+| One 95-page synthetic DPR | 10.7 s, 309 MB peak memory |
+| One real 650-page DPR package | 71.9 s, 747 MB peak memory |
+| 18 DPRs on 7 worker processes | 42.7 DPRs a minute, 3.58× faster than one process ([scale test](docs/SCALE_TEST.md)) |
+
+A basic 4-core, 8 GB virtual machine reviews roughly 120 DPRs of 650 pages an hour (an estimate from these measurements). No GPU is needed. The optional local language model wants about 8 GB more memory. See [docs/07_Adoption_Plan.md](docs/07_Adoption_Plan.md) for sizing tables.
+
+---
+
+## 11. Getting started
 
 ### Prerequisites
 
-- **Python 3.11 or newer** (tested on 3.13)
-- **Node.js 20 or newer** (tested on 22)
-- **Ollama** (optional, for Sahayak's explanations): [ollama.com/download](https://ollama.com/download)
+- Python 3.12 and Node.js 20 or later
+- Optional: Tesseract 5 (scanned sheets), Ollama (local language model), Docker with Compose
 
-### 1 · Clone
+### Run with Docker (recommended)
 
 ```bash
 git clone https://github.com/Rishit1105/NHAI.git
 cd NHAI
-```
-
-### 2 · Backend
-
-```bash
-pip install -r backend/requirements.txt
-python -m uvicorn app.main:app --app-dir backend --port 8000
-```
-
-### 3 · Frontend (in a second terminal)
-
-```bash
-npm --prefix frontend install
-npm --prefix frontend run dev
-```
-
-Open **http://localhost:5173**. The Vite dev server proxies `/api` and `/ws` to the backend.
-
-### 4 · Local LLM for Sahayak (optional)
-
-```bash
-ollama pull qwen2.5:7b          # about 4.7 GB; or qwen2.5:1.5b (about 1 GB) for slower machines
-ollama pull nomic-embed-text    # about 270 MB, used for retrieval
-```
-
-Restart the backend after pulling. Sahayak picks the largest installed model it knows, or you can force one:
-
-```bash
-PRAMAAN_CHAT_MODEL=qwen2.5:1.5b python -m uvicorn app.main:app --app-dir backend --port 8000
-```
-
-Without Ollama, Sahayak still answers every status, issue, review and Advisor question from the data. Only free-form explanations need the model.
-
-### 5 · The sample DPR (hackathon participants only)
-
-The NH-753B sample DPR was provided to participants solely for the hackathon, so it is **not** in this repository. Without it the nine OpenStreetMap corridors, the live twin, the Advisor and Sahayak all work, and the DPR review pages are empty. If you have the package:
-
-```bash
-# 1. extract the package into dpr-samples/extracted/
-# 2. build the NH-753B corridor from the DPR's own alignment and profile
-python backend/scripts/build_corridors.py nh753b
-# 3. restart the backend; the first start runs the review (about 12 s) and caches it
-```
-
-### Or run it all in Docker
-
-```bash
 docker compose up --build
 ```
 
-The app is then at http://127.0.0.1:8080, published on this machine only, with `PRAMAAN_OFFLINE=1` on by default. `backend/data` and `dpr-samples/` are mounted from the checkout (the DPR read-only) and `.dockerignore` keeps both out of every image. For Sahayak's language model add `--profile ai`, then download the model once with `docker compose exec ollama ollama pull qwen2.5:7b`. Ollama shares the backend container's network, so the backend still reaches it at `localhost` and the rule that DPR text only goes to a model on this machine is unchanged.
+Open http://127.0.0.1:8080. The app is published on this machine only, with offline mode on. For the local language model:
 
-The backend image leaves out Tesseract, so scanned drawing sheets are not OCR'd inside Docker and the Drawings page says so. Add it with `docker compose build --build-arg WITH_OCR=1 backend` where the Debian mirrors can be reached. To add users inside the container: `docker compose exec backend python scripts/users.py add NAME ROLE`.
+```bash
+docker compose --profile ai up --build
+docker compose exec ollama ollama pull qwen2.5:7b
+```
 
-### Configuration
+### Run for development
 
-| Variable | Default | Purpose |
-|---|---|---|
-| `PRAMAAN_OFFLINE` | off | `1` blocks every connection off this machine except map tiles |
-| `OLLAMA_URL` | `http://localhost:11434` | Where Ollama is running |
-| `PRAMAAN_CHAT_MODEL` | largest installed of `qwen2.5:7b`, `qwen2.5:1.5b` | Chat model for Sahayak |
-| `PRAMAAN_EMBED_MODEL` | `nomic-embed-text` | Embedding model for retrieval |
+```bash
+python3.12 -m venv .venv
+.venv/bin/pip install -r backend/requirements.txt
+cd backend && ../.venv/bin/uvicorn app.main:app --port 8000
+```
+
+In a second terminal:
+
+```bash
+cd frontend && npm install && npm run dev
+```
+
+Open http://localhost:5173. Nine synthetic DPRs are generated on first use, so the app works without any real DPR.
+
+### Fetch public data (optional)
+
+```bash
+.venv/bin/python backend/scripts/fetch_public_data.py --list
+.venv/bin/python backend/scripts/fetch_public_data.py --all
+```
+
+### Tests
+
+```bash
+cd backend && ../.venv/bin/python -m pytest -q tests
+```
+
+```bash
+cd frontend && npx tsc -b && npm run lint && npm run build
+```
 
 ### Users and roles
 
-Sign-in is off until the first user exists, so a demo machine works without accounts. Users are added on the machine itself, never from the web:
+Sign-in is off until the first user exists, so a demo machine works without accounts.
 
 ```bash
-cd backend && ../.venv/bin/python scripts/users.py add "Asha Rao" officer
+cd backend && ../.venv/bin/python scripts/users.py add "Officer Name" officer
 ```
 
-Roles: **viewer** reads everything; **officer** also decides findings, drafts memos and uploads DPRs; **admin** also changes rule packs, the review deadline and re-checks every DPR. Once a user exists, every API call needs a session, and a decision records the signed-in name, not the name the page sends. `scripts/users.py list` and `remove NAME` manage the rest; removing the last user turns sign-in off. Passwords are stored as salted PBKDF2-SHA256, and sign-ins and user changes go into the hash-chained audit log.
+Roles: **viewer** reads; **officer** also decides findings, drafts memos and uploads DPRs; **admin** also edits rule packs, deadlines, webhooks and backups. Passwords are stored as salted PBKDF2-SHA256.
 
----
+### Back up and restore
 
-## Using PRAMAAN
-
-| Page | What it answers |
-|---|---|
-| **Overview** | Where does this corridor stand? It shows the twin, progress and site feed, and how the project moves from DPR to delivered road, one problem at a time. |
-| **DPR review** | What is wrong with this DPR? Findings grouped by area: completeness, technical, schedules, cost. |
-| **Observations** | The register of findings: list, source evidence and detail on one screen. The evidence highlights the value on the DPR page and explains its risk beside it. The detail shows the clause, the suggested fix (*Compare options*, *Play on twin*) and a pinned accept / modify / reject bar. |
-| **Live site** | Which parts are stopped, delayed or in progress right now? Filters open on *Has issues*. |
-| **Part twin** (`/part/:corridor/:part`) | What is happening on this 500 m package or structure, and when will it be finished? |
-| **Advisor** · *Fix a DPR finding* (`/advisor?obs=…`) | Which way should this finding be resolved, and what does each option gain or cost? |
-| **Advisor** · *Design or repair a stretch* | What should we build or repair here, with which materials, and why? |
-| **Story** (`/story/:obs`) | What exactly changes on the road, shown on the twin step by step? |
-| **Corridors** | All ten highways side by side, with the source and validation of each one's geometry. |
-| **Reports** | What does it all add up to? Every corridor against plan, what is holding work up, the conclusions and the DPR findings to fix first, on one screen. Opens the conclusive report and downloads the workbook. |
-| **Ask Sahayak** (every page) | Anything about the highways, in English, हिन्दी or Hinglish. |
-
-Twin controls: drag to travel along the road, right-drag to turn, scroll to zoom, double-click to jump, and W / S to drive. *Fly along* plays a guided flight down the corridor.
-
-**Things to ask Sahayak**
-
-```text
-Which highways have work stopped right now?
-is corridor pe kaam kahan ruka hua hai?
-RW-040 ka kaam kab tak poora hoga?
-इस हिस्से की स्थिति क्या है?
-What are the biggest findings in the DPR review?
-black cotton soil pe road banane me kya dikkat aati hai?
-When should PMB be used?
-What material should we use to repair this part?
-What is the critical path method?
-What is 15% of 790 crore?
-Draft an email to the contractor about this part's delay.
+```bash
+.venv/bin/python backend/scripts/backup.py backup  /mnt/backup/pramaan
+.venv/bin/python backend/scripts/backup.py check   /mnt/backup/pramaan/pramaan-backup-20261214-020000.tar.gz
+.venv/bin/python backend/scripts/backup.py restore /mnt/backup/pramaan/pramaan-backup-20261214-020000.tar.gz
 ```
 
 ---
 
-## How it works
+## 12. Configuration
 
-<details>
-<summary><b>DPR pipeline</b></summary>
-
-1. **Classify.** Each file in the package is assigned a role, such as Schedule A–D, design report, pavement report, plan and profile, cost estimate or BOQ.
-2. **Extract.** Role-specific extractors read values with their source pointer. `ingest/pdfdoc.py` keeps page and bounding box for text, `extract/schedules.py` handles workbooks and `extract/reports.py` handles alignment, curve and KMZ data. Chainages are normalised to metres (`ingest/chainage.py`).
-3. **Validate.** `rules/engine.py` runs 32 rule families against the extracted values and the clause library in `rules/codes.py`. Each rule emits an observation with severity, the clause, the value found against the value required, chainage and evidence pointers.
-4. **Review.** The officer accepts, rejects or re-grades findings. Decisions and remarks are stored in SQLite with an audit trail (`db.py`).
-5. **Benchmark.** `benchmark.py` injects known defects into copies of the extracted data, re-runs the rules and reports recall, along with the false-flag rate on an unmutated null control.
-
-</details>
-
-<details>
-<summary><b>Risk notes and the conclusive report</b></summary>
-
-`backend/app/risk.py` and `backend/app/portfolio_report.py`
-
-- **Risk level** follows the final severity: Critical is *high risk* (breaks a mandatory limit), Major *significant*, Minor *moderate*, Advisory *low*.
-- **Why it matters** comes from a short library keyed by rule family (curves, gradients, medians, pavement, service roads, schedules, cost), led by the fix advisor's own reason for this finding.
-- **The gap** is worked out from the value found and the value required, with its unit and the share by which it misses.
-- **On the page** the evidence is rendered without the baked-in highlight, so the viewer can dim the rest of the page, outline the value in the severity colour and anchor the note next to it.
-- **Corridor verdicts:** red when the corridor is 10 points or more behind plan or the forecast runs more than 90 days late; amber at 4 points or 30 days.
-- **The report** is built from the live simulator and the review in about 2–3 s. Charts are inline SVG, so it needs no network and prints cleanly. The workbook is written with openpyxl.
-
-</details>
-
-<details>
-<summary><b>Construction simulator</b></summary>
-
-`twin/sim.py` emits a feed in the shape of NHAI's AI-MC daily progress data for every corridor, over a WebSocket at `/ws/twin/{corridor}`.
-
-- Each 500 m package advances through its pavement layers at rates drawn per corridor. Structures move through four stages.
-- **Stoppages** (land acquisition, utility shifting, approvals, mining bans, weather, material supply) are seeded per corridor and halt progress until they clear on a stated date. **NCRs** hold a layer for re-testing.
-- Each part gets an **ETA**: the expected finish date, days remaining and delay against plan.
-- Near the end of the programme (93 %) the feed rewinds to the live-construction window, so the twin always has work in progress to show.
-
-</details>
-
-<details>
-<summary><b>Digital twin</b></summary>
-
-- Corridor geometry: `backend/scripts/build_corridors.py` routes each highway through OSRM. It keeps the result only if most of the route distance carries the target `ref` tag, then samples elevation from AWS Terrarium tiles.
-- `twin/model.py` builds the corridor model: segments, cross-section, structures, side roads and 500 m stretches.
-- The frontend (`frontend/src/twin`) renders terrain with satellite imagery, the road built layer by layer with PBR materials, structures, machines and crews, roadside trees and instanced traffic.
-- **Traffic:** each vehicle kind is one `InstancedMesh` per material. Vehicles follow an Intelligent Driver Model, change lanes to overtake, and respawn with a new kind, colour and spacing.
-- **Performance:** the scene graph is rebuilt only when the visible state changes, not on every feed tick. Pixel ratio and effects adapt to the measured frame rate.
-
-</details>
-
-<details>
-<summary><b>Fixes and twin stories</b></summary>
-
-`backend/app/fixes.py` turns an observation into a proposal: a title, a summary, key numbers, two or three options with effects, gains and drawbacks, a recommendation with its reason, and a story for the twin.
-
-- **Dispatch by rule:**
-
-  | Rule | Fix |
-  |---|---|
-  | TEC-01 | Horizontal curve radius |
-  | TEC-04 | Transition curves |
-  | TEC-05 | Gradient |
-  | CON-07 | Design speed |
-  | TEC-10 | Pavement thickness |
-  | TEC-08 | Median |
-  | SCH-06 / SCH-07 | Service roads |
-  | SCH-08 | Approaches to structures |
-
-  Other located findings get an extent fix. Findings with no chainage get a document fix, which has no story.
-- **Geometry** is worked out in a local metric frame from the corridor centreline. A curve fix, for example, fits a new tangent–arc–tangent through the original intersection point and measures the inward shift and the land between the two arcs.
-- **Project values** (length, civil cost per km, design traffic, subgrade CBR, the pavement layers) are read at run time from the review's extracted DPR data. Pavement lives reuse the Advisor's IRC:37 response model.
-- **The story** is a list of overlays (paths, areas, bands, walls, grade lines, layer stacks, markers) and steps. Each step has a caption, metrics, the overlays to show and a camera shot (`high`, `oblique`, `top`, `side`, `close` or `driver`) at a chainage.
-- **The frontend** (`twin/StoryLayer.tsx`) drapes the overlays on the built road or the terrain. Between shots it glides the camera with an exponential ease, and dragging hands control back to you.
-
-Rates are indicative (for example RS wall ₹9,000/m², service road ₹2,900/m², land ₹1.2 Cr/ha). Use the output to support an engineering decision, not to replace one.
-
-</details>
-
-<details>
-<summary><b>Advisor</b></summary>
-
-`backend/app/advisor.py` is deterministic: every number can be traced to a formula or a clause.
-
-- **Design traffic** in msa from CVPD, growth, design life, lanes, VDF and lane distribution (IRC:37).
-- **Subgrade modulus** from CBR. **Strains** come from an Odemark equivalent thickness and Boussinesq solutions. **Fatigue and rutting lives** use the IRC:37-2018 equations at 90 % reliability.
-- **Materials:** binder grade from temperature and traffic; base type from traffic and aggregate availability; GSB grading from drainage; fill and expansive-soil treatment from ground conditions.
-- **Rigid option:** PQC on DLC, IRC:58.
-- **Life-cycle cost:** construction plus discounted maintenance over 30 years at 8 %.
-- **Maintenance tree** (IRC:81 / IRC:82 / IRC:115): from roughness, cracking, rutting and Benkelman deflection to routine, preventive, overlay (sized against the allowable deflection) or reconstruction.
-- **Roughness:** HDM-4-style structural and environmental IRI growth, with and without the work.
-
-Unit rates are indicative. Use the output to support an engineering decision, not to replace one.
-
-</details>
-
-<details>
-<summary><b>Sahayak</b></summary>
-
-`backend/app/chat.py`
-
-1. **Detect the language** (English / Hindi / Hinglish) from script and a Hinglish word list.
-2. **Understand the question:** corridor, part code, chainage, and intent (status, issues, portfolio, review, advisor, knowledge, general, or small talk). Context from the page fills in what the question leaves out only when the question is anchored to the project, so "critical path" or "write an email" is not mistaken for a status question. Greetings, thanks and "what can you do?" get an instant reply.
-3. **Answer facts directly.** Status, issue, review and Advisor questions are answered by composers that read the live simulator, the review and the Advisor. They never invent numbers, and they write in all three languages.
-4. **Retrieve knowledge** for everything else. Hybrid search (65 % keyword, 35 % embedding) runs over `chat_kb.json` and the clause library, with Hindi and Hinglish terms expanded to English. Hits below a relevance threshold are dropped, so an unrelated question gets no misleading reference.
-5. **Generate** with the local model, streamed token by token as NDJSON. The model may use general knowledge, but the prompt forbids project figures that are not in the facts it is given.
-
-Small local models write unreliable Hindi prose, so Hindi *explanations* come back in English under a Hindi heading, with a note saying so. Status, issue and review answers are always in Hindi.
-
-</details>
-
----
-
-## API reference
-
-All endpoints are served by FastAPI on port 8000. Interactive docs are at **http://localhost:8000/docs**.
-
-| Method | Path | Purpose |
+| Variable | Default | Purpose |
 |---|---|---|
-| GET | `/api/health` | Backend status, rule and corridor counts |
-| GET | `/api/review` | Review summary and all observations, with officer decisions |
-| POST | `/api/review/{obs_id}` | Accept, reject or re-grade an observation |
-| GET | `/api/extracted` · `/api/documents` | Extracted values and the document register |
-| GET | `/api/evidence/page` · `/api/evidence/sheet` | Rendered source page region or sheet range (`plain=1` for the page without highlights) |
-| GET | `/api/risk/{obs_id}` | Plain-language risk note for an observation: found, required, gap, why it matters, suggested change |
-| GET | `/api/codes` · `/api/rules` | Clause library and rule catalogue |
-| GET | `/api/audit` | Officer decision log |
-| POST | `/api/jobs/upload` · `/api/jobs/run-sample` | Start a review job; follow it on `/ws/jobs/{id}` |
-| GET | `/api/fix` | Which observations have a twin story |
-| GET | `/api/fix/{obs_id}` | Fix proposal for an observation: options, recommendation and story |
-| GET | `/api/benchmark` | Mutation-testing accuracy results |
-| GET | `/api/report/summary` | Figures for the Reports page: corridors, causes, conclusions and DPR findings |
-| GET | `/api/report/html` | The conclusive report for all highways and the DPR (printable) |
-| GET | `/api/report/xlsx` | The portfolio workbook (8 sheets, native charts) |
-| GET | `/api/twin/corridors` | The ten corridors |
-| GET | `/api/twin/{cid}/model` · `/geometry` · `/state` · `/scurve` | Corridor model, centreline, live state and S-curve |
-| WS | `/ws/twin/{cid}` | Live construction feed |
-| POST | `/api/twin/speed` · `/api/twin/reset` | Simulation clock controls |
-| GET | `/api/advisor/defaults?cid=&part=` | Advisor inputs prefilled for a corridor or part |
-| POST | `/api/advisor` | Run the Advisor |
-| POST | `/api/chat` | Ask Sahayak (streams NDJSON: `meta`, `token`, `note`, `done`) |
-| GET | `/api/chat/health` | Model, embeddings and knowledge-base status |
-| GET | `/api/tiles/{layer}/{z}/{x}/{y}` | Cached terrain and imagery tiles |
-| GET | `/api/dprs` | Every corridor's DPR appraisal at a glance (add `?cid=` to the review endpoints for one corridor) |
-| GET | `/api/overrun/info` | Overrun model card: data, cross-validated metrics, calibration, drivers |
-| GET | `/api/overrun/prefill?cid=` | Forecast inputs as the corridor's DPR states them, with sources |
-| POST | `/api/overrun/predict` | Finish-time distribution, delay, on-time and 12-month-slip chances, cost-revision chance and drivers |
+| `PRAMAAN_OFFLINE` | `1` in Docker | Block every outbound connection except map tiles |
+| `PRAMAAN_INBOX` | `backend/data/inbox` | Folder watched for DPR packages |
+| `PRAMAAN_INBOX_SETTLE` / `_EVERY` | `60` / `30` s | How long files must be unchanged; how often to look |
+| `PRAMAAN_BACKUP_DIR` | unset | Nightly backups go here; unset turns them off |
+| `PRAMAAN_BACKUP_HOUR` / `_KEEP` | `2` / `14` | Hour of the nightly backup; backups kept |
+| `PRAMAAN_OCR` | `1` | Build the Docker image with Tesseract |
+| `OLLAMA_URL` | `http://localhost:11434` | Local model server; any non-local address is refused |
+| `PRAMAAN_CHAT_MODEL` | largest of `qwen2.5:7b`, `1.5b` | Chat model |
+| `PRAMAAN_OIDC_ISSUER`, `_CLIENT_ID`, `_CLIENT_SECRET`, `_REDIRECT`, `_ROLE_CLAIM` | unset | Single sign-on; unset turns it off |
 
 ---
 
-## Project structure
+## 13. Project structure
 
-```text
-NHAI/
-├── backend/
-│   ├── app/
-│   │   ├── main.py            FastAPI app: REST, WebSockets, jobs, reports, tile proxy
-│   │   ├── pipeline.py        End-to-end DPR review
-│   │   ├── ingest/            Document reading with source pointers, chainage utilities
-│   │   ├── extract/           Role-specific extractors (schedules, reports, alignment)
-│   │   ├── rules/             Clause library and the 32-family rule engine
-│   │   ├── benchmark.py       Mutation-testing accuracy harness
-│   │   ├── evidence.py        Page and sheet evidence rendering
-│   │   ├── risk.py            Plain-language risk note for each finding
-│   │   ├── portfolio_report.py  Conclusive report: HTML, Excel and summary JSON
-│   │   ├── db.py              SQLite: officer decisions and audit log
-│   │   ├── twin/              Corridor models and the construction simulator
-│   │   ├── advisor.py         Material and repair decision model
-│   │   ├── fixes.py           Fix proposals and twin stories for observations
-│   │   ├── chat.py            Sahayak: routing, composers, retrieval, LLM
-│   │   └── chat_kb.json       Curated NHAI / IRC / MoRTH knowledge base
-│   ├── data/corridors/        Corridor geometry (OpenStreetMap-based)
-│   ├── scripts/build_corridors.py
-│   └── requirements.txt
-├── frontend/
-│   ├── src/
-│   │   ├── pages/             One page per area: review, observations, live site, part, advisor …
-│   │   ├── twin/              React Three Fiber twin: terrain, road, structures, crews, traffic, story overlays
-│   │   ├── components/        Shell, evidence drawer, charts, Sahayak
-│   │   └── lib/               API client, store, formatting
-│   └── public/assets/tex/     CC0 PBR textures (see CREDITS.md)
-├── PRODUCT.md                 Product brief
-└── DESIGN.md                  Design system ("Measurement Book")
+```
+backend/
+  app/
+    main.py            API (126+ endpoints, OpenAPI in docs/openapi.json)
+    pipeline.py        the review: classify, extract, check, critic, writer
+    extract/ ingest/   readers for PDF text, tables, workbooks, KMZ
+    drawings/          drawing reader, layout model, OCR
+    rules/             rule engine, cost and drawing rules, YAML rule packs, clause register
+    revisions.py       version compare and compliance sheet
+    intake.py          watched inbox and automatic resubmission compare
+    warehouse.py       star schema, SQL, Power BI, PostgreSQL export
+    odata.py           OData v4 feed
+    interop.py         PMIS, eOffice, Gati Shakti, Bhoomi Rashi exports
+    privacy.py         offline lock and the "data never leaves" checks
+    ops.py             backups, restore, metrics
+    auth.py oidc.py    roles, sessions, single sign-on
+    webhooks.py        signed notifications on the office network
+    twin/              corridor model and construction simulator
+  scripts/             build_docs, scale_test, backup, users, fetch_public_data, export_openapi
+  tests/               375 tests
+frontend/
+  src/pages/           38 pages
+  src/twin/ src/twins/ 3-D twin and the five twins
+  src/components/      shell, pitch, tour, palette, evidence viewer
+deploy/                nginx configuration
+docs/                  submission documents, adoption plan, features, design record
 ```
 
 ---
 
-## Data, privacy and honesty
+## 14. Data, privacy and honesty
 
-- **The hackathon DPR is not published.** The sample DPR material was provided solely for NHAI Hackathon 8.0 and may not be shared, published or used for any other purpose. This repository contains none of it, and nothing derived from it: no extracted values, review output, DPR-based geometry, screenshots or documentation built from it. `.gitignore` enforces this.
-- **Everything runs locally.** DPR processing, the review, the Advisor and Sahayak (including the LLM) run on your machine. The only outbound requests are for map tiles, and they carry tile coordinates only.
-- **MoSPI data stays local.** The Flash Report PDFs and the tables extracted from them sit in `backend/data/mospi/` (gitignored); only the code and the trained model files in `backend/app/ml/models/` are committed. Rebuild with `python -m app.ml.mospi_extract` and `python -m app.ml.overrun train`.
-- **Simulated means labelled.** Construction progress on every corridor is a simulated AI-MC-style feed. The nine non-DPR corridors use real OpenStreetMap alignments with a parametric layout. The UI marks both wherever they appear.
-- **Machine findings need an officer.** Every observation is a machine finding awaiting the officer's test-check.
+- **The hackathon DPR is not published.** The sample DPR provided for NHAI Hackathon 8.0 may not be shared, published or used for any other purpose. This repository holds none of its content: no pages, extracted values, drawings, review output or screenshots. `dpr-samples/` and every folder of received packages are in `.gitignore`. Documents report only aggregate measurements of it (page count, review time, error-detection rate), without its content.
+- **No DPR content reaches the network.** All AI on DPR content runs on this machine through Ollama on localhost. Map tiles are the only outbound requests, and they carry tile coordinates only.
+- **Simulated means labelled.** Synthetic DPRs, the construction feed, estimates and generated text are marked wherever they appear.
+- **No invented clauses.** Clause numbers and text come only from the register, with where each was verified.
+- **Free and properly licensed.** Every dataset, model, library and asset is listed with its licence in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) and [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md).
 
----
+## 15. Limitations
 
-## Limitations
+- Accuracy is measured on synthetic DPRs and on planted errors; precision on real DPRs from other consultants is not yet measured.
+- The layout model falls to 67% on a drawing layout it never saw; OCR is weak on poor scans.
+- Limits assume four-lane roads; expressways and six-lane roads are not yet treated separately.
+- Drainage is a crossing screen, not a hydraulic check. There is no soil screen and no utility-crossing screen (no open utility data). Seismic checks what the DPR states.
+- Hindi covers the interface and the memo; free-form explanations stay in English.
+- Construction progress is simulated, not connected to a live AI-MC feed.
+- The database is SQLite in one container: enough for one office, backed up nightly. A shared database for many offices writing at once is future work.
 
-- Construction progress, stoppages and NCRs are simulated, not connected to a live AI-MC feed.
-- The overrun forecast infers completion from a project leaving MoSPI's ongoing list, so the month sits inside a gap between reports, and MoSPI notes that agencies under-report revised costs. Its inputs are headline figures; finish timing is mostly explained by the clock, and the project features add a modest, measured edge.
-- The nine synthetic DPRs are generated for demonstration and are not NHAI documents.
-- Fix proposals are screening estimates. The geometry is simplified (for example, a curve is re-fitted as a single arc through the original intersection point), and the costs use indicative rates. A consultant must still re-design and verify any fix.
-- Advisor unit rates and some coefficients are indicative and should be calibrated to current SOR and local data before any real decision.
-- The rule engine covers the clauses in its library, not every IRC and MoRTH provision. The extractors are tuned to the layouts seen in the sample package.
-- On a CPU-only machine, Sahayak's free-form explanations take about 30–70 s with the 7B model. Fact answers take a few seconds.
-- Hindi explanations are given in English, because local models up to 7B do not write reliable Hindi prose.
+Open work is tracked in [docs/REMAINING.md](docs/REMAINING.md).
 
-Work still open (next steps, known gaps in what is built, and features not built yet) is listed in [docs/REMAINING.md](docs/REMAINING.md).
+## 16. Documents
 
----
+| Document | What it covers |
+|---|---|
+| [Concept note](docs/01_Concept_Note.md) | The problem, the solution and where it would be used |
+| [Technical documentation](docs/02_Technical_Documentation.md) | How it works, every rule, how to run it, and its limits |
+| [Accuracy assessment](docs/03_Accuracy_Assessment.md) | What was measured, how, and what the figures do not show |
+| [Sample outputs](docs/04_Sample_Outputs/) | Findings with evidence; the observation register in PDF, Excel and JSON |
+| [Demo script](docs/05_Demo_Script.md) | Five minutes, step by step |
+| [Adoption plan](docs/07_Adoption_Plan.md) | Integration with NHAI's systems, sizing, rollout |
+| [Features](docs/FEATURES.md) | All 96 features with their state |
+| [Air-gapped install](docs/INSTALL_AIRGAPPED.md) · [Power BI](docs/powerbi/README.md) · [Scale test](docs/SCALE_TEST.md) · [Lighthouse](docs/LIGHTHOUSE.md) | Operations guides and measurements |
 
-## Credits
+## 17. Credits and licences
 
 - **Map data:** © OpenStreetMap contributors (ODbL), routed with OSRM.
 - **Elevation:** AWS Terrain Tiles (Mapzen Terrarium).
-- **Imagery:** Esri World Imagery. © Esri and its data providers.
-- **Textures:** Poly Haven (CC0). See `frontend/public/assets/CREDITS.md`.
-- **Models:** Qwen 2.5 (Alibaba Cloud) and nomic-embed-text (Nomic AI), served locally by Ollama.
-- **Standards referenced:** IRC:37, IRC:58, IRC:73, IRC:81, IRC:82, IRC:115, IRC:SP:84 and others, MoRTH Specifications for Road and Bridge Works. PRAMAAN cites these clauses; it does not reproduce the standards.
+- **Imagery:** Esri World Imagery, © Esri and its data providers.
+- **Textures:** Poly Haven (CC0).
+- **Models:** Qwen 2.5 (Apache-2.0), nomic-embed-text, Whisper (MIT), Tesseract (Apache-2.0), all run locally.
+- **Standards referenced:** IRC and MoRTH publications. PRAMAAN cites clauses from its verified register; it does not reproduce the standards.
 
-<p align="center"><sub>Built for NHAI Hackathon 8.0.</sub></p>
+<p align="center"><sub>PRAMAAN · built for NHAI Hackathon 8.0 · every finding is pending officer review</sub></p>
