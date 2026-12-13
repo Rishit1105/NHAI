@@ -1,11 +1,12 @@
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { motion } from 'motion/react'
-import { ChevronRight, CirclePlay, CloudRain, Menu, Moon, PanelLeft, Search, Sun, type LucideIcon } from 'lucide-react'
+import { ChevronRight, CirclePlay, Presentation, CloudRain, Menu, Moon, PanelLeft, Search, Sun, type LucideIcon } from 'lucide-react'
 import { useStore, usePortfolioPoll } from '@/lib/store'
 import { EvidenceDrawer } from './Common'
 import { PrivacyBadge } from './Privacy'
 import { Tour } from './Tour'
+import { Pitch, usePitch } from './Pitch'
 import { useLang, useT } from '@/lib/i18n'
 import { Palette } from './Palette'
 import { LAUNCHER, WORKSPACES, isOn, pageOf, workspaceOf } from './nav'
@@ -127,6 +128,7 @@ function Frame() {
             <span className="sim-tag">simulated</span>
           </div>
         )}
+        <button className="btn btn-sm hidden md:inline-flex" onClick={() => usePitch.getState().open()}><Presentation size={15} />{t('Pitch')}</button>
         <button className="btn btn-sm hidden md:inline-flex" onClick={() => setTour(0)}><CirclePlay size={15} />{t('Tour')}</button>
         <button className="btn btn-sm" lang={lang === 'hi' ? 'en' : 'hi'} onClick={() => setLang(lang === 'hi' ? 'en' : 'hi')} aria-label={t(lang === 'hi' ? 'Show in English' : 'Show in Hindi')} title={t(lang === 'hi' ? 'Show in English' : 'Show in Hindi')}>{lang === 'hi' ? 'EN' : 'हिं'}</button>
         <button onClick={() => setPalette(true)} aria-label={t('Search')} className="field flex shrink-0 items-center gap-2 text-ink-3 hover:border-reg"><Search size={15} /><span className="hidden lg:inline">{t('Search')}</span><kbd className="hidden rounded border border-rule px-1 text-[10.5px] xl:inline">⌘K</kbd></button>
@@ -156,6 +158,7 @@ function Frame() {
       <Sahayak />
       <Palette />
       <Tour />
+      <Pitch />
     </div>
   )
 }

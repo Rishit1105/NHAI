@@ -2,7 +2,8 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useUi } from '@/lib/ui'
 import { motion, useReducedMotion } from 'motion/react'
-import { ArrowRight, Languages } from 'lucide-react'
+import { ArrowRight, Languages, Presentation } from 'lucide-react'
+import { Pitch, usePitch } from '@/components/Pitch'
 import { api, pageUrl, setDprCid, type DprRow, type Observation, type Overlay, type ReviewData, type StoryCam } from '@/lib/api'
 import { useStore } from '@/lib/store'
 import { int } from '@/lib/fmt'
@@ -51,6 +52,7 @@ export default function Landing() {
 
   return (
     <div ref={scroller} lang={hi ? 'hi' : 'en'} className="relative h-full overflow-y-auto overflow-x-hidden bg-paper text-ink">
+      <Pitch />
       <header className="pointer-events-none sticky top-0 z-40 h-0">
         <div className="flex items-start justify-between gap-3 p-3 sm:p-4">
           <div className="plate pointer-events-auto flex h-10 items-center gap-2.5 px-3"><Mark size={22} /><span className="text-[15px] font-bold tracking-[0.01em]">PRAMAAN</span><span className="hidden text-[13px] text-ink-3 sm:inline">{t('DPR appraisal', 'डीपीआर मूल्यांकन')}</span></div>
@@ -179,6 +181,7 @@ function Hero({ t, scroller }: { t: T; scroller: React.RefObject<HTMLDivElement 
           </motion.div>
           <div className="pointer-events-auto mt-7 flex flex-wrap items-center gap-4">
             <Link to="/app" className="flex h-12 items-center gap-2.5 rounded-sm bg-saf px-6 text-[15.5px] font-semibold text-night no-underline hover:bg-saf-2">{t('Open the appraisal', 'मूल्यांकन खोलें')} <ArrowRight size={17} /></Link>
+            <button onClick={() => usePitch.getState().open()} className="flex h-12 items-center gap-2.5 rounded-sm border border-[#e4e2da]/70 bg-night/40 px-5 text-[15px] font-medium text-[#f6f4ef] hover:border-saf hover:text-saf"><Presentation size={17} />{t('Watch the pitch', 'प्रस्तुति देखें')}</button>
             <span className="text-[14px] text-[#e4e2da]">{i < SHOTS.length - 1 ? t('or scroll to follow one finding', 'या एक निष्कर्ष देखने के लिए स्क्रॉल करें') : t('Keep scrolling', 'स्क्रॉल करते रहें')}</span>
           </div>
         </div>
