@@ -97,6 +97,12 @@ def _more(reviews) -> str:
         out.append(f"**Reading scanned drawings ({oc['engine']}).** {oc['sheets']} scanned GAD sheets, {a['chars']:,} characters, against the text each carried before scanning. "
                    f"As generated (200 dpi): character error rate {a['cer']:.1%}, word error rate {a['wer']:.1%}, {a['numbers_read']:.0%} of {a['numbers']} numbers read exactly. "
                    f"Degraded (tilted 1.5°, 120 dpi, speckled): {b['cer']:.1%} and {b['wer']:.1%}, {b['numbers_read']:.0%} of numbers. Lines are paired by best match. Synthetic sheets only.\n\n")
+    ae = ROOT / "docs" / "ask_eval.json"
+    if ae.exists():
+        a = json.loads(ae.read_text())
+        out.append(f"**Ask the DPR (retrieval).** {a['questions']} answerable questions on {a['dprs']} synthetic DPRs, answers taken from the generator: "
+                   f"hit@1 {a['hit@1']:.0%}, hit@5 {a['hit@5']:.0%}, mean reciprocal rank {a['mrr']:.3f}. No reranker is used: on this set there is nothing for one to improve. "
+                   "The questions use the generator's wording; paraphrased questions are not tested. Detail in `docs/ASK_EVAL.md`.\n\n")
     out.append(f"**Engineering entities.** {e['sentences']} hand-labelled sentences: precision {e['precision']:.0%}, recall {e['recall']:.0%}. The rules were tuned on these sentences, so this is a check, not an independent measure.\n\n")
     out.append(f"**Critic.** Every Critical and Major finding re-read at its cited page region or cell: " + ", ".join(f"{n} {k}" for k, n in sorted(verdicts.items())) + ". "
                "Worked out means the value is computed from the source, not printed in it.\n\n")
