@@ -8,6 +8,7 @@ from contextlib import contextmanager
 from contextvars import ContextVar
 
 _tiles: ContextVar[bool] = ContextVar("tiles", default=False)
+_hosts: ContextVar[frozenset] = ContextVar("hosts", default=frozenset())   # hosts one admin-configured call may reach
 _real = {n: getattr(socket.socket, n) for n in ("connect", "connect_ex", "sendto")}
 _getaddrinfo = socket.getaddrinfo
 
@@ -36,7 +37,8 @@ def _local(host) -> bool:
 
 
 def _check(host):
-    if not _tiles.get() and not _local(host):
+    h = host.decode() if isinstance(host, bytes) else host
+    if not _tiles.get() and not _local(host) and h not in _hosts.get():
         raise Offline("PRAMAAN_OFFLINE is on: connections off this machine are blocked")
 
 
@@ -76,6 +78,22 @@ def tile_request():
         _tiles.reset(t)
 
 
+@contextmanager
+def outbound(*hosts: str):
+    """let one call reach the named hosts (and the addresses they resolve to), for webhooks and sign-in set by an admin"""
+    allowed = set(h for h in hosts if h)
+    for h in list(allowed):
+        try:
+            allowed |= {a[4][0] for a in _getaddrinfo(h, None)}
+        except OSError:
+            pass
+    t = _hosts.set(frozenset(allowed))
+    try:
+        yield
+    finally:
+        _hosts.reset(t)
+
+
 def status() -> dict:
     from . import chat, localllm
     checks = [{"name": "Outbound connections", "ok": locked(), "detail": "Blocked, except map tiles" if locked() else "Not blocked. Start the server with PRAMAAN_OFFLINE=1"}]
@@ -97,4 +115,10 @@ def status() -> dict:
         except Exception:
             pass
     checks.append({"name": "Language model", "ok": models_ok, "detail": detail})
+    from . import oidc, webhooks
+    hooks = webhooks.active()
+    if hooks:
+        checks.append({"name": "Webhooks", "ok": False, "detail": f"On: review IDs and counts go to {len(hooks)} office address(es), never DPR text"})
+    if oidc.enabled():
+        checks.append({"name": "Single sign-on", "ok": False, "detail": f"On: sign-in goes to {oidc.issuer_host()}"})
     return {"offline": locked(), "sealed": all(c["ok"] for c in checks), "checks": checks}

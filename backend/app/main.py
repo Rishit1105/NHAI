@@ -73,6 +73,77 @@ def auth_logout(request: Request):
     r.delete_cookie(auth.COOKIE)
     return r
 
+@app.get("/api/auth/oidc")
+def auth_oidc_info():
+    from . import oidc
+    return {"enabled": oidc.enabled(), "issuer": oidc.issuer_host() or None}
+
+
+@app.get("/api/auth/oidc/login")
+def auth_oidc_login(request: Request):
+    from fastapi.responses import RedirectResponse
+    from . import oidc
+    if not oidc.enabled():
+        raise HTTPException(404, "Single sign-on is not set up on this server.")
+    try:
+        return RedirectResponse(oidc.start(str(request.base_url) + "api/auth/oidc/callback"), 302)
+    except Exception as e:
+        raise HTTPException(502, f"The identity server could not be reached: {type(e).__name__}")
+
+
+@app.get("/api/auth/oidc/callback")
+def auth_oidc_callback(code: str = "", state: str = "", error: str = ""):
+    from fastapi.responses import RedirectResponse
+    from . import oidc
+    if error or not code:
+        raise HTTPException(400, f"Sign-in was not completed{': ' + error if error else ''}.")
+    try:
+        token = oidc.finish(code, state)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    except Exception as e:
+        raise HTTPException(502, f"The identity server could not be reached: {type(e).__name__}")
+    r = RedirectResponse("/app", 302)
+    r.set_cookie(auth.COOKIE, token, httponly=True, samesite="lax", max_age=auth.TTL)
+    return r
+
+
+class HookIn(BaseModel):
+    url: str
+
+
+@app.get("/api/webhooks")
+def webhooks_list(_u: dict = Depends(auth.need("admin"))):
+    from . import webhooks
+    return {"webhooks": webhooks.active(), "events": list(webhooks.EVENTS)}
+
+
+@app.post("/api/webhooks")
+def webhooks_add(body: HookIn, u: dict = Depends(auth.need("admin"))):
+    from . import webhooks
+    try:
+        return webhooks.add(body.url, u.get("name") or "office")
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
+@app.delete("/api/webhooks/{wid}")
+def webhooks_remove(wid: str, u: dict = Depends(auth.need("admin"))):
+    from . import webhooks
+    if not webhooks.remove(wid, u.get("name") or "office"):
+        raise HTTPException(404, "no such webhook")
+    return {"ok": True}
+
+
+@app.post("/api/webhooks/{wid}/test")
+def webhooks_test(wid: str, cid: str = "nh275", _u: dict = Depends(auth.need("admin"))):
+    from . import webhooks
+    h = next((h for h in webhooks.active() if h["id"] == wid), None)
+    if not h:
+        raise HTTPException(404, "no such webhook")
+    return webhooks.send(h, webhooks.payload(cid, current_review(cid)))
+
+
 if privacy.wanted():
     privacy.lock()
 
@@ -1212,6 +1283,8 @@ def _job_runner(job_id: str, folder: Path | None):
         job["result_summary"] = res["summary"]
         save_review(cid, res)
         job["status"] = "done"
+        from . import webhooks
+        webhooks.fire(cid, res, job_id)
         db.log("pipeline_run", {"job": job_id, "summary": res["summary"]})
     except Exception as e:
         job["status"] = "error"
