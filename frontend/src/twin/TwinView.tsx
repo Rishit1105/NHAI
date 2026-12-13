@@ -461,7 +461,7 @@ export function TwinView({ cid, className = '', full = false, part = null, story
         else setFocus(cid, Math.min(cl.ch1, Math.max(cl.ch0, f + d * sign)))
       }}>
       {ready && (
-        <Canvas frameloop={paused || !onScreen ? 'never' : 'always'} shadows dpr={lowQ ? 0.85 : hiQ ? [1, 1.25] : 1} camera={{ position: initialCam, fov: 40, near: 1, far: 40000 }} gl={{ antialias: false, preserveDrawingBuffer: true, powerPreference: 'high-performance', toneMappingExposure: 1.0 }}
+        <Canvas style={hero ? { pointerEvents: 'none' } : undefined} frameloop={paused || !onScreen ? 'never' : 'always'} shadows dpr={lowQ ? 0.85 : hiQ ? [1, 1.25] : 1} camera={{ position: initialCam, fov: 40, near: 1, far: 40000 }} gl={{ antialias: false, preserveDrawingBuffer: true, powerPreference: 'high-performance', toneMappingExposure: 1.0 }}
           onPointerMissed={() => selectObs(null)} onCreated={s => { (window as any).__three = s; s.gl.shadowMap.autoUpdate = false; s.gl.shadowMap.needsUpdate = true }}>
           <PerformanceMonitor onDecline={() => { setHiQ(false); setLowQ(true) }} onIncline={() => { if (!lowQ) setHiQ(true) }} flipflops={2} />
           <ShadowTicker every={lowQ ? 30 : 12} />
@@ -494,7 +494,7 @@ export function TwinView({ cid, className = '', full = false, part = null, story
           {show.pins && <Pins cl={cl!} pins={pins} surface={surface} selected={selectedObs} hover={pinHover} onHover={setPinHover} onSelect={id => selectObs(id)} />}
           <Projector tags={tags} els={tagEls} />
           <Rain on={rain} center={target} />
-          <OrbitControls ref={controls} makeDefault enableDamping dampingFactor={0.08} maxPolarAngle={Math.PI * (story ? 0.499 : 0.46)} minDistance={18} maxDistance={4200}
+          <OrbitControls ref={controls} makeDefault enabled={!hero} enableZoom={!hero} enableDamping dampingFactor={0.08} maxPolarAngle={Math.PI * (story ? 0.499 : 0.46)} minDistance={18} maxDistance={4200}
             mouseButtons={{ LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.ROTATE }} touches={{ ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_ROTATE }}
             screenSpacePanning={false} panSpeed={2}
             autoRotate={idle && !fly && !story} autoRotateSpeed={0.28}
