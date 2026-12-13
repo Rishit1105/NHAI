@@ -7,7 +7,7 @@ Written on 13 Dec 2026, as a record of the principles behind the current design 
 | What an appraising officer does | What PRAMAAN does about it |
 |---|---|
 | Reads long tables on a large monitor, for hours | Dense tables with sticky headers, tabular figures and quiet colour. Colour is kept for severity and for what waits on a decision. |
-| Works through findings one by one | Keyboard first: J and K to move, A, R and M to decide, U to undo, ⌘K to jump anywhere. |
+| Works through findings one by one | Keyboard first: J and K to move, A and R to decide, U to undo, ⌘K to jump anywhere. |
 | Must be able to defend every observation | One click from a finding to the highlighted page, cell or drawing region, its clause and its value. Machine output is marked "pending officer review" until someone decides. |
 | Writes in English and Hindi | A Hindi switch for the frame, page titles and common labels. Findings and figures stay as the DPR states them. |
 | Works on government machines, often without a graphics card | The 3-D appears only where the hardware can draw it. Every page works without it. |
@@ -32,7 +32,7 @@ Written on 13 Dec 2026, as a record of the principles behind the current design 
 
 - **WCAG 2.2 AA:** contrast of text tokens and visible focus. On the landing page, Lighthouse scores accessibility 100 (see [LIGHTHOUSE.md](../LIGHTHOUSE.md)). The rest of the app has not been audited page by page.
 - **Reduced motion:** honoured on the landing page and in page transitions.
-- **Keyboard:** every action reachable; the shortcuts are listed in the app's help.
+- **Keyboard:** the officer workflow runs from the keyboard (J, K, A, R, U and ⌘K); not every control has been checked for keyboard reach.
 - **Hindi:** the frame and labels are translated, set in the system's Devanagari fallback fonts.
 
 ## Sources consulted for the principles
