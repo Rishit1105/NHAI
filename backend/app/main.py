@@ -36,6 +36,9 @@ from .twin.sim import HUB
 
 app = FastAPI(title="PRAMAAN — Evidence-linked DPR Appraisal & Highway Digital Twin", version="1.0")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+if os.environ.get("PRAMAAN_STATIC"):     # one process serving the web app too (a hosted demo): compress the bundle and the JSON
+    from fastapi.middleware.gzip import GZipMiddleware
+    app.add_middleware(GZipMiddleware, minimum_size=1024, compresslevel=6)
 
 
 @app.middleware("http")
