@@ -23,13 +23,13 @@ FILES = {
 # (group, requirement, done | partial, what meets it, what is short, page in the app)
 MATRIX = [
     ("Areas", "i. Automated information extraction", "done", "Reports, schedules, drawings, BOQs and cost estimates, each value with its source; scanned pages are read by local OCR (all 216 report values on synthetic scans)", "Scanned schedule tables read less well: 57% of their values match the text-layer read", "/review/extract"),
-    ("Areas", "ii. Technical validation", "partial", "Geometry, clearances, pavement and medians against IRC and contract limits", "Six-lane limits are verified from IRC:SP:87-2019; expressway limits (IRC:SP:99) are not added yet", "/review/technical"),
+    ("Areas", "ii. Technical validation", "partial", "Geometry, clearances, pavement and medians against IRC and contract limits", "Two-, four- and six-lane limits are verified from IRC:SP:84 and SP:87; expressway limits (IRC:SP:99-2013) are not added yet; an expressway DPR is checked against the national-highway limits only", "/review/technical"),
     ("Areas", "iii. Technical schedule validation", "done", "Schedules against reports, drawings and each other", "", "/review/schedules"),
     ("Areas", "iv. Completeness and consistency", "done", "Missing drawings, unmatched totals, and figures that differ between documents", "", "/review/completeness"),
     ("Areas", "v. Review observations", "done", "Deficiency, evidence, source, requirement and action", "", "/observations"),
     ("Characteristics", "Every observation linked to its evidence", "done", "Document, page, table or drawing, with the value marked", "", "/observations"),
     ("Characteristics", "Classified by severity", "done", "Critical, Major, Minor and Advisory; an officer can re-grade", "", "/observations"),
-    ("Characteristics", "No unsupported assertions", "partial", "Fixed rules raise findings; model wording is checked against them", "Lane capacity now verified from IRC:64-1990; IS 1893 zone factors still to be checked against the printed code; the chat assistant's text is not checked", "/codes"),
+    ("Characteristics", "No unsupported assertions", "done", "Fixed rules raise findings, each with its clause; every value in the clause register is read from the code text (lane capacity IRC:64-1990, zone factors IS 1893 Table 2); model wording in observations and chat answers is checked, and any figure not in the sources is named", "", "/codes"),
     ("Characteristics", "Assists, and is marked for officer review", "done", "Every finding is pending until an officer decides", "", "/observations"),
     ("Pain points", "Review is sample-based", "done", "A map of what was read and checked on every page", "", "/coverage"),
     ("Pain points", "Quality depends on the reviewer", "done", "The same DPR always gives the same findings", "", "/accuracy"),
