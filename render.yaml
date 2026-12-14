@@ -6,7 +6,7 @@ services:
     plan: free
     dockerfilePath: ./deploy/render.Dockerfile
     dockerContext: ./deploy
-    healthCheckPath: /api/health
+    # no HTTP health check: on the free plan (0.1 CPU) a busy page load can delay it past 5 s, and Render would restart the app
     autoDeploy: true
     envVars:
       - key: PRAMAAN_OFFLINE

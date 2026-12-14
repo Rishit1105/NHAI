@@ -38,7 +38,7 @@ app = FastAPI(title="PRAMAAN — Evidence-linked DPR Appraisal & Highway Digital
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 if os.environ.get("PRAMAAN_STATIC"):     # one process serving the web app too (a hosted demo): compress the bundle and the JSON
     from fastapi.middleware.gzip import GZipMiddleware
-    app.add_middleware(GZipMiddleware, minimum_size=1024, compresslevel=6)
+    app.add_middleware(GZipMiddleware, minimum_size=1024, compresslevel=1)   # level 1: nearly the same size, far less CPU on a small instance
 
 
 @app.middleware("http")
@@ -1866,6 +1866,8 @@ if _STATIC and Path(_STATIC).is_dir():
                 return await super().get_response("index.html", scope)
             if path.startswith("assets/"):
                 r.headers["Cache-Control"] = "public, max-age=2592000, immutable"
+            elif r.media_type == "text/html":
+                r.headers["Cache-Control"] = "no-cache"      # after a redeploy the page must name the new asset files
             return r
 
     app.mount("/", _Spa(directory=_STATIC, html=True), name="web")
