@@ -914,6 +914,79 @@ def r_width(ctx, r):
         check(ctx, r, abs(b["paved_width_builtup"]["value"] - 2 * (n * 3.5 + 2.5 + 0.5)) < 0.01)
 
 
+def _expressway(ctx) -> bool:
+    """An expressway DPR: its key features give a design speed of 120 km/h, which only IRC:SP:99 provides for (Table 2.1)"""
+    v = (ctx.get("dpr_main", "key_features", "design_speed", default={}) or {}).get("value")
+    return bool(v and v >= 120)
+
+
+@rule("TEC-14", "Expressway geometry (IRC:SP:99-2013)", "technical", "SP99-T2.5",
+      "On an expressway (120 km/h), radii, gradients, lane and shoulder widths and the median meet IRC:SP:99-2013 Section 2.")
+def r_expressway(ctx, r):
+    from .codes import CODES
+    if not _expressway(ctx):
+        return
+    radii = {int(k): v for k, v in CODES["SP99-T2.5"]["values"].items()}
+    for h in ctx.get("curve_report", "hcr", default=[]):
+        R, V = h["radius"], h["speed"]
+        if R is None or h["type"] == "Line" or R > 20000 or not V:
+            continue
+        lim = radii.get(int(round(V)))
+        if not lim:
+            continue
+        ab, de = lim
+        if R >= de:
+            check(ctx, r, True)
+            continue
+        declared = _in_marks(ctx, h["start"], h["end"])
+        if R >= ab and declared:
+            check(ctx, r, True)
+            continue
+        # where the four-lane check (TEC-01) already raises this curve at the same weight, do not raise it twice
+        if R < 250 or (R < 400 and R >= ab):
+            continue
+        check(ctx, r, False)
+        sev = "Critical" if R < ab else "Major"
+        emit(ctx, r, sev, f"Radius {R:g} m below the expressway {'absolute' if R < ab else 'desirable'} minimum at {fmt_ch(h['start'])}",
+             f"HCR element {h['sr']} ({fmt_ch(h['start'])}–{fmt_ch(h['end'])}) is designed for {V:.0f} km/h with R = {R:g} m. IRC:SP:99-2013 "
+             f"Table 2.5 gives {ab} m absolute and {de} m desirable minimum at {V:.0f} km/h; the absolute minimum applies only in sections named in Schedule B"
+             + ("." if R < ab else ", and this curve is not in one."),
+             [_ev(h["ev"], "Radius", R)], extracted=R, expected=f"≥ {de} m (≥ {ab} m in a Schedule B section)",
+             action="Increase the radius, or name the section in Schedule B and meet the absolute minimum.",
+             ch_from=h["start"], ch_to=h["end"], clause="SP99-T2.5")
+    g = CODES["SP99-T2.9"]["values"]
+    vcr = ctx.get("curve_report", "vcr", default=[])
+    for a, b in zip(vcr, vcr[1:]):
+        if a["g_out"] is None:
+            continue
+        G = round(abs(a["g_out"]) * 100, 2)
+        if g["plain_limiting"] < G <= 3.30:        # steeper grades are already raised against the four-lane 3.3% (TEC-05)
+            check(ctx, r, False)
+            emit(ctx, r, "Major", f"Gradient {G:.2f}% exceeds the expressway limiting 3% ({fmt_ch(a['pvi'])}–{fmt_ch(b['pvi'])})",
+                 f"Between PVIs at {fmt_ch(a['pvi'])} and {fmt_ch(b['pvi'])} the grade is {a['g_out'] * 100:+.2f}%. IRC:SP:99-2013 Table 2.9 limits "
+                 f"plain-terrain expressway gradients to 2.5% ruling and 3% limiting.", [_ev(a["ev"]), _ev(b["ev"])],
+                 extracted=G, expected="≤ 3% (limiting), 2.5% ruling", action="Flatten the grade.", ch_from=a["pvi"], ch_to=b["pvi"], clause="SP99-T2.9")
+    sb = ctx.get("schedule_b", default={})
+    if "paved_width_open" in sb:
+        w = sb["paved_width_open"]["value"]
+        n = round((w / 2 - 2.0) / 3.5)
+        four_lane_build = n >= 2 and abs(w - 2 * (n * 3.5 + 1.5 + 0.5)) < 0.01
+        if not check(ctx, r, not four_lane_build):
+            emit(ctx, r, "Major", f"Expressway carriageway built to four-lane widths ({w:g} m)",
+                 f"Schedule B gives a paved width of {w:g} m in open country: {n} lanes of 3.5 m, a 1.5 m paved shoulder and a 0.5 m edge strip on each side, "
+                 f"the build-up of IRC:SP:84. On an expressway IRC:SP:99-2013 asks for 3.75 m lanes (Cl. 2.4) and a 3 m paved plus 2 m earthen outer shoulder (Cl. 2.6.1).",
+                 [_ev(sb["paved_width_open"]["ev"], "Paved width", w)], extracted=w, expected="3.75 m lanes, 3 m paved shoulder",
+                 action="Revise the cross-section to IRC:SP:99, or record the deviation in Schedule D with its approval.", clause="SP99-2.4")
+    m = sb.get("median_width")
+    if m:
+        flush = CODES["SP99-T2.3"]["values"]["flush"]
+        if not check(ctx, r, m["value"] >= flush):
+            emit(ctx, r, "Major", f"Median {m['value']:g} m narrower than the expressway minimum {flush:g} m",
+                 f"Schedule B adopts a {m['value']:g} m median; IRC:SP:99-2013 Table 2.3 gives 4.5 m for a flush median, 8.0 m where piers stand in it, "
+                 f"and 12.0 m minimum for a depressed median.", [_ev(m["ev"], "Median width", m["value"])], extracted=m["value"], expected="≥ 4.5 m (flush)",
+                 action="Widen the median to Table 2.3.", clause="SP99-T2.3")
+
+
 @rule("TRF-01", "Lanes against design-year traffic", "technical", "SP84-DSV",
       "The design-year traffic of the DPR's lane table should fit the capacity of the lanes Schedule B builds, "
       "and not need far fewer.")
