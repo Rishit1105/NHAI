@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { useUi } from '@/lib/ui'
 import { motion, useReducedMotion } from 'motion/react'
 import { ArrowRight, ArrowUpRight, FileText, Languages, PlayCircle, Presentation } from 'lucide-react'
-import { DRIVE, MEDIA } from '@/lib/links'
+import { DRIVE, LIVE, MEDIA } from '@/lib/links'
 import { usePitch } from '@/components/Pitch'
 import { api, pageUrl, setDprCid, type DprRow, type Observation, type Overlay, type ReviewData, type StoryCam } from '@/lib/api'
 import { useStore } from '@/lib/store'
@@ -119,7 +119,11 @@ export default function Landing() {
               </div>
             ))}
           </div>
-          <a href={DRIVE} target="_blank" rel="noreferrer" className="mt-5 inline-flex items-center gap-1.5 text-[14px] font-semibold text-reg">{t('All files on Google Drive', 'सभी फ़ाइलें गूगल ड्राइव पर')}<ArrowUpRight size={14} /></a>
+          <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2">
+            <a href={LIVE} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-reg">{t('Live demo (synthetic DPRs)', 'लाइव डेमो (सिंथेटिक डीपीआर)')}<ArrowUpRight size={14} /></a>
+            <a href={DRIVE} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-reg">{t('All files on Google Drive', 'सभी फ़ाइलें गूगल ड्राइव पर')}<ArrowUpRight size={14} /></a>
+          </div>
+          <p className="mt-2 text-[12.5px] text-ink-3">{t('The live demo runs on a free server: it sleeps when idle and takes about a minute to wake.', 'लाइव डेमो मुफ़्त सर्वर पर है: निष्क्रिय होने पर सो जाता है, जागने में लगभग एक मिनट लगता है।')}</p>
         </section>
         <footer className={`${WRAP} flex flex-wrap justify-between gap-3 border-t border-rule-2 py-6 text-[12.5px] text-ink-3`}><span>PRAMAAN · NHAI Innovation Hackathon 8.0 · Made by Team Outliers: Swayam Panchal, Rishit Lahoti, Jeevesh Bodhani, Shreyas Kale</span><span>Imagery © Esri World Imagery · Elevation: AWS Terrain Tiles · Roads © OpenStreetMap contributors</span></footer>
       </main>

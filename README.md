@@ -8,6 +8,8 @@
 
 *Built for NHAI Hackathon 8.0 by **Team Outliers**: Swayam Panchal, Rishit Lahoti, Jeevesh Bodhani and Shreyas Kale*
 
+**[Live demo](https://pramaan-hpbh.onrender.com)** (synthetic DPRs; free server, about a minute to wake) · **[Solution video](https://drive.google.com/file/d/11-hfNSAq0nECZDPuk5UcjKASUpbgvemN/view?usp=sharing)** · **[Project report](https://drive.google.com/file/d/1VqBpMDgv3eJIztymCrY6od0nt2ALQteW/view?usp=sharing)** · **[Technical report](https://drive.google.com/file/d/1Wox4-uLBjA79EKzazKtc6VLRnk1jNcti/view?usp=sharing)** · **[All files](https://drive.google.com/drive/folders/1Ds0BeqgV07-2MqsySzqOQggeg36V9z6r?usp=sharing)**
+
 ![Python](https://img.shields.io/badge/Python-3.12-1c1917?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-backend-1c1917?logo=fastapi&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-1c1917?logo=react&logoColor=white)

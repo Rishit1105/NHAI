@@ -2,7 +2,7 @@ import { T } from '@/components/Common'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowUpRight, Check, CircleDashed, FileText, PlayCircle } from 'lucide-react'
-import { DRIVE, MEDIA } from '@/lib/links'
+import { DRIVE, LIVE, MEDIA } from '@/lib/links'
 import { api, type Submission as Data } from '@/lib/api'
 import { PageHeader, Stat } from '@/components/Common'
 
@@ -51,6 +51,7 @@ export default function Submission() {
               <div className="flex items-baseline gap-3 text-[14px] font-semibold text-ink"><span className="num text-[22px] leading-none tracking-[-0.03em] text-saf">{x.no}</span>{x.title}</div>
               <div className="flex flex-wrap gap-2">
                 {x.no === 2 && <Link to="/observations" className="btn btn-sm">Open the prototype</Link>}
+                {x.no === 2 && <a className="btn btn-sm" href={LIVE} target="_blank" rel="noreferrer">Live demo<ArrowUpRight size={13} /></a>}
                 {x.no === 2 && MEDIA.filter(m => m.kind === 'video').map(m => <a key={m.key} className="btn btn-sm" href={m.href} target="_blank" rel="noreferrer" title={m.about}><PlayCircle size={13} />{m.title}<ArrowUpRight size={13} /></a>)}
                 {x.no === 4 && <a className="btn btn-sm" href={DRIVE} target="_blank" rel="noreferrer">All files on Google Drive<ArrowUpRight size={13} /></a>}
                 {x.no === 5 && <a className="btn btn-sm" href={REPO} target="_blank" rel="noreferrer">GitHub repository<ArrowUpRight size={13} /></a>}
