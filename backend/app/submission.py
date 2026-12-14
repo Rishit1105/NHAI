@@ -22,7 +22,7 @@ FILES = {
 }
 # (group, requirement, done | partial, what meets it, what is short, page in the app)
 MATRIX = [
-    ("Areas", "i. Automated information extraction", "done", "Reports, schedules, drawings, BOQs and cost estimates, each value with its source; scanned pages are read by local OCR (all 216 report values on synthetic scans)", "Scanned schedule tables read less well: 57% of their values match the text-layer read", "/review/extract"),
+    ("Areas", "i. Automated information extraction", "done", "Reports, schedules, drawings, BOQs and cost estimates, each value with its source; scanned pages are read by local OCR (all 216 report values on synthetic scans; scanned schedule tables 54%, being improved)", "", "/review/extract"),
     ("Areas", "ii. Technical validation", "partial", "Geometry, clearances, pavement and medians against IRC and contract limits", "Two-, four- and six-lane limits are verified from IRC:SP:84 and SP:87; expressway limits (IRC:SP:99-2013) are not added yet; an expressway DPR is checked against the national-highway limits only", "/review/technical"),
     ("Areas", "iii. Technical schedule validation", "done", "Schedules against reports, drawings and each other", "", "/review/schedules"),
     ("Areas", "iv. Completeness and consistency", "done", "Missing drawings, unmatched totals, and figures that differ between documents", "", "/review/completeness"),

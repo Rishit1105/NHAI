@@ -184,6 +184,10 @@ Drawings are where a DPR's numbers are most often inconsistent, and where manual
 
 A sheet's text comes from the PDF's own text layer when it has one. A scanned sheet has none, so it is rendered to a greyscale image and passed to Tesseract 5 on the same machine (`--psm 11`, sparse text, TSV output with word boxes). The same parser then reads both, so OCR text and vector text go through identical logic. Nothing is sent anywhere.
 
+## Scanned reports
+
+A report page with no text layer and an image on it is read the same way, but as whole lines (`--psm 6`, 300 DPI) rather than sparse words. A line is split where the gap between two words is wider than 1.6 times the text height, so a table row becomes one piece per cell, as a text layer gives it. Each piece keeps its box on the page, so evidence highlights work on scans as on vector pages, and the document records which pages were read by OCR. Measured on scanned copies of the synthetic DPRs for NH-16, NH-44 and NE-1 (43 pages, 52 s): all 216 report values (main report, pavement and traffic reports) came out equal to the text-layer read; schedule tables were weaker, 1,895 of 3,511 values (54%), which is the next piece of work.
+
 ## What is read
 
 | Item | Source on the sheet |
@@ -261,6 +265,8 @@ Severity reflects consequence, not confidence. Critical findings affect safety o
 ## The clause register
 
 `rules/codes.py` is a versioned knowledge base of IRC codes, MoRTH specifications, NHAI and Ministry circulars and contract provisions. Each entry records the code, edition, clause number, title, the requirement, and `verified_from`: where the text was read during development. A rule cites a clause id from this register, never a number in its own text. When an officer records a later version of a clause's wording (`clause_versions.py`), every version is kept, numbered and written to the audit chain, and findings cite the latest version and say which one. The numbers the rules test against are deliberately not editable there: a changed limit goes through a rule pack, so the engine's fingerprint changes with it.
+
+Two entries were corrected while this report was written, both by reading the code itself. The design service volumes behind TRF-01 had been carried as round figures for two to eight lanes; IRC:64-1990 gives 15,000 PCU/day for a two-lane road (Table 4), about 15 per cent more with paved shoulders of 1.5 m (Cl. 10.3), and 35,000 to 40,000 PCU/day for a four-lane divided road (Cl. 11.1–11.2), and no figure above four lanes, so the register now holds only those two values and the rule asks for a capacity study beyond them. The seismic zone factors (0.10, 0.16, 0.24, 0.36 for Zones II to V) were confirmed from Table 2 of IS 1893 (Part 1):2002.
 
 ## Rule packs
 
@@ -467,6 +473,8 @@ Low points along the design profile are compared with the terrain and with the w
 ## The assistant (Sahayak)
 
 `chat.py` is a multilingual assistant (English, Hindi, Hinglish) for corridors, parts and the review. Its accuracy comes from grounding rather than the model's memory: the question is parsed for corridor, part code and chainage; exact live facts are pulled from the twin, the review and the advisor; background knowledge is retrieved from a curated highway-engineering base and the clause library (keyword scoring, plus local embeddings from Ollama's `nomic-embed-text` when available); and a local model on Ollama phrases the answer. All model calls go through `localllm.py`, the single gateway that refuses any address other than the local machine.
+
+Every answer the local model writes is then checked with the same claim reader as the observation writer (`writer/verify.py`): each figure, chainage, code and clause in the answer is looked for in the facts and reference text the model was given. Bare counts up to ten are not checked. Anything not found is named under the answer as the model's own knowledge, to be confirmed in the code before use; when everything is found, the answer says so.
 
 ::: {.opener data-n="14" data-sub="Operational tables, the audit chain and the warehouse"}
 # Data model and storage
@@ -773,7 +781,8 @@ Machine learning is deliberately kept out of the decision path: no model decides
 
 - Accuracy is measured on synthetic DPRs; precision on real DPRs from other consultants is still to be measured in a pilot.
 - The drawing layout model reaches 67% on an unseen layout; OCR is weak on poor scans.
-- Geometric limits cover two- and four-lane national highways; six-lane roads and expressways need their own limits.
+- Geometric limits cover two-, four- and six-lane national highways (IRC:SP:84 and SP:87); expressway limits (IRC:SP:99-2013) are not added yet. IRC:64-1990 gives no design service volume above four lanes, so TRF-01 asks for a capacity study instead of inventing one.
+- Scanned schedule tables read less well than scanned report text: 54% of table values against 100% of report values.
 - Drainage is a crossing screen, not a hydraulic check; soil is not screened.
 - Construction progress in the twin is simulated.
 - SQLite serves one office; many offices writing to one store need PostgreSQL as the primary database.
@@ -784,7 +793,7 @@ Machine learning is deliberately kept out of the decision path: no model decides
 |---|---|---|
 | 1 | Pilot in one regional office in shadow mode | Measure real precision and review time |
 | 2 | DXF drawings and plan-and-profile sheets | More of the package read as data |
-| 3 | Six-lane and expressway limits | More of NHAI's pipeline covered |
+| 3 | Expressway limits from IRC:SP:99-2013 | More of NHAI's pipeline covered |
 | 4 | Consultant self-check | Errors fixed before submission |
 | 5 | Hydraulic checks; soil screen with licensed data | Drainage and foundations |
 | 6 | PostgreSQL as primary store | Many offices on one server |
@@ -817,7 +826,7 @@ All software, models and data are free to use and properly licensed. The main co
 
 ## References
 
-- IRC:SP:84-2019, Manual of Specifications and Standards for Four Laning of Highways; IRC:SP:23 (vertical curves); IRC:73 and IRC:38 (geometric design, curves); IRC:5-2015 (bridges); IRC:37-2018 (flexible pavements); IS 1893 (Part 1) (seismic zones). Cited by clause from PRAMAAN's verified register.
+- IRC:SP:84-2019, Manual of Specifications and Standards for Four Laning of Highways; IRC:SP:23 (vertical curves); IRC:73 and IRC:38 (geometric design, curves); IRC:5-2015 (bridges); IRC:37-2018 (flexible pavements); IRC:SP:87-2019 (six-laning); IRC:64-1990 (capacity of roads in rural areas, read from the Public.Resource.Org copy); IS 1893 (Part 1):2002 Table 2 (zone factors, read from the Public.Resource.Org copy). Cited by clause from PRAMAAN's verified register.
 - Model Concession Agreement and EPC Agreement for national highways, Schedules A to D.
 - Iglewicz, B. and Hoaglin, D. (1993), *How to Detect and Handle Outliers* (modified z-score).
 - Wilson, E. B. (1927), "Probable inference, the law of succession, and statistical inference" (Wilson interval).

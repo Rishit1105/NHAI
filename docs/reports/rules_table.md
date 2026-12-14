@@ -50,7 +50,7 @@
 | **TEC-10** | **Pavement crust vs Schedule B minimum.** Each layer proposed in the DPR must be ≥ the minimum thickness fixed in Schedule B Cl. 5.3.1. | Schedule B (Contract) Cl. 5.3.1 |
 | **TEC-11** | **Structure classification (IRC:5).** Culvert ≤ 6 m total length; minor bridge 6–60 m; major bridge > 60 m. | IRC:5-2015 Cl. 101 (Definitions) |
 | **TEC-12** | **Carriageway width build-up.** Paved width = 2 × (2 lanes × 3.5 m + paved shoulder + edge strip). | IRC:SP:84-2019 Cl. 2.4 |
-| **TRF-01** | **Lanes against design-year traffic.** The design-year traffic of the DPR's lane table should fit the capacity of the lanes Schedule B builds, and not need far fewer. | IRC:SP:84-2019 / IRC:SP:73-2018 Design service volume |
+| **TRF-01** | **Lanes against design-year traffic.** The design-year traffic of the DPR's lane table should fit the capacity of the lanes Schedule B builds, and not need far fewer. | IRC:64-1990 Table 4; Cl. 10.3, 11.1–11.3 Design service volume |
 | **TEC-13** | **Seismic zone for bridges.** A DPR with bridges states its seismic zone and zone factor, the same everywhere, and the factor fits the zone. PRAMAAN does not know the true zone of the site: there is no openly licensed zone map on this machine. | IS 1893 (Part 1) Seismic zone factor |
 | **DRG-06** | **Dimensions on a drawing add up.** On each general arrangement drawing the span dimensions, the stated span arrangement and the overall length agree. | Model Concession / EPC Agreement Schedules A–D, Annexures |
 

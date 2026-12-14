@@ -191,14 +191,14 @@ The problem statement names five areas of appraisal, four characteristics every 
 
 | Requirement | How PRAMAAN meets it | Where | Status |
 |---|---|---|---|
-| **i. Automated information extraction** | Reports, schedules, drawings, BOQs and cost estimates, each value with its source | Documents, Coverage | Met in part: tested on generated DPRs; scanned *reports* are not yet read (scanned drawings are) |
-| **ii. Technical validation** | Geometry, clearances, pavement and medians against IRC and contract limits | Technical | Met in part: six-lane roads and expressways use four-lane limits |
+| **i. Automated information extraction** | Reports, schedules, drawings, BOQs and cost estimates, each value with its source | Documents, Coverage | Met: scanned reports and drawings are read by local OCR; on scanned copies of three DPRs every report value matched the text-layer read |
+| **ii. Technical validation** | Geometry, clearances, pavement and medians against IRC and contract limits | Technical | Met in part: two-, four- and six-lane limits verified from IRC:SP:84 and SP:87; expressway limits (IRC:SP:99-2013) not yet added |
 | **iii. Technical schedule validation** | Schedules against reports, drawings and each other | Schedules | Met |
 | **iv. Completeness and consistency** | Missing drawings, unmatched totals, figures that differ between documents | Completeness, Consistency | Met |
 | **v. Review observations** | Deficiency, evidence, source, requirement and action | Observations | Met |
 | Every observation linked to its evidence | Document, page, table or drawing, with the value marked | Evidence viewer | Met |
 | Classified by severity | Critical, Major, Minor and Advisory; an officer can re-grade | Observations | Met |
-| No unsupported assertions | Fixed rules raise findings; model wording is checked against them | Codes, writer | Met in part: some clauses still to be checked against the printed code |
+| No unsupported assertions | Fixed rules raise findings; model wording is checked against them | Codes, writer, Sahayak | Met: every register value read from the code text (lane capacity IRC:64-1990, zone factors IS 1893 Table 2); chat answers checked and unsupported figures named |
 | Assists, marked for officer review | Every finding is pending until an officer decides | Observations | Met |
 | Review is sample-based | A map of what was read and checked on every page | Coverage | Met |
 | Quality depends on the reviewer | The same DPR always gives the same findings | Accuracy | Met |
@@ -688,7 +688,7 @@ Shadow first, measure, then assist. Each phase has an exit check visible in the 
 | Priority | Work | Why |
 |---|---|---|
 | 1 | Shadow pilot in one regional office | Measure real precision and review time |
-| 2 | DXF drawings, plan-and-profile sheets and scanned reports | More of the package read as data |
+| 2 | DXF drawings, plan-and-profile sheets and scanned schedule tables | More of the package read as data |
 | 3 | Limits for six-lane roads and expressways | More of NHAI's pipeline covered |
 | 4 | Consultant self-check before submission | Errors fixed before they reach NHAI |
 | 5 | Hydraulic checks; soil screen where licensed data allows | Drainage and foundations |
@@ -699,8 +699,8 @@ Shadow first, measure, then assist. Each phase has an exit check visible in the 
 <div class="limit">
 
 - Accuracy is measured on synthetic DPRs and planted errors; precision on real DPRs is still to be measured in the pilot.
-- The layout model falls to 67% on an unseen drawing layout; OCR is weak on poor scans; scanned reports are not read yet.
-- Limits assume four-lane roads; drainage is a crossing screen, not a hydraulic check.
+- The layout model falls to 67% on an unseen drawing layout; OCR is weak on poor scans; scanned schedule tables read less well than scanned report text (54% of table values against 100% of report values).
+- Expressway limits (IRC:SP:99-2013) are not added yet; IRC:64-1990 gives no design service volume above four lanes, so a six-lane road's capacity needs its own study. Drainage is a crossing screen, not a hydraulic check.
 - Construction progress in the twin is simulated and labelled.
 
 </div>
