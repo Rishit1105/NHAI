@@ -57,7 +57,7 @@ export default function Submission() {
                 {x.no === 5 && <a className="btn btn-sm" href={REPO} target="_blank" rel="noreferrer">GitHub repository<ArrowUpRight size={13} /></a>}
                 {d.files.filter(f => f.deliverable === x.no).map(f => f.size
                   ? <a key={f.key} className="btn btn-sm" href={`/api/submission/${f.key}`} target="_blank" rel="noreferrer" title={f.about}><FileText size={13} />{f.title}<span className="font-normal text-ink-3">{f.type} · {size(f.size)}</span></a>
-                  : <span key={f.key} className="text-[12px] text-ink-3">{f.title}: not built yet. Run <code className="font-mono">backend/scripts/build_docs.py</code></span>)}
+                  : <a key={f.key} className="btn btn-sm" href={DRIVE} target="_blank" rel="noreferrer" title={f.about}><FileText size={13} />{f.title}<span className="font-normal text-ink-3">on Google Drive</span><ArrowUpRight size={13} /></a>)}
               </div>
             </li>
           ))}
