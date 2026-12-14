@@ -68,7 +68,7 @@ PRAMAAN turns the DPR into data, checks all of it, and gives the officer finding
 
 ```
  DPR package  ──►  Read every page  ──►  Extract every value  ──►  Check every rule  ──►  Findings with evidence  ──►  Officer decides
- PDF · XLSX · KMZ   text, tables,         with page + bbox or       55 rules against        deficiency · value found ·   accept · reject ·
+ PDF · XLSX · KMZ   text, tables,         with page + bbox or       56 rules against        deficiency · value found ·   accept · reject ·
                     drawings, scans       sheet + cell              IRC · MoRTH · schedules required · clause · action    re-grade · audit log
 ```
 
@@ -189,7 +189,7 @@ Press **Pitch** (top bar) or **Watch the pitch** (landing page). Pick one chapte
 
 | Feature | Detail |
 |---|---|
-| 55 rules | Technical (TEC), drawings (DRG-01 to 09), cost (CST), consistency (CON), schedules and completeness |
+| 56 rules | Technical (TEC), drawings (DRG-01 to 09), cost (CST), consistency (CON), schedules and completeness |
 | Clause register | Versioned clauses with verification records; nothing invented |
 | Circular upload | Shows which findings a new circular changes, across every DPR held |
 | YAML rule packs | Office-specific checks written without programming |
@@ -263,7 +263,7 @@ flowchart LR
     A["DPR package<br/>PDF · XLSX · KMZ"] --> B["Classify<br/>documents and pages"]
     B --> C["Extract<br/>text · tables · drawings · OCR · cells"]
     C --> D["Evidence graph<br/>every value + its source"]
-    D --> E["Rule engine<br/>55 rules · clause register"]
+    D --> E["Rule engine<br/>56 rules · clause register"]
     E --> F["Critic<br/>re-checks each finding at its source"]
     F --> G["Writer<br/>local LLM wording + figure checker"]
     G --> H["Observation register<br/>pending officer review"]
@@ -273,7 +273,7 @@ flowchart LR
 
 1. **Classify.** Every file and page is typed (report, schedule, BOQ, drawing, alignment) by a small local classifier.
 2. **Extract.** Text with coordinates, tables (including those without ruling lines), workbook cells, drawing title blocks and dimensions, and OCR for scanned sheets. Each value becomes an *entity* with its source: document, page and bounding box, or sheet and cell.
-3. **Check.** The rule engine runs 55 deterministic rules. Each rule reads entities, compares them with a limit from the clause register or with another document, and raises a finding with the evidence of every value it used.
+3. **Check.** The rule engine runs 56 deterministic rules. Each rule reads entities, compares them with a limit from the clause register or with another document, and raises a finding with the evidence of every value it used.
 4. **Criticise.** A critic step goes back to the source of each Critical and Major finding and confirms the value is really there.
 5. **Write.** A local language model (optional) may phrase the observation. A figure checker compares every number in the text with the rule's numbers and throws away any draft that differs.
 6. **Decide.** The officer accepts, rejects or re-grades. Decisions are kept, audited, and used to measure precision and calibrate severity.

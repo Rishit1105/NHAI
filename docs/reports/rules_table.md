@@ -52,6 +52,7 @@
 | **TEC-12** | **Carriageway width build-up.** Paved width = 2 × (2 lanes × 3.5 m + paved shoulder + edge strip). | IRC:SP:84-2019 Cl. 2.4 |
 | **TRF-01** | **Lanes against design-year traffic.** The design-year traffic of the DPR's lane table should fit the capacity of the lanes Schedule B builds, and not need far fewer. | IRC:64-1990 Table 4; Cl. 10.3, 11.1–11.3 Design service volume |
 | **TEC-13** | **Seismic zone for bridges.** A DPR with bridges states its seismic zone and zone factor, the same everywhere, and the factor fits the zone. PRAMAAN does not know the true zone of the site: there is no openly licensed zone map on this machine. | IS 1893 (Part 1) Seismic zone factor |
+| **TEC-14** | **Expressway geometry.** On an expressway DPR (design speed 120 km/h), curve radii, gradients, lane and shoulder widths and the median meet IRC:SP:99-2013 Section 2; four-lane limits are not enough. | IRC:SP:99-2013 Tables 2.3, 2.5, 2.9; Cl. 2.4, 2.6.1 |
 | **DRG-06** | **Dimensions on a drawing add up.** On each general arrangement drawing the span dimensions, the stated span arrangement and the overall length agree. | Model Concession / EPC Agreement Schedules A–D, Annexures |
 
 ### Quantity & cost consistency (14 rules)

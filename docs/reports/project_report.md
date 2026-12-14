@@ -6,10 +6,10 @@ Every page of a highway DPR read, every value traced to its source, every findin
 
 [A Detailed Project Report (DPR) fixes how a national highway will be built and what it will cost. Today an NHAI officer appraises a package of hundreds or thousands of pages by sampling, against codes and circulars that keep changing. Errors in the pages nobody opened are built in concrete, or paid for later in claims and change of scope.]{.lead}
 
-**PRAMAAN** (Hindi for *proof*) reads the whole DPR package: reports, schedules, drawings, bills of quantities (BOQs) and cost estimates. It extracts every design value together with the page, cell or drawing region it came from. It then runs 55 deterministic rules against IRC codes, MoRTH specifications and the contract schedules. Every problem becomes a structured review observation: the deficiency, the value found, the value required, the clause, the evidence and a suggested action, graded Critical, Major, Minor or Advisory. The officer opens the evidence in one click and accepts, rejects or re-grades each finding, and every decision is written to a tamper-evident audit chain. Each finding is also placed on a 3-D digital twin of the road it affects, so a wrong clearance or a sharp curve is seen where it is, not only read about. Everything runs on one machine, offline, with free and open-source software. DPR content never leaves the server, and the optional language model runs on the same machine.
+**PRAMAAN** (Hindi for *proof*) reads the whole DPR package: reports, schedules, drawings, bills of quantities (BOQs) and cost estimates. It extracts every design value together with the page, cell or drawing region it came from. It then runs 56 deterministic rules against IRC codes, MoRTH specifications and the contract schedules. Every problem becomes a structured review observation: the deficiency, the value found, the value required, the clause, the evidence and a suggested action, graded Critical, Major, Minor or Advisory. The officer opens the evidence in one click and accepts, rejects or re-grades each finding, and every decision is written to a tamper-evident audit chain. Each finding is also placed on a 3-D digital twin of the road it affects, so a wrong clearance or a sharp curve is seen where it is, not only read about. Everything runs on one machine, offline, with free and open-source software. DPR content never leaves the server, and the optional language model runs on the same machine.
 
 ::: {.stats}
-<div class="stat"><b>55</b><span>deterministic rules on every DPR, each tied to a verified clause</span></div>
+<div class="stat"><b>56</b><span>deterministic rules on every DPR, each tied to a verified clause</span></div>
 <div class="stat y"><b>93.1%</b><span>of 306 planted errors caught on synthetic DPRs; 91.8% found at the right place</span></div>
 <div class="stat"><b>100%</b><span>of pages accounted for on the coverage map: read, checked or flagged</span></div>
 <div class="stat"><b>0</b><span>outbound connections in offline mode; any AI runs on the machine</span></div>
@@ -30,7 +30,7 @@ Every page of a highway DPR read, every value traced to its source, every findin
 
 <div class="note">
 
-**Try it, read it.** The prototype runs with `docker compose up` and opens at `http://127.0.0.1:8080`. Press **Watch the pitch** on the landing page for a narrated tour that drives the live app chapter by chapter. Source: **github.com/Rishit1105/NHAI**. The companion *Technical Report* gives the full design, all 55 rules, the data model and the interfaces. Every figure in this report was measured on the prototype; where a figure comes from synthetic DPRs, it says so. Screens shown use synthetic DPRs generated from real alignments; they are not NHAI documents.
+**Try it, read it.** The prototype runs with `docker compose up` and opens at `http://127.0.0.1:8080`. Press **Watch the pitch** on the landing page for a narrated tour that drives the live app chapter by chapter. Source: **github.com/Rishit1105/NHAI**. The companion *Technical Report* gives the full design, all 56 rules, the data model and the interfaces. Every figure in this report was measured on the prototype; where a figure comes from synthetic DPRs, it says so. Screens shown use synthetic DPRs generated from real alignments; they are not NHAI documents.
 
 Made by **Team Outliers**: Swayam Panchal, Rishit Lahoti, Jeevesh Bodhani and Shreyas Kale.
 
@@ -156,7 +156,7 @@ Rules find the errors. AI helps read and write. Every value keeps its source. Th
 
 | Principle | What it means in practice |
 |---|---|
-| **1. Rules find the errors** | Findings come from 55 deterministic rules, not from a language model. The same DPR always gives the same findings, and every finding can be explained. |
+| **1. Rules find the errors** | Findings come from 56 deterministic rules, not from a language model. The same DPR always gives the same findings, and every finding can be explained. |
 | **2. Every value keeps its source** | Each extracted value carries its document and page and bounding box, or its sheet and cell, or its drawing region. A finding points at every value it used. |
 | **3. Nothing invented** | Clause numbers and limits come only from a clause register in which each entry records where and when it was verified. Generated text is checked against the rule's own figures. Anything synthetic, simulated or estimated is labelled. |
 | **4. The officer decides** | Every finding is "pending officer review" until an officer accepts, rejects or re-grades it. Each decision is recorded in a hash-chained audit log. |
@@ -192,7 +192,7 @@ The problem statement names five areas of appraisal, four characteristics every 
 | Requirement | How PRAMAAN meets it | Where | Status |
 |---|---|---|---|
 | **i. Automated information extraction** | Reports, schedules, drawings, BOQs and cost estimates, each value with its source | Documents, Coverage | Met: scanned reports and drawings are read by local OCR; on scanned copies of three DPRs every report value matched the text-layer read |
-| **ii. Technical validation** | Geometry, clearances, pavement and medians against IRC and contract limits | Technical | Met in part: two-, four- and six-lane limits verified from IRC:SP:84 and SP:87; expressway limits (IRC:SP:99-2013) not yet added |
+| **ii. Technical validation** | Geometry, clearances, pavement and medians against IRC and contract limits | Technical | Met: two-, four- and six-lane limits from IRC:SP:84 and SP:87, expressway limits from IRC:SP:99-2013 (TEC-14), capacity from IRC:64-1990 |
 | **iii. Technical schedule validation** | Schedules against reports, drawings and each other | Schedules | Met |
 | **iv. Completeness and consistency** | Missing drawings, unmatched totals, figures that differ between documents | Completeness, Consistency | Met |
 | **v. Review observations** | Deficiency, evidence, source, requirement and action | Observations | Met |
@@ -384,7 +384,7 @@ One server, one container, open-source parts. The technical report gives the ful
 |---|---|---|
 | **Backend** | Python 3.12, FastAPI, PyMuPDF, openpyxl, SQLite | Mature, open-source, runs on any NIC server; PyMuPDF keeps each word's position on the page. |
 | **Reading drawings and scans** | Own drawing parser; Tesseract 5 OCR; a small layout model (scikit-learn) | All local; no GPU needed. |
-| **Rules** | 55 deterministic rules in Python; YAML rule packs; versioned clause register | Same input, same output; engineers can adjust checks without programming. |
+| **Rules** | 56 deterministic rules in Python; YAML rule packs; versioned clause register | Same input, same output; engineers can adjust checks without programming. |
 | **Language AI (optional)** | Ollama on localhost with Qwen 2.5; Whisper for voice | DPR text goes only to a model on the same machine; the review works without it. |
 | **Frontend** | React 19, TypeScript, Vite, Tailwind CSS | Fast, accessible (Lighthouse accessibility 100), English and Hindi. |
 | **3-D twin** | three.js with React Three Fiber; AWS Terrain Tiles; Esri imagery | Real terrain and imagery; tiles carry only map coordinates. |
@@ -396,7 +396,7 @@ One server, one container, open-source parts. The technical report gives the ful
 ::: {.layers}
 <div class="layer"><div>Officer</div><div><span class="chip g">Browser</span><span class="chip">Review pages</span><span class="chip">Observation register</span><span class="chip">Coverage</span><span class="chip">3-D twins</span><span class="chip">Pitch &amp; tour</span><span class="chip">English / हिन्दी</span></div></div>
 <div class="layer"><div>Intake</div><div><span class="chip g">Upload</span><span class="chip g">Watched inbox folder</span><span class="chip">Revision compare</span><span class="chip">Project metadata</span></div></div>
-<div class="layer"><div>Pipeline</div><div><span class="chip">Classify</span><span class="chip">Extract text, tables, cells</span><span class="chip">Drawings + OCR</span><span class="chip g">Evidence graph</span><span class="chip g">55 rules</span><span class="chip">Critic</span><span class="chip">Evidence gate</span><span class="chip">Writer + figure check</span></div></div>
+<div class="layer"><div>Pipeline</div><div><span class="chip">Classify</span><span class="chip">Extract text, tables, cells</span><span class="chip">Drawings + OCR</span><span class="chip g">Evidence graph</span><span class="chip g">56 rules</span><span class="chip">Critic</span><span class="chip">Evidence gate</span><span class="chip">Writer + figure check</span></div></div>
 <div class="layer"><div>Store</div><div><span class="chip">Decisions</span><span class="chip g">Hash-chained audit</span><span class="chip">Users &amp; roles</span><span class="chip">Rule packs</span><span class="chip">Warehouse (star schema)</span><span class="chip">Backups</span></div></div>
 <div class="layer"><div>Out</div><div><span class="chip">Word memo (eOffice)</span><span class="chip">PostgreSQL</span><span class="chip">OData (Power BI)</span><span class="chip">PMIS / Gati Shakti / Bhoomi Rashi files</span><span class="chip">Webhooks</span><span class="chip">Metrics</span></div></div>
 <div class="layer"><div>Local AI</div><div><span class="chip">Ollama on localhost only</span><span class="chip">Whisper (voice)</span><span class="chip">Tesseract (OCR)</span><span class="chip">scikit-learn models</span></div></div>
@@ -409,7 +409,7 @@ One server, one container, open-source parts. The technical report gives the ful
 ::: {.flow}
 <div><b>1 · Intake</b>Upload or shared folder; files classified</div>
 <div><b>2 · Extract</b>Text, tables, cells, drawings, OCR; each value with its source</div>
-<div><b>3 · Check</b>55 rules against codes and other documents</div>
+<div><b>3 · Check</b>56 rules against codes and other documents</div>
 <div><b>4 · Criticise</b>Each Critical and Major finding re-checked at its source</div>
 <div><b>5 · Write</b>Observation in the rule's words; figures verified</div>
 <div class="dark"><b>6 · Decide</b>Officer accepts, rejects or re-grades; audit</div>
@@ -700,7 +700,7 @@ Shadow first, measure, then assist. Each phase has an exit check visible in the 
 
 - Accuracy is measured on synthetic DPRs and planted errors; precision on real DPRs is still to be measured in the pilot.
 - The layout model falls to 67% on an unseen drawing layout; OCR is weak on poor scans; scanned schedule tables read less well than scanned report text (54% of table values against 100% of report values).
-- Expressway limits (IRC:SP:99-2013) are not added yet; IRC:64-1990 gives no design service volume above four lanes, so a six-lane road's capacity needs its own study. Drainage is a crossing screen, not a hydraulic check.
+- IRC:64-1990 gives no design service volume above four lanes, so a six-lane road's capacity needs its own study. Drainage is a crossing screen, not a hydraulic check.
 - Construction progress in the twin is simulated and labelled.
 
 </div>

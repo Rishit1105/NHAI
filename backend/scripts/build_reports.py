@@ -32,15 +32,58 @@ REPORTS = {
                 "kicker": "Every page read · Every finding proven",
                 "lede": "AI-assisted appraisal of highway Detailed Project Reports: every page read, every value traced to its source, every "
                         "finding checked against IRC, MoRTH and the contract schedules, and shown on the road it affects. It runs offline, on NHAI's own servers.",
-                "stats": [("55", "rules run on every DPR, each tied to a verified clause"), ("93.1%", "of planted errors caught on synthetic DPRs"),
+                "stats": [("56", "rules run on every DPR, each tied to a verified clause"), ("93.1%", "of planted errors caught on synthetic DPRs"),
                           ("1 click", "from any finding to the marked value on its page"), ("0", "outbound connections in offline mode")]},
     "technical": {"src": "technical_report.md", "out": "PRAMAAN_Technical_Report.pdf", "kind": "Technical report", "cover": "cover-2.jpg",
                   "kicker": "Architecture · Methods · Measurements",
-                  "lede": "How PRAMAAN reads a DPR package, builds an evidence graph, runs 55 deterministic rules, writes and audits observations, "
+                  "lede": "How PRAMAAN reads a DPR package, builds an evidence graph, runs 56 deterministic rules, writes and audits observations, "
                           "models the corridor in 3-D, and fits NHAI's systems: design, algorithms, data model, interfaces, operations and measured results.",
-                  "stats": [("375", "automated backend tests, all passing"), ("126+", "documented API endpoints (OpenAPI)"),
+                  "stats": [("380", "automated backend tests, all passing"), ("126+", "documented API endpoints (OpenAPI)"),
                             ("8,216 / 8,216", "table cells read correctly on synthetic tables"), ("0.36%", "OCR character error on clean scans")]},
 }
+
+# the other submission documents, in the same design; their Markdown is plain, so each "## Heading" becomes a section opener
+STD_STATS = [("56", "rules on every DPR, each tied to a verified clause"), ("93.1%", "of planted errors caught on synthetic DPRs"),
+             ("380", "automated backend tests, all passing"), ("0", "outbound connections in offline mode")]
+REPORTS.update({
+    "concept": {"md": "01_Concept_Note.md", "out": "01_Concept_Note.pdf", "kind": "Concept note", "cover": "cover-1.jpg",
+                "kicker": "Deliverable 1 · The problem and the solution",
+                "lede": "What PRAMAAN is, the problem it solves for NHAI's DPR appraisal, how it meets each requirement of the problem statement, and where it would be used.",
+                "stats": STD_STATS},
+    "techdoc": {"md": "02_Technical_Documentation.md", "out": "02_Technical_Documentation.pdf", "kind": "Technical documentation", "cover": "cover-2.jpg",
+                "kicker": "Deliverable 4 · How it works",
+                "lede": "Architecture, the path from a DPR package to findings, every validation rule, privacy, data, API, installation and limits.",
+                "stats": STD_STATS},
+    "accuracy": {"md": "03_Accuracy_Assessment.md", "out": "03_Accuracy_Assessment.pdf", "kind": "Accuracy assessment", "cover": "cover-1.jpg",
+                 "kicker": "Deliverable 4 · What was measured",
+                 "lede": "What was measured, how, and what the figures do not show: recall on planted errors, extraction, BOQ, precision and every rule over nine DPRs.",
+                 "stats": STD_STATS},
+    "samples": {"md": "04_Sample_Outputs/README.md", "out": "04_Sample_Outputs/Sample_Outputs.pdf", "kind": "Sample outputs", "cover": "cover-2.jpg",
+                "kicker": "Deliverable 3 · Findings with their evidence",
+                "lede": "Ten findings from synthetic DPRs, one of each kind, each with the marked evidence on its page, the requirement and the action.",
+                "stats": STD_STATS, "numbered": False},
+    "demo": {"md": "05_Demo_Script.md", "out": "05_Demo_Script.pdf", "kind": "Demo script", "cover": "cover-1.jpg",
+             "kicker": "Deliverable 2 · Five minutes, step by step",
+             "lede": "The five-minute walk through the working prototype: what to click, what to say, the points for each criterion and the questions to expect.",
+             "stats": STD_STATS},
+    "adoption": {"md": "07_Adoption_Plan.md", "out": "07_Adoption_Plan.pdf", "kind": "Adoption plan", "cover": "cover-2.jpg",
+                 "kicker": "Deliverable 4 · Running it at NHAI",
+                 "lede": "How NHAI runs PRAMAAN on its own servers and systems: where it fits in today's work, measured server sizing, rollout, upkeep and honest limits.",
+                 "stats": STD_STATS},
+})
+
+
+def plain(md: str, numbered: bool = True) -> str:
+    """a plain Markdown document in the report design: the title goes to the cover, each ## section gets an opener"""
+    md = re.sub(r"\A\s*# .*\n", "", md)
+    k = iter(range(1, 99))
+
+    def op(m):
+        t = re.sub(r"^\d+[a-z]?\.\s*", "", m.group(1).strip()) if numbered else m.group(1).strip()
+        return f'::: {{.opener data-n="{next(k):02d}" data-sub=""}}\n# {t}\n:::'
+    md = re.sub(r"^## (.+)$", op, md, flags=re.M)
+    md = re.sub(r'<a\s+href="(?!https?:)[^"]*"[^>]*>(.*?)</a>', r"\1", md)
+    return re.sub(r"(?<!!)\[([^\]]+)\]\((?!https?:|mailto:)[^)]*\)", r"\1", md)     # links to files here would not open from a PDF
 
 CSS = r"""
 @font-face{font-family:'DM Sans';src:url('FONTS/dm-sans-latin-wght-normal.woff2') format('woff2');font-weight:100 1000}
@@ -217,7 +260,7 @@ def openers(page: pymupdf.Page) -> set[str]:
 def stamp(pdf: pymupdf.Document, kind: str, sections: list[tuple[str, str, str]], first_body: int) -> dict[str, int]:
     """running header and footer on every page after the cover; returns the page each section starts on"""
     starts, cur = {}, ""
-    marks = [(n, re.sub("<.*?>", "", t)) for n, _, t in sections]
+    marks = [(n, html.unescape(re.sub("<.*?>", "", t))) for n, _, t in sections]
     for i in range(first_body, pdf.page_count):
         pg = pdf[i]
         here = openers(pg)
@@ -243,7 +286,13 @@ def stamp(pdf: pymupdf.Document, kind: str, sections: list[tuple[str, str, str]]
 
 def build(key: str):
     r = REPORTS[key]
-    md = (SRC / r["src"]).read_text("utf-8")
+    base = SRC
+    if "md" in r:
+        f = DOCS / r["md"]
+        base = f.parent
+        md = plain(f.read_text("utf-8"), r.get("numbered", True))
+    else:
+        md = (SRC / r["src"]).read_text("utf-8")
     for tag, f in (("[[TEAM]]", "team.md"), ("[[RULES]]", "rules_table.md")):   # shared pieces, written once
         md = md.replace(tag, (SRC / f).read_text("utf-8"))
     with tempfile.TemporaryDirectory() as t:
@@ -253,7 +302,7 @@ def build(key: str):
                  .replace("STATS", stats).replace("TEAM", " · ".join(TEAM)).replace("REPO", REPO).replace("IMG", (DOCS / "img" / "report" / r["cover"]).as_uri()))
         chrome_pdf(cover, tmp / "cover.pdf", DOCS)
         page, sections = body_html(md, None)
-        chrome_pdf(page, tmp / "body.pdf", SRC)
+        chrome_pdf(page, tmp / "body.pdf", base)
         probe = pymupdf.open(tmp / "body.pdf")
         starts = {}
         for i in range(probe.page_count):          # first pass: where each section starts (cover is page 1)
@@ -262,7 +311,7 @@ def build(key: str):
                 if n in here and n not in starts:
                     starts[n] = i + 2
         page, _ = body_html(md, starts)            # second pass: the contents page with page numbers
-        chrome_pdf(page, tmp / "body.pdf", SRC)
+        chrome_pdf(page, tmp / "body.pdf", base)
         out = pymupdf.open(tmp / "cover.pdf")
         out.insert_pdf(pymupdf.open(tmp / "body.pdf"))
         stamp(out, r["kind"], sections, 1)

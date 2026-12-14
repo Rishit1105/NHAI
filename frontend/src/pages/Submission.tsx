@@ -31,7 +31,19 @@ export default function Submission() {
         </div>
       )}
 
-      <section className="mt-10">
+      <section className="mt-8">
+        <h2 className="text-[20px] font-semibold tracking-[-0.03em] text-ink"><T>Reports and videos</T></h2>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {MEDIA.map(m => (
+            <a key={m.key} href={m.href} target="_blank" rel="noreferrer" className="flex flex-col gap-1.5 rounded-sm border border-rule-2 bg-sheet p-4 no-underline hover:border-ink">
+              <span className="flex items-center gap-2 text-[14.5px] font-semibold text-ink">{m.kind === 'video' ? <PlayCircle size={16} className="text-reg" /> : <FileText size={16} className="text-reg" />}{m.title}<ArrowUpRight size={14} className="ml-auto text-ink-3" /></span>
+              <span className="text-[12.5px] leading-snug text-ink-3">{m.about}</span>
+            </a>
+          ))}
+        </div>
+      </section>
+
+      <section className="mt-12">
         <h2 className="text-[20px] font-semibold tracking-[-0.03em] text-ink"><T>Deliverables</T></h2>
         <ul className="mt-3 divide-y divide-rule border-y border-rule-2">
           {d.deliverables.map(x => (

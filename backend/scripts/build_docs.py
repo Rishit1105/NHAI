@@ -351,9 +351,10 @@ def main():
         if not shutil.which("pandoc") or not Path(CHROME).exists():
             print("PDFs skipped: pandoc and Google Chrome are needed")
         else:
-            for f in sorted(DOCS.glob("0*.md")):
-                to_pdf(f, f.with_suffix(".pdf"))
-            to_pdf(OUT / "README.md", OUT / "Sample_Outputs.pdf")
+            sys.path.insert(0, str(Path(__file__).parent))
+            import build_reports                    # every document in the report design: cover, section openers, running header
+            for k in build_reports.REPORTS:
+                build_reports.build(k)
             to_pdf(OUT, OUT / "observation_register.pdf", register_html(obs, n))
     (DOCS / "numbers.json").write_text(json.dumps(n, indent=1))
     print(json.dumps(n))

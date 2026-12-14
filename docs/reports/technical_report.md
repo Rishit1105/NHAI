@@ -8,10 +8,10 @@ The design, algorithms, data model, interfaces, operations and measured performa
 
 The system is built on five engineering commitments, which shape almost every design decision in this report. First, **findings come from deterministic rules**, not from a language model: the same input always gives the same findings, and each finding can be explained line by line. Second, **every value keeps its provenance**: a page and bounding box for PDF text, a sheet and cell for workbooks, a region for drawings. Third, **nothing is invented**: clause numbers and their wording come only from a register in which each entry records where it was verified, and any generated text is checked against the finding it came from. Fourth, **the officer decides**, and each decision is written to a tamper-evident audit chain. Fifth, **DPR content never leaves the machine**: all reading, checking and any optional AI runs locally, and an offline mode blocks every outbound connection at the socket level.
 
-The prototype comprises about 19,400 lines of Python in the backend application (FastAPI), a React 19 and TypeScript frontend with a three.js digital twin, 55 rules, 14 operational database tables, a star-schema warehouse, 126 documented API paths and 375 automated backend tests, all passing. It runs as one container on an ordinary server, offline.
+The prototype comprises about 19,400 lines of Python in the backend application (FastAPI), a React 19 and TypeScript frontend with a three.js digital twin, 56 rules, 14 operational database tables, a star-schema warehouse, 126 documented API paths and 375 automated backend tests, all passing. It runs as one container on an ordinary server, offline.
 
 ::: {.stats}
-<div class="stat"><b>55</b><span>deterministic rules in five families, each citing a verified clause or stating that it is PRAMAAN's own check</span></div>
+<div class="stat"><b>56</b><span>deterministic rules in five families, each citing a verified clause or stating that it is PRAMAAN's own check</span></div>
 <div class="stat y"><b>93.1%</b><span>of 306 planted errors detected; 91.8% at the right document and place (synthetic DPRs)</span></div>
 <div class="stat"><b>243/243</b><span>fields extracted correctly; 8,216/8,216 table cells; 24/24 drawing defects; 736/736 BOQ defects</span></div>
 <div class="stat"><b>42.7</b><span>DPRs a minute on 7 worker processes; one real 650-page package in 71.9 s on a laptop</span></div>
@@ -41,7 +41,7 @@ The problem statement asks for AI-assisted appraisal of DPRs: reading the docume
 | F2 | Identify each document's role without relying on file names alone | Name rules, content rules, and a TF-IDF classifier as second opinion (`doc_classifier.py`) |
 | F3 | Extract values with exact provenance | `ingest/pdfdoc.py` token stream with page and bounding box; `extract/*` |
 | F4 | Read drawings, including scans | `drawings/reader.py`, local Tesseract OCR (`drawings/ocr.py`), layout model |
-| F5 | Validate against IRC, MoRTH and the contract | `rules/engine.py`, `rules/codes.py`, 55 rules |
+| F5 | Validate against IRC, MoRTH and the contract | `rules/engine.py`, `rules/codes.py`, 56 rules |
 | F6 | Check consistency across documents | CON and DRG rules; consistency matrix (`consistency.py`); structure cards |
 | F7 | Check quantities and costs | CST rules over BOQ and cost workbook (`extract/boq.py`, `rules/boq.py`) |
 | F8 | Produce structured observations with evidence and action | Observation schema; grounding gate (`grounding.py`) |
@@ -70,7 +70,7 @@ The problem statement asks for AI-assisted appraisal of DPRs: reading the docume
 ::: {.layers}
 <div class="layer"><div>Presentation</div><div><span class="chip g">React 19 + TypeScript</span><span class="chip">Tailwind 4</span><span class="chip">Zustand state</span><span class="chip">three.js / React Three Fiber twin</span><span class="chip">Evidence viewer</span><span class="chip">Pitch player</span><span class="chip">English / हिन्दी</span></div></div>
 <div class="layer"><div>API</div><div><span class="chip g">FastAPI</span><span class="chip">126 OpenAPI paths</span><span class="chip">Sessions + roles</span><span class="chip">OIDC</span><span class="chip">OData v4</span><span class="chip">/metrics</span><span class="chip">Tile proxy</span></div></div>
-<div class="layer"><div>Review</div><div><span class="chip">Classifier</span><span class="chip">Extractors</span><span class="chip">Drawing reader + OCR</span><span class="chip g">Evidence graph</span><span class="chip g">Rule engine (55)</span><span class="chip">Agents: planner, checker, critic, writer</span><span class="chip">Grounding gate</span><span class="chip">Coverage</span></div></div>
+<div class="layer"><div>Review</div><div><span class="chip">Classifier</span><span class="chip">Extractors</span><span class="chip">Drawing reader + OCR</span><span class="chip g">Evidence graph</span><span class="chip g">Rule engine (56)</span><span class="chip">Agents: planner, checker, critic, writer</span><span class="chip">Grounding gate</span><span class="chip">Coverage</span></div></div>
 <div class="layer"><div>Analysis</div><div><span class="chip">Consistency matrix</span><span class="chip">Structure cards</span><span class="chip">Revisions</span><span class="chip">Peers (MAD)</span><span class="chip">Carbon</span><span class="chip">Land</span><span class="chip">Safety</span><span class="chip">Site screens</span><span class="chip">Proof-check triage</span><span class="chip">Advisor</span></div></div>
 <div class="layer"><div>Storage</div><div><span class="chip">SQLite (WAL)</span><span class="chip g">Audit hash chain</span><span class="chip">Review cache</span><span class="chip">Uploads</span><span class="chip">Rule packs (YAML)</span><span class="chip">Warehouse (star schema)</span><span class="chip">Backups</span></div></div>
 <div class="layer"><div>Local AI</div><div><span class="chip">Ollama on localhost (optional)</span><span class="chip">faster-whisper base</span><span class="chip">Tesseract 5</span><span class="chip">scikit-learn models</span></div></div>
@@ -87,7 +87,7 @@ The API runs in one process. A DPR review runs as a background job; batch review
 <div><b>Classify</b>Name rules → content rules → TF-IDF classifier</div>
 <div><b>Extract</b>Token stream with page and box; tables; cells; drawings; OCR</div>
 <div><b>Graph</b>Values keyed by parameter with evidence pointers</div>
-<div><b>Validate</b>55 rules; access tracked for coverage</div>
+<div><b>Validate</b>56 rules; access tracked for coverage</div>
 <div><b>Ground</b>Seven-point evidence gate; critic re-reads</div>
 <div class="dark"><b>Observe</b>Register, memo, twin, exports; officer decides</div>
 :::
@@ -266,7 +266,7 @@ Severity reflects consequence, not confidence. Critical findings affect safety o
 
 `rules/codes.py` is a versioned knowledge base of IRC codes, MoRTH specifications, NHAI and Ministry circulars and contract provisions. Each entry records the code, edition, clause number, title, the requirement, and `verified_from`: where the text was read during development. A rule cites a clause id from this register, never a number in its own text. When an officer records a later version of a clause's wording (`clause_versions.py`), every version is kept, numbered and written to the audit chain, and findings cite the latest version and say which one. The numbers the rules test against are deliberately not editable there: a changed limit goes through a rule pack, so the engine's fingerprint changes with it.
 
-Two entries were corrected while this report was written, both by reading the code itself. The design service volumes behind TRF-01 had been carried as round figures for two to eight lanes; IRC:64-1990 gives 15,000 PCU/day for a two-lane road (Table 4), about 15 per cent more with paved shoulders of 1.5 m (Cl. 10.3), and 35,000 to 40,000 PCU/day for a four-lane divided road (Cl. 11.1–11.2), and no figure above four lanes, so the register now holds only those two values and the rule asks for a capacity study beyond them. The seismic zone factors (0.10, 0.16, 0.24, 0.36 for Zones II to V) were confirmed from Table 2 of IS 1893 (Part 1):2002.
+Two entries were corrected while this report was written, both by reading the code itself. The design service volumes behind TRF-01 had been carried as round figures for two to eight lanes; IRC:64-1990 gives 15,000 PCU/day for a two-lane road (Table 4), about 15 per cent more with paved shoulders of 1.5 m (Cl. 10.3), and 35,000 to 40,000 PCU/day for a four-lane divided road (Cl. 11.1–11.2), and no figure above four lanes, so the register now holds only those two values and the rule asks for a capacity study beyond them. The seismic zone factors (0.10, 0.16, 0.24, 0.36 for Zones II to V) were confirmed from Table 2 of IS 1893 (Part 1):2002. The expressway entries (design speed, lane width, median, shoulders, curve radii and gradients) were added from Section 2 of IRC:SP:99-2013, with their table and page; rule TEC-14 applies them when a DPR's design speed is 120 km/h, raising only what the four-lane checks do not already raise.
 
 ## Rule packs
 
@@ -291,7 +291,7 @@ An officer records a circular (number, date, subject and its PDF, which stays on
 
 `calibrate.py` counts, for every rule, the decisions on its findings: accepted as raised, accepted at another severity, or rejected. A change of severity is suggested only when the evidence is strong: a minimum number of decisions, and the lower bound of the 90% Wilson interval for the share above one half. A rule is therefore never re-graded on two or three decisions. Suggestions are returned as a rule pack for an officer to check and save; nothing changes by itself.
 
-::: {.opener data-n="08" data-sub="All 55 rules, grouped by family, with the clause each relies on"}
+::: {.opener data-n="08" data-sub="All 56 rules, grouped by family, with the clause each relies on"}
 # The rule catalogue
 :::
 
@@ -781,7 +781,7 @@ Machine learning is deliberately kept out of the decision path: no model decides
 
 - Accuracy is measured on synthetic DPRs; precision on real DPRs from other consultants is still to be measured in a pilot.
 - The drawing layout model reaches 67% on an unseen layout; OCR is weak on poor scans.
-- Geometric limits cover two-, four- and six-lane national highways (IRC:SP:84 and SP:87); expressway limits (IRC:SP:99-2013) are not added yet. IRC:64-1990 gives no design service volume above four lanes, so TRF-01 asks for a capacity study instead of inventing one.
+- Geometric limits cover two-, four- and six-lane national highways (IRC:SP:84 and SP:87) and expressways (IRC:SP:99-2013, rule TEC-14, applied when the DPR's design speed is 120 km/h). IRC:64-1990 gives no design service volume above four lanes, so TRF-01 asks for a capacity study instead of inventing one.
 - Scanned schedule tables read less well than scanned report text: 54% of table values against 100% of report values.
 - Drainage is a crossing screen, not a hydraulic check; soil is not screened.
 - Construction progress in the twin is simulated.
@@ -793,7 +793,7 @@ Machine learning is deliberately kept out of the decision path: no model decides
 |---|---|---|
 | 1 | Pilot in one regional office in shadow mode | Measure real precision and review time |
 | 2 | DXF drawings and plan-and-profile sheets | More of the package read as data |
-| 3 | Expressway limits from IRC:SP:99-2013 | More of NHAI's pipeline covered |
+| 3 | Rolling-terrain and hilly expressway stretches (SP:99 Tables 2.1, 2.9) | More of NHAI's pipeline covered |
 | 4 | Consultant self-check | Errors fixed before submission |
 | 5 | Hydraulic checks; soil screen with licensed data | Drainage and foundations |
 | 6 | PostgreSQL as primary store | Many offices on one server |
@@ -826,7 +826,7 @@ All software, models and data are free to use and properly licensed. The main co
 
 ## References
 
-- IRC:SP:84-2019, Manual of Specifications and Standards for Four Laning of Highways; IRC:SP:23 (vertical curves); IRC:73 and IRC:38 (geometric design, curves); IRC:5-2015 (bridges); IRC:37-2018 (flexible pavements); IRC:SP:87-2019 (six-laning); IRC:64-1990 (capacity of roads in rural areas, read from the Public.Resource.Org copy); IS 1893 (Part 1):2002 Table 2 (zone factors, read from the Public.Resource.Org copy). Cited by clause from PRAMAAN's verified register.
+- IRC:SP:84-2019, Manual of Specifications and Standards for Four Laning of Highways; IRC:SP:23 (vertical curves); IRC:73 and IRC:38 (geometric design, curves); IRC:5-2015 (bridges); IRC:37-2018 (flexible pavements); IRC:SP:87-2019 (six-laning); IRC:SP:99-2013 (expressways, read from the Public.Resource.Org copy); IRC:64-1990 (capacity of roads in rural areas, read from the Public.Resource.Org copy); IS 1893 (Part 1):2002 Table 2 (zone factors, read from the Public.Resource.Org copy). Cited by clause from PRAMAAN's verified register.
 - Model Concession Agreement and EPC Agreement for national highways, Schedules A to D.
 - Iglewicz, B. and Hoaglin, D. (1993), *How to Detect and Handle Outliers* (modified z-score).
 - Wilson, E. B. (1927), "Probable inference, the law of succession, and statistical inference" (Wilson interval).
