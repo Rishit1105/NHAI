@@ -95,10 +95,11 @@ CODES = {
     "MORTH-CIRC-SR": {"code": "MoRTH Circular", "clause": "RW/NH-33044/33/2025-S&R(P&B) dt. 03.11.2025", "title": "Pavement type for service & slip roads",
                       "text": "Service roads / slip roads to be rigid pavement designed per circular criteria.",
                       "verified_from": "Schedule B Cl. 5.2.3 / Schedule D circular list item 13"},
-    "IS1893-Z": {"code": "IS 1893 (Part 1)", "clause": "Seismic zone factor", "title": "Zone factor Z for each seismic zone",
+    "IS1893-Z": {"code": "IS 1893 (Part 1)", "clause": "Cl. 6.4.2, Table 2", "title": "Zone factor Z for each seismic zone",
                  "text": "Each seismic zone has one zone factor: Zone II 0.10, Zone III 0.16, Zone IV 0.24, Zone V 0.36. Bridge design states the zone and uses its factor.",
                  "values": {"II": 0.10, "III": 0.16, "IV": 0.24, "V": 0.36},
-                 "verified_from": "Not checked against the code text on this machine; these are the widely published zone factors. Verify against the current edition before relying on them."},
+                 "verified_from": "IS 1893 (Part 1):2002 full text (law.resource.org, Public.Resource.Org), Table 2 'Zone Factor, Z' (Cl. 6.4.2), PDF p. 20. "
+                                  "The 2016 edition keeps the same factors (Table 3, Cl. 6.4.2); confirm against the edition the DPR adopts."},
     "DATA-INTEGRITY": {"code": "Good Industry Practice", "clause": "Traceable computation", "title": "Workbook integrity",
                        "text": "Estimates must be reproducible: broken references (#REF!, #N/A, #VALUE!) and content copied from other projects invalidate traceability of quantities and rates.",
                        "verified_from": "Problem statement: traceability of DPR appraisal"},

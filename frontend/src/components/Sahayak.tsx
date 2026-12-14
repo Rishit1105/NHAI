@@ -13,7 +13,7 @@ import { useStore } from '@/lib/store'
 
 type Lang = 'auto' | 'en' | 'hinglish' | 'hi'
 interface Source { type: string; label: string; cid?: string; pid?: string | null }
-interface Msg { role: 'user' | 'assistant'; content: string; sources?: Source[]; lang?: string; note?: string; pending?: boolean }
+interface Msg { role: 'user' | 'assistant'; content: string; sources?: Source[]; lang?: string; note?: string; check?: string; unsure?: boolean; pending?: boolean }
 
 const EASE = [0.16, 1, 0.3, 1] as const
 const LANGS: { k: Lang; label: string }[] = [{ k: 'auto', label: 'Auto' }, { k: 'en', label: 'English' }, { k: 'hinglish', label: 'Hinglish' }, { k: 'hi', label: 'हिन्दी' }]
@@ -103,6 +103,7 @@ export function Sahayak() {
           if (ev.type === 'meta') patch(m => ({ ...m, sources: ev.sources, lang: ev.lang }))
           else if (ev.type === 'token') patch(m => ({ ...m, content: m.content + ev.t }))
           else if (ev.type === 'note') patch(m => ({ ...m, note: ev.t }))
+          else if (ev.type === 'check') patch(m => ({ ...m, check: ev.t, unsure: ev.missing.length > 0 }))
         }
       }
     } catch (e) {
@@ -251,6 +252,7 @@ function Answer({ m, cid, close }: { m: Msg; cid?: string; close: () => void }) 
           })}
         </div>
       )}
+      {m.check && !m.pending && <div className={`mt-1.5 border-l-2 pl-2 text-[11px] ${m.unsure ? 'border-saf text-ink-2' : 'border-reg text-ink-3'}`}>{m.check}</div>}
       {m.note && !m.pending && <div className="mt-1.5 text-[11px] text-ink-4">{m.note}</div>}
     </motion.div>
   )

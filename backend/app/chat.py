@@ -709,6 +709,41 @@ def gloss(q: str) -> str:
     return " ".join(GLOSS.get(w.lower(), w) for w in re.findall(r"[\w:+.-]+|[?]", q))
 
 
+def check_answer(text: str, sources: str) -> dict:
+    """Which figures, chainages, codes and clauses in a model-written answer are in what the model was given.
+
+    The same claim reader as the observation writer (writer/verify.py). Bare counts up to ten (list numbers, 'two lanes') are not checked."""
+    from .writer.verify import _figure_ok, _key, claims
+    pool: dict[str, set] = {}
+    for c in claims(sources):
+        pool.setdefault(c["kind"], set()).add(c["key"])
+    found, missing = [], []
+    for c in claims(text):
+        kind, key = c["kind"], c["key"]
+        if kind == "figure" and key[0] is None and key[1] == key[1].to_integral_value() and abs(key[1]) <= 10:
+            continue
+        if kind in ("page", "cell"):
+            continue
+        if kind == "figure":
+            ok = _figure_ok(key, pool.get("figure", set())) or (key[0] not in ("ref", "word") and any(v == key[1] for _, v in pool.get("figure", set())))
+        elif kind == "code":
+            ok = any(key == x or re.fullmatch(re.escape(key) + r"(19|20)\d\d", x) for x in pool.get("code", set()))
+        else:
+            ok = key in pool.get(kind, set())
+        (found if ok else missing).append(c["text"])
+    return {"checked": len(found) + len(missing), "found": found, "missing": list(dict.fromkeys(missing))}
+
+
+def check_note(chk: dict) -> str | None:
+    if not chk["checked"]:
+        return None
+    if not chk["missing"]:
+        return f"Checked: all {chk['checked']} figures and references in this answer are in PRAMAAN's facts or reference text."
+    shown = ", ".join(chk["missing"][:6]) + (" …" if len(chk["missing"]) > 6 else "")
+    return (f"Checked: {len(chk['missing'])} of {chk['checked']} figures or references are not in PRAMAAN's facts or reference text "
+            f"and come from the model's own knowledge: {shown}. Confirm them in the code before use.")
+
+
 def answer(messages: list[dict], ctx: dict) -> Iterator[dict]:
     question = messages[-1]["content"].strip()
     lang = ctx.get("lang") or detect_lang(question)
@@ -747,15 +782,21 @@ def answer(messages: list[dict], ctx: dict) -> Iterator[dict]:
             "messages": [{"role": "system", "content": system_prompt("en" if hi_en else lang) + (" The user writes in Hindi but this answer must be in English only." if hi_en else "")}, *history, {"role": "user", "content": user}],
         })
         r.raise_for_status()
+        said = []
         for line in r.iter_lines():
             if not line:
                 continue
             d = json.loads(line)
             t = d.get("message", {}).get("content", "")
             if t:
+                said.append(t)
                 yield {"type": "token", "t": t}
             if d.get("done"):
                 break
+        chk = check_answer("".join(said), f"{facts}\n{extra.get('knowledge') or ''}\n{question}")
+        note = check_note(chk)
+        if note:
+            yield {"type": "check", "t": note, "missing": chk["missing"], "checked": chk["checked"]}
         if hi_en:
             yield {"type": "note", "t": "The local model cannot yet write reliable Hindi explanations, so this one is in English. Site, status and review answers are always in Hindi."}
     except Exception:
