@@ -24,7 +24,7 @@ export default function Submission() {
 
       {n && (
         <div className="figs mb-4">
-          <Stat label="Requirements met" value={`${done} / ${d.matrix.length}`} sub={`${d.matrix.length - done} met in part`} />
+          <Stat label="Requirements met" value={`${done} / ${d.matrix.length}`} sub={d.matrix.length - done ? `${d.matrix.length - done} met in part` : 'every requirement met in full'} />
           <Stat label="Findings" value={n.findings} sub={`on ${n.dprs} generated DPRs, all with evidence`} />
           <Stat label="Planted errors caught" value={n.recall} sub={`of ${n.trials}; see the accuracy assessment`} />
           <Stat label="Speed" value={`${n.per100} s`} sub="per 100 pages, on a laptop" />
