@@ -20,7 +20,7 @@ export default function Submission() {
 
   return (
     <div className="mx-auto max-w-[1180px] px-6 pb-24 pt-6">
-      <PageHeader title={<><span className="num">{done}</span> of <span className="num">{d.matrix.length}</span> requirements are met in full</>}>The five deliverables NHAI asked for, and how PRAMAAN meets each requirement. {d.matrix.length - done > 0 && `${d.matrix.length - done} are met in part; the table says what is short.`}</PageHeader>
+      <PageHeader title={<><span className="num">{done}</span> of <span className="num">{d.matrix.length}</span> requirements are met in full</>}>The five deliverables NHAI asked for, and how PRAMAAN meets each requirement. {d.matrix.length - done > 0 && `${d.matrix.length - done} ${d.matrix.length - done === 1 ? 'is' : 'are'} met in part; the table says what is short.`}</PageHeader>
 
       {n && (
         <div className="figs mb-4">
